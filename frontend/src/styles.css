@@ -383,5 +383,8 @@ footer span { font-weight: 800; } footer p { color: #b7c8c2; }
 .career-survey input { accent-color: var(--ink); }
 .career-survey-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
 .career-matches { padding: 0; list-style: none; }
-.career-matches li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem .75rem; margin: .5rem 0; padding: .85rem 1rem; border: 1px solid #d3ded7; border-radius: .75rem; background: white; }
-.career-matches li p { flex-basis: 100%; margin: 0; }
+.career-matches li { margin: .5rem 0; }
+.career-matches button { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem .75rem; width: 100%; padding: .85rem 1rem; border: 1px solid #d3ded7; border-radius: .75rem; background: white; color: var(--ink); text-align: left; }
+.career-matches button:hover { border-color: var(--ink); }
+.career-match-roles { flex-basis: 100%; }
+.career-match-action { font-weight: 700; }

@@ -25,6 +25,27 @@ describe("career questionnaire", () => {
     expect(matches).toHaveLength(7);
     expect(matches[0]).toHaveTextContent("Trades");
 
+    expect(screen.getAllByRole("button", { name: /start a quest in/i })).toHaveLength(7);
+    fireEvent.click(screen.getByRole("button", { name: "Start a quest in Law" }));
+    expect(screen.getByRole("heading", { name: "Choose your quest." })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Paralegal" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /back to career matches/i }));
+    expect(screen.getByRole("heading", { name: "Your career matches" })).toHaveFocus();
+
+    fireEvent.click(screen.getByRole("button", { name: "Start a quest in Trades" }));
+    fireEvent.click(screen.getByRole("button", { name: "HVAC Technician" }));
+    fireEvent.click(screen.getByRole("button", { name: /generate my 3 paths/i }));
+    expect(screen.getByRole("heading", { name: "Three ways up." })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /continue to simulation/i }));
+    expect(screen.getByRole("heading", { name: "Test your route." })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "View roadmap →" }));
+    expect(screen.getByRole("heading", { name: "Your next 90 days." })).toBeInTheDocument();
+    expect(screen.getByText("HVAC Technician", { selector: ".roadmap-summary strong" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /back to simulation/i }));
+    fireEvent.click(screen.getByRole("button", { name: /back to paths/i }));
+    fireEvent.click(screen.getByRole("button", { name: /refine my quest/i }));
+    fireEvent.click(screen.getByRole("button", { name: /back to career matches/i }));
     fireEvent.click(screen.getByRole("button", { name: "Review answers" }));
     expect(screen.getByRole("radio", { name: "Strongly disagree" })).toBeChecked();
     fireEvent.click(screen.getByRole("button", { name: "Next question" }));

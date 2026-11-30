@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { CareerSurvey } from "./CareerSurvey";
+import { CareerSurvey, type SurveyState } from "./CareerSurvey";
+import type { CareerMatch } from "./careerPredictor";
 import characterSheet from "./assets/career-character-sheet-original.png";
 import skiingCharacterSheet from "./assets/career-character-skiing-side-profile.png";
 import resortMap from "./assets/careerquest-alpine-resort-map.png";
@@ -386,8 +387,8 @@ const questOptions = [
   { id: "flexibility", label: "More flexibility", icon: "⌂" },
 ] as const;
 
-function suggestedRoles(result: ResumeResult, profession: Profession) {
-  const profile = [...result.draft.education, ...result.draft.skills, ...result.draft.experience].join(" ").toLowerCase();
+function suggestedRoles(result: ResumeResult | null, profession: Profession) {
+  const profile = result ? [...result.draft.education, ...result.draft.skills, ...result.draft.experience].join(" ").toLowerCase() : "";
   if (/analytics|data|python|sql|machine learning/.test(profile)) return ["Healthcare Data Analyst", "BI Analyst", "Operations Analytics Manager"];
   const byProfession: Record<Profession, string[]> = {
     Military: ["Operations Specialist", "Emergency Management Specialist", "Logistics Analyst"],
@@ -399,8 +400,8 @@ function suggestedRoles(result: ResumeResult, profession: Profession) {
   return byProfession[profession];
 }
 
-function QuestScreen({ result, avatar, onBack, onGenerate }: { result: ResumeResult; avatar: AvatarSelection; onBack: () => void; onGenerate: (plan: QuestPlan) => void }) {
-  const roles = suggestedRoles(result, avatar.profession);
+function QuestScreen({ result, avatar, careerMatch, onBack, onGenerate }: { result: ResumeResult | null; avatar: AvatarSelection; careerMatch: CareerMatch | null; onBack: () => void; onGenerate: (plan: QuestPlan) => void }) {
+  const roles = careerMatch?.roles ?? suggestedRoles(result, avatar.profession);
   const [quest, setQuest] = useState<(typeof questOptions)[number]["id"]>("career");
   const [role, setRole] = useState(roles[0]);
   const [customRole, setCustomRole] = useState("");
@@ -435,7 +436,7 @@ function QuestScreen({ result, avatar, onBack, onGenerate }: { result: ResumeRes
       <div className="quest-heading-row">
         <div><p className="kicker">Step 2 · Quest</p><h1>Choose your quest.</h1></div>
         <ol className="quest-progress" aria-label="CareerQuest progress">
-          <li className="complete">✓ Character</li><li className="active">Quest</li><li>Paths</li><li>Simulation</li><li>Roadmap</li>
+          {result && <li className="complete">✓ Character</li>}<li className="active">Quest</li><li>Paths</li><li>Simulation</li><li>Roadmap</li>
         </ol>
       </div>
 
@@ -454,21 +455,21 @@ function QuestScreen({ result, avatar, onBack, onGenerate }: { result: ResumeRes
               </button>
             ))}
           </div>
-          <div className="quest-avatar-stage" aria-label={`${result.draft.name || "Your"} ${avatar.profession} character`}>
+          <div className="quest-avatar-stage" aria-label={`${result?.draft.name || "Your"} ${avatar.profession} character`}>
             <span className="quest-avatar-sprite" style={avatarStyle} aria-hidden="true" />
-            <span className="avatar-marker"><strong>{result.draft.name || "You"}</strong><small>{avatar.profession} Pathfinder</small></span>
+            <span className="avatar-marker"><strong>{result?.draft.name || "You"}</strong><small>{avatar.profession} Pathfinder</small></span>
           </div>
           <div className="basecamp-label"><strong>BASECAMP</strong><span>All lifts begin here</span></div>
         </section>
 
         <aside className="quest-controls">
-          <p className="panel-eyebrow">{result.draft.name || "Your"}’s trail</p>
+          <p className="panel-eyebrow">{careerMatch ? `${careerMatch.name} quest` : `${result?.draft.name || "Your"}’s trail`}</p>
           <h2>{selectedQuest.label}</h2>
           <p className="quest-summary">Build a practical route toward <strong>{targetRole}</strong> over the next {horizon}.</p>
 
           <fieldset><legend>Target role</legend><div className="choice-chips">{roles.map((item) => <button key={item} type="button" className={role === item && !customRole ? "selected" : ""} onClick={() => { setRole(item); setCustomRole(""); }}>{item}</button>)}</div>
             <input aria-label="Custom target role" placeholder="Or type your own…" value={customRole} onChange={(event) => setCustomRole(event.target.value)} />
-            <small>Suggested from your character profile. Starting points, not limits.</small>
+            <small>{careerMatch ? `Suggested roles in ${careerMatch.name}.` : "Suggested from your character profile. Starting points, not limits."}</small>
           </fieldset>
 
           <fieldset><legend>Top priorities <span>{priorities.length} of 3</span></legend><div className="choice-chips priorities">{prioritiesList.map((item) => <button key={item} type="button" className={priorities.includes(item) ? "selected" : ""} aria-pressed={priorities.includes(item)} onClick={() => togglePriority(item)}>{item}</button>)}</div></fieldset>
@@ -477,14 +478,14 @@ function QuestScreen({ result, avatar, onBack, onGenerate }: { result: ResumeRes
         </aside>
       </div>
 
-      <div className="quest-footer"><button className="text-button" type="button" onClick={onBack}>← Back to character</button><button className="primary-button" type="button" onClick={() => onGenerate({ goal: selectedQuest.label, role: targetRole, priorities, horizon, budget })}>Generate my 3 paths →</button></div>
+      <div className="quest-footer"><button className="text-button" type="button" onClick={onBack}>{careerMatch ? "← Back to career matches" : "← Back to character"}</button><button className="primary-button" type="button" onClick={() => onGenerate({ goal: selectedQuest.label, role: targetRole, priorities, horizon, budget })}>Generate my 3 paths →</button></div>
     </main>
   );
 }
 
-function PathsScreen({ result, plan, onBack, onContinue }: { result: ResumeResult; plan: QuestPlan; onBack: () => void; onContinue: (path: PathChoice) => void }) {
+function PathsScreen({ result, plan, onBack, onContinue }: { result: ResumeResult | null; plan: QuestPlan; onBack: () => void; onContinue: (path: PathChoice) => void }) {
   const [selected, setSelected] = useState("direct");
-  const knownSkills = result.draft.skills.slice(0, 3);
+  const knownSkills = result?.draft.skills.slice(0, 3) ?? [];
   const pathOptions = [
     { id: "direct", number: "01", label: "Direct ascent", tag: "Fastest", time: plan.horizon === "6 mo" ? "3–6 months" : "6–12 months", cost: plan.budget, fit: 88, salary: "$72K–$98K", description: `Position your current experience directly for ${plan.role} opportunities.`, skills: knownSkills.length ? knownSkills : ["Communication", "Analysis", "Project work"], actions: ["Rewrite résumé around measurable outcomes", `Build a targeted ${plan.role} portfolio case`, "Apply to 5 aligned roles each week"] },
     { id: "skills", number: "02", label: "Skills traverse", tag: "Best fit", time: "9–18 months", cost: plan.budget === "<$1K" ? "$500–$1K" : plan.budget, fit: 94, salary: "$82K–$112K", description: `Close the strongest skill gaps before moving into ${plan.role}.`, skills: ["Advanced analytics", "Industry tools", "Stakeholder storytelling"], actions: ["Complete one focused credential", "Ship two applied portfolio projects", "Find a mentor in the target field"] },
@@ -492,7 +493,7 @@ function PathsScreen({ result, plan, onBack, onContinue }: { result: ResumeResul
   ];
 
   return <main id="main" className="paths-page">
-    <div className="paths-heading-row"><div><p className="kicker">Step 3 · Paths</p><h1>Three ways up.</h1><p>Built for {result.draft.name || "you"} around <strong>{plan.role}</strong>, {plan.priorities.join(" and ").toLowerCase() || "your priorities"}.</p></div><ol className="quest-progress"><li className="complete">✓ Character</li><li className="complete">✓ Quest</li><li className="active">Paths</li><li>Simulation</li><li>Roadmap</li></ol></div>
+    <div className="paths-heading-row"><div><p className="kicker">Step 3 · Paths</p><h1>Three ways up.</h1><p>Built for {result?.draft.name || "you"} around <strong>{plan.role}</strong>, {plan.priorities.join(" and ").toLowerCase() || "your priorities"}.</p></div><ol className="quest-progress">{result && <li className="complete">✓ Character</li>}<li className="complete">✓ Quest</li><li className="active">Paths</li><li>Simulation</li><li>Roadmap</li></ol></div>
     <section className="path-cards" aria-label="Generated career paths">
       {pathOptions.map((path) => <button key={path.id} type="button" className={`path-option ${selected === path.id ? "selected" : ""}`} onClick={() => setSelected(path.id)}>
         <div className="path-card-top"><span>{path.number}</span><i>{path.tag}</i></div><h2>{path.label}</h2><p>{path.description}</p>
@@ -524,7 +525,7 @@ const simulationScenarios = [
   ]},
 ];
 
-function SimulationScreen({ result, plan, path, onBack, onRoadmap }: { result: ResumeResult; plan: QuestPlan; path: PathChoice; onBack: () => void; onRoadmap: () => void }) {
+function SimulationScreen({ result, plan, path, onBack, onRoadmap }: { result: ResumeResult | null; plan: QuestPlan; path: PathChoice; onBack: () => void; onRoadmap: () => void }) {
   const [round, setRound] = useState(0);
   const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
   const [scores, setScores] = useState<Impact>({ growth: 50, income: 50, flexibility: 50, stability: 50 });
@@ -542,7 +543,7 @@ function SimulationScreen({ result, plan, path, onBack, onRoadmap }: { result: R
   const next = () => { setRound((current) => current + 1); setSelectedChoice(null); };
 
   return <main id="main" className="simulation-page">
-    <div className="simulation-heading"><div><p className="kicker">Step 4 · Simulation</p><h1>Test your route.</h1><p>{result.draft.name || "Your"} · {path.label} toward <strong>{plan.role}</strong></p></div><ol className="quest-progress"><li className="complete">✓ Character</li><li className="complete">✓ Quest</li><li className="complete">✓ Paths</li><li className="active">Simulation</li><li>Roadmap</li></ol></div>
+    <div className="simulation-heading"><div><p className="kicker">Step 4 · Simulation</p><h1>Test your route.</h1><p>{result?.draft.name || "Your"} · {path.label} toward <strong>{plan.role}</strong></p></div><ol className="quest-progress">{result && <li className="complete">✓ Character</li>}<li className="complete">✓ Quest</li><li className="complete">✓ Paths</li><li className="active">Simulation</li><li>Roadmap</li></ol></div>
     <div className="simulation-layout">
       <section className="scenario-panel">
         {!complete ? <>
@@ -558,18 +559,18 @@ function SimulationScreen({ result, plan, path, onBack, onRoadmap }: { result: R
   </main>;
 }
 
-function RoadmapScreen({ result, plan, path, onBack }: { result: ResumeResult; plan: QuestPlan; path: PathChoice; onBack: () => void }) {
+function RoadmapScreen({ result, plan, path, onBack }: { result: ResumeResult | null; plan: QuestPlan; path: PathChoice; onBack: () => void }) {
   const [done, setDone] = useState<string[]>([]);
   const milestones = [
     { phase: "Next 7 days", title: "Set your basecamp", items: [`Rewrite your headline toward ${plan.role}`, "Save five representative job descriptions", "Choose one person to ask for perspective"] },
-    { phase: "Days 8–30", title: "Build visible proof", items: [`Create one ${plan.role} portfolio case`, `Strengthen ${result.draft.skills[0] || "one core technical skill"}`, "Schedule two informational conversations"] },
+    { phase: "Days 8–30", title: "Build visible proof", items: [`Create one ${plan.role} portfolio case`, `Strengthen ${result?.draft.skills[0] || "one core technical skill"}`, "Schedule two informational conversations"] },
     { phase: "Days 31–60", title: "Test the market", items: ["Tailor your résumé to the target role", "Practice three achievement stories", "Apply to five high-fit opportunities each week"] },
     { phase: "Days 61–90", title: "Choose with evidence", items: ["Review interview and application signals", "Compare offers against your top priorities", "Adjust the route without abandoning the goal"] },
   ];
   const total = milestones.reduce((sum, phase) => sum + phase.items.length, 0);
   const toggle = (item: string) => setDone((current) => current.includes(item) ? current.filter((value) => value !== item) : [...current, item]);
   return <main id="main" className="roadmap-page">
-    <div className="roadmap-heading"><div><p className="kicker">Step 5 · Roadmap</p><h1>Your next 90 days.</h1><p>{result.draft.name || "Your"} · {path.label} toward <strong>{plan.role}</strong></p></div><ol className="quest-progress"><li className="complete">✓ Character</li><li className="complete">✓ Quest</li><li className="complete">✓ Paths</li><li className="complete">✓ Simulation</li><li className="active">Roadmap</li></ol></div>
+    <div className="roadmap-heading"><div><p className="kicker">Step 5 · Roadmap</p><h1>Your next 90 days.</h1><p>{result?.draft.name || "Your"} · {path.label} toward <strong>{plan.role}</strong></p></div><ol className="quest-progress">{result && <li className="complete">✓ Character</li>}<li className="complete">✓ Quest</li><li className="complete">✓ Paths</li><li className="complete">✓ Simulation</li><li className="active">Roadmap</li></ol></div>
     <section className="roadmap-summary"><div><span>Goal</span><strong>{plan.role}</strong></div><div><span>Route</span><strong>{path.label}</strong></div><div><span>Horizon</span><strong>{plan.horizon}</strong></div><div><span>Progress</span><strong>{done.length} of {total}</strong></div></section>
     <section className="roadmap-timeline">{milestones.map((milestone, phaseIndex) => <article key={milestone.phase}><div className="timeline-marker">{phaseIndex + 1}</div><p>{milestone.phase}</p><h2>{milestone.title}</h2><div>{milestone.items.map((item) => <label key={item} className={done.includes(item) ? "complete" : ""}><input type="checkbox" checked={done.includes(item)} onChange={() => toggle(item)} /><span>{item}</span></label>)}</div></article>)}</section>
     <div className="quest-footer"><button className="text-button" type="button" onClick={onBack}>← Back to simulation</button><button className="primary-button" type="button" onClick={() => window.print()}>Print my roadmap</button></div>
@@ -631,21 +632,18 @@ function ManualCharacterBuilder({ onBack, onComplete }: { onBack: () => void; on
   );
 }
 
-function Onboarding({ view, onBack, onSelect, resumeResult, avatar, questPlan, pathChoice, onAvatarSelect, onGeneratePaths, onChoosePath, onResumeComplete }: { view: View; onBack: () => void; onSelect: (view: View) => void; resumeResult: ResumeResult | null; avatar: AvatarSelection; questPlan: QuestPlan | null; pathChoice: PathChoice | null; onAvatarSelect: (avatar: AvatarSelection) => void; onGeneratePaths: (plan: QuestPlan) => void; onChoosePath: (path: PathChoice) => void; onResumeComplete: (result: ResumeResult) => void }) {
-  if (view === "survey") {
-    return <CareerSurvey onBack={() => onSelect("onboarding")} />;
-  }
-  if (view === "roadmap" && resumeResult && questPlan && pathChoice) {
+function Onboarding({ view, onBack, onSelect, resumeResult, avatar, careerMatch, questPlan, pathChoice, onAvatarSelect, onGeneratePaths, onChoosePath, onResumeComplete }: { view: View; onBack: () => void; onSelect: (view: View) => void; resumeResult: ResumeResult | null; avatar: AvatarSelection; careerMatch: CareerMatch | null; questPlan: QuestPlan | null; pathChoice: PathChoice | null; onAvatarSelect: (avatar: AvatarSelection) => void; onGeneratePaths: (plan: QuestPlan) => void; onChoosePath: (path: PathChoice) => void; onResumeComplete: (result: ResumeResult) => void }) {
+  if (view === "roadmap" && questPlan && pathChoice) {
     return <RoadmapScreen result={resumeResult} plan={questPlan} path={pathChoice} onBack={() => onSelect("simulation")} />;
   }
-  if (view === "simulation" && resumeResult && questPlan && pathChoice) {
+  if (view === "simulation" && questPlan && pathChoice) {
     return <SimulationScreen result={resumeResult} plan={questPlan} path={pathChoice} onBack={() => onSelect("paths")} onRoadmap={() => onSelect("roadmap")} />;
   }
-  if (view === "paths" && resumeResult && questPlan) {
+  if (view === "paths" && questPlan) {
     return <PathsScreen result={resumeResult} plan={questPlan} onBack={() => onSelect("quest")} onContinue={onChoosePath} />;
   }
-  if (view === "quest" && resumeResult) {
-    return <QuestScreen result={resumeResult} avatar={avatar} onBack={() => onSelect("character")} onGenerate={onGeneratePaths} />;
+  if (view === "quest" && (resumeResult || careerMatch)) {
+    return <QuestScreen result={resumeResult} avatar={avatar} careerMatch={careerMatch} onBack={() => onSelect(careerMatch ? "survey" : "character")} onGenerate={onGeneratePaths} />;
   }
   if (view === "character" && resumeResult) {
     return <CharacterComplete result={resumeResult} initialAvatar={avatar} onEdit={() => onSelect("resume")} onUseCharacter={onAvatarSelect} />;
@@ -692,6 +690,8 @@ function Onboarding({ view, onBack, onSelect, resumeResult, avatar, questPlan, p
 
 export function App() {
   const [view, setView] = useState<View>("landing");
+  const [survey, setSurvey] = useState<SurveyState>({ answers: {}, step: 0 });
+  const [careerMatch, setCareerMatch] = useState<CareerMatch | null>(null);
   const [resumeResult, setResumeResult] = useState<ResumeResult | null>(null);
   const [avatar, setAvatar] = useState<AvatarSelection>({ profession: "Corporate", gender: "masculine" });
   const [questPlan, setQuestPlan] = useState<QuestPlan | null>(null);
@@ -714,7 +714,16 @@ export function App() {
   };
 
   const useCharacter = (selectedAvatar: AvatarSelection) => {
+    setCareerMatch(null);
     setAvatar(selectedAvatar);
+    setView("quest");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const startMatchQuest = (match: CareerMatch) => {
+    setCareerMatch(match);
+    setQuestPlan(null);
+    setPathChoice(null);
     setView("quest");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -744,7 +753,7 @@ export function App() {
         </nav>
       </header>
 
-      {view !== "landing" ? <Onboarding view={view} onBack={showLanding} onSelect={setView} resumeResult={resumeResult} avatar={avatar} questPlan={questPlan} pathChoice={pathChoice} onAvatarSelect={useCharacter} onGeneratePaths={generatePaths} onChoosePath={choosePath} onResumeComplete={completeResumeCharacter} /> : <main id="main">
+      {view === "survey" ? <CareerSurvey state={survey} onChange={setSurvey} onBack={showOnboarding} onStartQuest={startMatchQuest} /> : view !== "landing" ? <Onboarding view={view} onBack={showLanding} onSelect={setView} resumeResult={resumeResult} avatar={avatar} careerMatch={careerMatch} questPlan={questPlan} pathChoice={pathChoice} onAvatarSelect={useCharacter} onGeneratePaths={generatePaths} onChoosePath={choosePath} onResumeComplete={completeResumeCharacter} /> : <main id="main">
         <section className="hero" id="top">
           <div className="eyebrow"><span /> Your career is not a straight line</div>
           <h1>Build your character.<br /><em>Explore your future.</em></h1>

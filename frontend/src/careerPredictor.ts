@@ -51,18 +51,20 @@ type Category = {
   groups: Group[];
   learning: number[];
   workplace: number[];
-  examples: string;
+  roles: string[];
 };
 
 const categories: Category[] = [
-  { name: "Healthcare", skills: ["listen", "adapt", "procedure"], groups: ["Diplomats", "Sentinels"], learning: [1, 2], workplace: [0, 1], examples: "Nursing, allied health, health administration" },
-  { name: "Business", skills: ["explain", "adapt", "data"], groups: ["Analysts", "Explorers"], learning: [0, 1, 2], workplace: [0, 1, 2], examples: "Operations, business analysis, customer success" },
-  { name: "Education", skills: ["explain", "reflect", "tools"], groups: ["Diplomats", "Sentinels"], learning: [0, 1], workplace: [0, 1, 2], examples: "Teaching, instructional design, training" },
-  { name: "Military", skills: ["listen", "persist", "procedure"], groups: ["Sentinels", "Explorers"], learning: [1, 2], workplace: [0], examples: "Logistics, communications, equipment maintenance" },
-  { name: "Law", skills: ["mediate", "persist", "procedure"], groups: ["Analysts", "Sentinels"], learning: [0, 1], workplace: [0, 1, 2], examples: "Legal research, paralegal work, compliance" },
-  { name: "Trades", skills: ["explain", "persist", "tools"], groups: ["Sentinels", "Explorers"], learning: [2], workplace: [0], examples: "Electrical work, HVAC, industrial maintenance" },
-  { name: "Political", skills: ["mediate", "reflect", "data"], groups: ["Diplomats", "Analysts"], learning: [0, 1], workplace: [0, 1, 2], examples: "Policy analysis, constituent services, community organizing" },
+  { name: "Healthcare", skills: ["listen", "adapt", "procedure"], groups: ["Diplomats", "Sentinels"], learning: [1, 2], workplace: [0, 1], roles: ["Registered Nurse", "Physical Therapist Assistant", "Healthcare Administrator"] },
+  { name: "Business", skills: ["explain", "adapt", "data"], groups: ["Analysts", "Explorers"], learning: [0, 1, 2], workplace: [0, 1, 2], roles: ["Operations Coordinator", "Business Analyst", "Customer Success Specialist"] },
+  { name: "Education", skills: ["explain", "reflect", "tools"], groups: ["Diplomats", "Sentinels"], learning: [0, 1], workplace: [0, 1, 2], roles: ["Teacher", "Instructional Designer", "Training Specialist"] },
+  { name: "Military", skills: ["listen", "persist", "procedure"], groups: ["Sentinels", "Explorers"], learning: [1, 2], workplace: [0], roles: ["Logistics Specialist", "Communications Specialist", "Equipment Maintenance Technician"] },
+  { name: "Law", skills: ["mediate", "persist", "procedure"], groups: ["Analysts", "Sentinels"], learning: [0, 1], workplace: [0, 1, 2], roles: ["Paralegal", "Legal Research Assistant", "Compliance Specialist"] },
+  { name: "Trades", skills: ["explain", "persist", "tools"], groups: ["Sentinels", "Explorers"], learning: [2], workplace: [0], roles: ["Electrician", "HVAC Technician", "Industrial Maintenance Technician"] },
+  { name: "Political", skills: ["mediate", "reflect", "data"], groups: ["Diplomats", "Analysts"], learning: [0, 1], workplace: [0, 1, 2], roles: ["Policy Analyst", "Constituent Services Representative", "Community Organizer"] },
 ];
+
+export type CareerMatch = Pick<Category, "name" | "roles"> & { score: number };
 
 export type Answers = Record<string, number>;
 
@@ -96,7 +98,7 @@ export function predictCareer(answers: Answers) {
   const mobility = answers.mobility;
   const community = questions.find(({ id }) => id === "community")!.options[answers.community];
 
-  const matches = categories.map((category) => {
+  const matches = categories.map((category): CareerMatch => {
     const interest = answers[category.name] / 4;
     const skills = category.skills.reduce((total, id) => total + answers[id], 0) / 12;
     const personalityFit = groups.filter((group) => category.groups.includes(group)).length / groups.length;
@@ -105,7 +107,7 @@ export function predictCareer(answers: Answers) {
     const relocationFit = category.name === "Military" ? [0, 0.5, 1, 0.5][mobility] : 0.5;
     // Community preference guides the local search because every field has roles in multiple settings.
     const score = Math.round(50 * interest + 30 * skills + 5 * personalityFit + 5 * learningFit + 7 * workplaceFit + 3 * relocationFit);
-    return { name: category.name, examples: category.examples, score };
+    return { name: category.name, roles: category.roles, score };
   }).sort((a, b) => b.score - a.score);
 
   const type = possibleTypes.length === 1 ? possibleTypes[0] : null;
