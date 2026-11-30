@@ -128,14 +128,40 @@ def test_contract_export_covers_requests_and_responses() -> None:
     assert 'export type Living = "campus" | "home";' in text
     assert ('  kind: "school" | "training" | "work" | "exam" | "licence" | "application";'
             in text)
-    assert text.count("  living?: Living;") == 2            # /trails and /advisor requests
-    assert text.count("  custom_tuition?: number | null;") == 2
+    assert text.count("  living?: Living;") == 3            # /trails, /advisor and /chat
+    assert text.count("  custom_tuition?: number | null;") == 3
     for line in ("  effort_rank: number;", "  years_to_full_pay: Years | null;",
                  "  living_counted: boolean;", "  over_limit: boolean;",
                  "  skipped: Array<SkippedCourse>;", "  dropped: number;"):
         assert line in text, line
     assert "export type SkippedCourse = {\n  id: string;\n  why: string;\n};" in text
-    # Part 2 is not built yet: none of its fields may leak into the contract.
-    for later in ("milestones", "credits_total", "majors", "life_stage?:", "load_unit",
-                  "progress", "signals"):
-        assert later not in text, later
+    # The Part 2 additions and changes.
+    for name in ("Milestone", "Major", "Ask", "About", "ChatRequest", "ChatResponse",
+                 "ChatSentence", "ChatCheckin", "ChatCheckinPick", "ChatTurn"):
+        assert f"export type {name} = " in text, name
+    assert 'export type Grade = 9 | 10 | 11 | 12;' in text
+    assert ('export type MilestoneKind = "class" | "exam" | "application" | "licence" | '
+            '"experience" | "money" | "backup";') in text
+    assert 'export type LoadUnit = "credits" | "classes";' in text
+    assert ('export type ChatIntent = "this_term" | "worth_it" | "cost_difference" | '
+            '"real_cost" | "major" | "backup";') in text
+    assert text.count("  grade?: Grade | null;") == 3       # /trails, /advisor and /chat
+    assert ("export type Milestone = {\n  id: string;\n  label: string;\n  timing: string;\n"
+            "  kind: MilestoneKind;\n  detail: string | null;\n};") in text
+    assert ("export type About = {\n  tasks: Array<string>;\n  majors: Array<Major>;\n"
+            "  fallbacks: Array<DestinationCard>;\n  guidance_note: string;\n};") in text
+    for line in ("  credits_total: number | null;", "  credits_per_term: number | null;",
+                 "  milestones: Array<Milestone>;", "  about: About;", "  ask: Array<Ask>;",
+                 "  load?: number | null;", "  load_unit?: LoadUnit | null;",
+                 "  load_credits?: number | null;", "  trail_id?: Rating | null;",
+                 "  checkins?: Array<ChatCheckin>;", "  history?: Array<ChatTurn>;",
+                 "  intent?: ChatIntent | null;", "  question?: string | null;",
+                 "  sentences: Array<ChatSentence>;", "  cannot_answer: boolean;",
+                 '  generated_by: "model" | "plan";', '  role: "student" | "advisor";'):
+        assert line in text, line
+    assert text.count("  life_stage?: LifeStage | null;") == 2   # read-text and advise
+    assert text.count("  ask: Array<Ask>;") == 2                 # course advice and chat
+    assert "advisor_questions" not in text
+    # Dropped from the plan's first draft, and never built.
+    for dropped in ("progress", "signals", "intake"):
+        assert dropped not in text, dropped

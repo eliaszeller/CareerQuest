@@ -86,3 +86,13 @@ def test_failures_raise_unavailable_without_leaking_the_key(monkeypatch) -> None
     monkeypatch.setattr("app.services.text_model.httpx.post", down)
     with pytest.raises(TextModelUnavailable, match="ConnectTimeout"):
         chat_json(settings(), "s", "u")
+
+
+def test_a_per_call_timeout_shortens_the_read_timeout_and_never_lengthens_it(monkeypatch) -> None:
+    calls = capture(monkeypatch)
+    chat_json(settings(), "s", "u", timeout=4)
+    assert calls[0]["timeout"].read == 4 and calls[0]["timeout"].connect == 4
+    chat_json(settings(), "s", "u", timeout=120)
+    assert calls[1]["timeout"].read == 30
+    chat_json(settings(), "s", "u", timeout=0)
+    assert calls[2]["timeout"].read == 0.5

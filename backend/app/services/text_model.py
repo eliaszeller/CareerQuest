@@ -40,11 +40,14 @@ def _user_content(user: str, images: Sequence[tuple[str, bytes]] | None) -> str 
 
 
 def chat_json(settings: Settings, system: str, user: str, max_tokens: int = 700,
-              images: Sequence[tuple[str, bytes]] | None = None) -> dict:
+              images: Sequence[tuple[str, bytes]] | None = None,
+              timeout: float | None = None) -> dict:
     """Ask the model for one JSON object. Raises TextModelUnavailable on any failure.
 
     ``images`` is a list of (mime type, bytes) sent with the user message. The API key, when
-    set, goes in the Authorization header and nowhere else.
+    set, goes in the Authorization header and nowhere else. ``timeout`` shortens the read
+    timeout for this call (the chat makes two calls and must stay inside the browser's wait);
+    it never lengthens the configured one.
     """
     if not settings.text_model_url:
         raise TextModelUnavailable("No text model is configured.")
@@ -59,6 +62,8 @@ def chat_json(settings: Settings, system: str, user: str, max_tokens: int = 700,
     }
     url = settings.text_model_url.rstrip("/") + "/v1/chat/completions"
     read_timeout = float(settings.text_model_timeout_seconds)
+    if timeout is not None:
+        read_timeout = max(0.5, min(read_timeout, float(timeout)))
     options: dict = {
         "timeout": httpx.Timeout(read_timeout, connect=min(CONNECT_TIMEOUT_SECONDS, read_timeout))
     }

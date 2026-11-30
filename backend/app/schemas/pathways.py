@@ -375,3 +375,79 @@ class CourseAdvice(StrictModel):
     cautions: list[str]
     generated_by: Literal["model", "template"]
     model: Optional[str] = None
+
+
+class ChatCheckinPick(StrictModel):
+    title: str = PydanticField(min_length=1, max_length=160)
+    verdict: Verdict
+
+
+class ChatCheckin(StrictModel):
+    """One saved check-in, as the browser holds it: the term and the verdict on each class."""
+
+    term: str = PydanticField(max_length=60)
+    picks: list[ChatCheckinPick] = PydanticField(default_factory=list, max_length=MAX_COURSES)
+
+
+class ChatTurn(StrictModel):
+    role: Literal["student", "advisor"]
+    text: str = PydanticField(max_length=4000)
+
+
+class ChatRequest(StrictModel):
+    """"Ask about my plan". Exactly one of ``intent`` (a button) or ``question`` (free text).
+
+    The plan is rebuilt on the server from the same fields /trails takes, so the answer's
+    numbers are the trail map's numbers. Chat history stays in the browser: the last few
+    turns are sent with each question and nothing is stored here.
+    """
+
+    soc: str = PydanticField(pattern=SOC_PATTERN)
+    life_stage: LifeStage
+    college_years_completed: Optional[int] = PydanticField(default=None, ge=0, le=8)
+    grade: Optional[Grade] = None
+    target_salary: Salary = PydanticField(default=None, ge=1, le=MAX_SALARY)
+    study: StudyOption
+    living: Living = "campus"
+    custom_tuition: Optional[int] = PydanticField(default=None, ge=0, le=MAX_TUITION)
+    # The trail the student chose. Left out, or no longer offered, the standard trail is used.
+    trail_id: Optional[Rating] = None
+    # Saved check-ins, oldest first. Only the last three are used.
+    checkins: list[ChatCheckin] = PydanticField(default_factory=list, max_length=12)
+    # Earlier turns of this conversation, oldest first. Only the last eight are used.
+    history: list[ChatTurn] = PydanticField(default_factory=list, max_length=50)
+    intent: Optional[ChatIntent] = None
+    question: Optional[str] = PydanticField(default=None, min_length=1, max_length=500)
+
+    @model_validator(mode="after")
+    def one_of_intent_or_question(self):
+        if (self.intent is None) == (self.question is None):
+            raise ValueError("Send exactly one of intent or question.")
+        return self
+
+    @model_validator(mode="after")
+    def my_school_needs_a_figure(self):
+        if self.study == "my_school" and self.custom_tuition is None:
+            raise ValueError("Give custom_tuition to price the plan at your own school.")
+        return self
+
+
+class ChatSentence(StrictModel):
+    text: str
+    # Ids of the facts the sentence rests on. Empty for a sentence that states no number,
+    # name or requirement.
+    facts: list[str]
+
+
+class ChatResponse(StrictModel):
+    sentences: list[ChatSentence]
+    # Questions we cannot answer, each with the office that can.
+    ask: list[Ask]
+    # True when nothing in the plan bears on the question, or it is one we send elsewhere
+    # (admission chances, which school, aid amounts, visas, essays).
+    cannot_answer: bool
+    facts: list[AdvisorFact]
+    # "plan": built by code from the plan's facts. "model": written by the model and passed
+    # by the validator and the checker.
+    generated_by: Literal["model", "plan"]
+    model: Optional[str] = None

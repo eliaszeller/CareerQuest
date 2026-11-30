@@ -18,17 +18,19 @@ from app.schemas import pathways  # noqa: E402
 
 REQUESTS = (
     pathways.DestinationsRequest, pathways.TrailsRequest, pathways.AdvisorRequest,
-    pathways.ReadTextRequest, pathways.CourseAdviceRequest,
+    pathways.ReadTextRequest, pathways.CourseAdviceRequest, pathways.ChatRequest,
 )
 RESPONSES = (
     pathways.DestinationsResponse, pathways.TrailsResponse, pathways.AdvisorResponse,
-    pathways.CourseList, pathways.CourseAdvice,
+    pathways.CourseList, pathways.CourseAdvice, pathways.ChatResponse,
 )
 # Literal aliases are inlined by Pydantic; name them again so the file reads like the design.
 ALIASES = {
     "EducationLevel": pathways.EducationLevel, "Rating": pathways.Rating,
     "StudyOption": pathways.StudyOption, "Living": pathways.Living, "Field": pathways.Field,
     "AdvisorPreference": pathways.Preference, "Verdict": pathways.Verdict,
+    "Grade": pathways.Grade, "MilestoneKind": pathways.MilestoneKind,
+    "LoadUnit": pathways.LoadUnit, "ChatIntent": pathways.ChatIntent,
 }
 ALIAS_BY_VALUES = {frozenset(get_args(alias)): name for name, alias in ALIASES.items()}
 TARGET = Path(__file__).resolve().parents[2] / "frontend/src/features/pathways/contract.ts"
