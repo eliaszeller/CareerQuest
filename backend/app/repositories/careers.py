@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -55,6 +56,48 @@ class OccupationFacts:
 
 def _like_escape(value: str) -> str:
     return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+_WORD = re.compile(r"[^\W_]+")
+SHORT_WORD = 3  # "RN", "CPA": an abbreviation matches a whole word exactly, never a stem
+
+
+def title_words(text: str) -> list[str]:
+    """The words of a title or a search, lower-cased. Punctuation, %, _ are not words."""
+    return _WORD.findall(text.casefold())
+
+
+def word_forms(word: str) -> set[str]:
+    """``word`` with its plain plural and singular ("nurse", "nurses"). Short words
+    (abbreviations) only ever match themselves."""
+    forms = {word}
+    if len(word) <= SHORT_WORD:
+        return forms
+    forms |= {word + "s", word + "es"}
+    if word.endswith("ies"):
+        forms.add(word[:-3] + "y")
+    if word.endswith("y"):
+        forms.add(word[:-1] + "ies")
+    if word.endswith("es"):
+        forms.add(word[:-2])
+    if word.endswith("s"):
+        forms.add(word[:-1])
+    return {form for form in forms if len(form) > SHORT_WORD or form == word}
+
+
+@dataclass(frozen=True)
+class TitleMatch:
+    """One occupation found by a whole-word title search.
+
+    ``kind`` is "exact" (the search is the whole title or a whole alternate title), "title"
+    (every word is in the occupation's own title) or "alternate" (every word is in one of
+    its alternate titles, named in ``matched_title``).
+    """
+
+    soc: str
+    title: str
+    matched_title: str
+    kind: str
 
 
 class CareerRepository:
@@ -112,6 +155,49 @@ class CareerRepository:
                               matched_title=r["matched"])
             for r in rows
         ]
+
+    def search_words(self, query: str, limit: int = 30) -> list[TitleMatch]:
+        """Occupations whose title, or an alternate title, holds every word of ``query``.
+
+        Whole words only: "RN" finds the alternate title "RN" and never "Electricians";
+        "nurse" finds "Registered Nurses" through its plural. SQL wildcards in the query are
+        not words, so they match nothing. The occupation's own title beats an alternate one.
+        """
+        words = title_words(query)
+        if not words:
+            return []
+        wanted = [word_forms(word) for word in words]
+        phrase = " ".join(words)
+        # Narrow in SQL on the shortest form of the longest word, then check whole words here.
+        longest = max(words, key=len)
+        stem = min(word_forms(longest), key=len)
+        with self._connect() as db:
+            rows = db.execute(
+                """
+                SELECT o.soc, o.title, t.title AS matched, t.title_lc AS matched_lc
+                FROM job_titles t JOIN occupations o ON o.soc = t.soc
+                WHERE t.title_lc LIKE :contains ESCAPE '\\'
+                """,
+                {"contains": f"%{_like_escape(stem)}%"},
+            ).fetchall()
+        best: dict[str, tuple[tuple, TitleMatch]] = {}
+        for row in rows:
+            found = title_words(row["matched_lc"])
+            if not all(forms & set(found) for forms in wanted):
+                continue
+            own = row["matched"] == row["title"]
+            if " ".join(found) == phrase:
+                kind = "exact"
+            else:
+                kind = "title" if own else "alternate"
+            order = ({"exact": 0, "title": 1, "alternate": 2}[kind], not own,
+                     len(row["matched"]), row["title"])
+            if row["soc"] not in best or order < best[row["soc"]][0]:
+                best[row["soc"]] = (order, TitleMatch(
+                    soc=row["soc"], title=row["title"], matched_title=row["matched"],
+                    kind=kind))
+        ranked = sorted(best.values(), key=lambda item: item[0])
+        return [match for _, match in ranked[:limit]]
 
     def explore(self, category: str, limit: int = 25) -> list[OccupationSummary]:
         prefixes = CATEGORY_SOC_PREFIXES[category]

@@ -3,6 +3,11 @@
 Signals, strongest first: a title search, a browse field, the wording of their profile, and
 their survey scores. Every reason shown on a card is in words and names the signal behind it.
 With no signal at all the list is a general one (decent pay, many openings) and says so.
+
+The title search matches whole words in titles and alternate titles (so "RN" finds nurses and
+never "Electricians"). A job the student searched for that needs more schooling than the
+limit they set is still returned, flagged ``over_limit``, rather than reported as "no
+matches". Every empty result says which filter emptied it.
 """
 
 from __future__ import annotations
@@ -13,7 +18,7 @@ from pathlib import Path
 from app.careers.families import FIELD_SOC_PREFIXES, fields_for
 from app.pathways import salary
 from app.pathways.cards import build_card, education_rank, entry_education
-from app.repositories.careers import CareerRepository, OccupationFacts
+from app.repositories.careers import CareerRepository, OccupationFacts, TitleMatch, title_words
 from app.schemas.pathways import DestinationCard, DestinationsRequest, DestinationsResponse, Fit
 
 Matcher = Callable[[str, Path, int], list[tuple[str, str, float]]]
@@ -30,6 +35,33 @@ GENERIC_NO_PAY_NOTE = ("This is a general list of jobs that need a bachelor's de
                        "Pay and outlook data are not built yet (run scripts/build_bls.py and "
                        "scripts/setup_data.py). Add to your character or take the survey to make "
                        "it personal.")
+
+
+# How a schooling limit reads in a sentence.
+LIMIT_WORDS = {
+    "none": "no formal credential", "high_school": "a high school diploma",
+    "certificate": "a certificate", "some_college": "some college",
+    "associate": "an associate degree", "bachelors": "a bachelor's degree",
+    "masters": "a master's degree", "doctoral_professional": "a doctoral or professional degree",
+}
+TOO_SHORT = "Type at least two letters to search job titles: “{query}” was not used."
+
+
+def _match_score(match: TitleMatch, index: int) -> float:
+    """A whole-title match is certain; the job's own title beats an alternate title."""
+    if match.kind == "exact":
+        return 1.0
+    if match.kind == "title":
+        return max(0.6, 0.9 - 0.04 * index)
+    return max(0.35, 0.6 - 0.03 * index)
+
+
+def _match_reason(match: TitleMatch, query: str) -> str:
+    if match.matched_title == match.title:
+        return f"Matches your search for “{query}”"
+    if match.kind == "exact":
+        return f"“{match.matched_title}” is another title for this job"
+    return f"Also called “{match.matched_title}”, which matches your search for “{query}”"
 
 
 def _default_matcher(text: str, db_path: Path, top: int) -> list[tuple[str, str, float]]:
@@ -72,6 +104,10 @@ def _generic(repo: CareerRepository, request: DestinationsRequest, limit: int
             cards.append(build_card(facts[soc], request.target_salary, fit, growth))
         if len(cards) >= limit:
             break
+    if not cards and request.max_education:
+        note = ("No job in the general list fits within your schooling limit of "
+                f"{LIMIT_WORDS[request.max_education]}. Try raising it, or search for a job "
+                "by name.")
     return cards, note
 
 
@@ -79,7 +115,10 @@ def rank_destinations(repo: CareerRepository, request: DestinationsRequest, db_p
                       matcher: Matcher = _default_matcher) -> DestinationsResponse:
     limit = request.limit or DEFAULT_LIMIT
     query = " ".join((request.query or "").split())
-    if len(query) < 2:
+    # One character cannot be searched. Say so instead of quietly ignoring it.
+    prefix = ""
+    if len(query) == 1:
+        prefix = TOO_SHORT.format(query=query) + " "
         query = ""
     profile = " ".join(part for part in [request.profile_text or "", *request.skills] if part)
     profile = profile.strip()
@@ -88,7 +127,8 @@ def rank_destinations(repo: CareerRepository, request: DestinationsRequest, db_p
 
     if not (query or request.field or profile or survey):
         cards, note = _generic(repo, request, limit)
-        return DestinationsResponse(results=cards, generic=True, note=note, source=repo.source())
+        return DestinationsResponse(results=cards, generic=True, note=prefix + note,
+                                    source=repo.source())
 
     # --- candidates and per-signal scores, each 0..1 ---
     scores: dict[str, dict[str, float]] = {}
@@ -97,10 +137,11 @@ def rank_destinations(repo: CareerRepository, request: DestinationsRequest, db_p
         entry = scores.setdefault(soc, {})
         entry[signal] = max(entry.get(signal, 0.0), value)
 
+    matches: dict[str, TitleMatch] = {}
     if query:
-        for index, hit in enumerate(repo.search(query, 30)):
-            exact = query.casefold() in (hit.title.casefold(), hit.matched_title.casefold())
-            add(hit.soc, "query", 1.0 if exact else max(0.5, 0.9 - 0.04 * index))
+        for index, match in enumerate(repo.search_words(query, 30)):
+            matches[match.soc] = match
+            add(match.soc, "query", _match_score(match, index))
     elif request.field:
         socs = repo.field_socs(request.field, 80)
         for index, soc in enumerate(socs):
@@ -129,7 +170,8 @@ def rank_destinations(repo: CareerRepository, request: DestinationsRequest, db_p
         # A profile that matched nothing and no usable survey: be honest and show the
         # general list rather than an empty page.
         cards, note = _generic(repo, request, limit)
-        return DestinationsResponse(results=cards, generic=True, note=note, source=repo.source())
+        return DestinationsResponse(results=cards, generic=True, note=prefix + note,
+                                    source=repo.source())
 
     facts = repo.facts(list(scores))
     _, growth = repo.all_occupations()
@@ -138,10 +180,16 @@ def rank_destinations(repo: CareerRepository, request: DestinationsRequest, db_p
                                      ("profile", bool(profile_scores)), ("survey", bool(survey)))
                if on}
     ranked: list[tuple[float, float, str, DestinationCard]] = []
+    over: list[tuple[float, float, str, DestinationCard]] = []
+    limit_words = LIMIT_WORDS.get(request.max_education or "", "")
     for soc, signals in scores.items():
-        if soc not in facts or not _allowed(facts[soc], request.max_education):
+        if soc not in facts:
             continue
         fact = facts[soc]
+        allowed = _allowed(fact, request.max_education)
+        # Only a job they searched for by name is kept when it is over their schooling limit.
+        if not allowed and soc not in matches:
+            continue
         if soc in profile_scores:
             signals["profile"] = profile_scores[soc]
         leaning = [name for name in fields_for(soc) if name in survey]
@@ -152,8 +200,8 @@ def rank_destinations(repo: CareerRepository, request: DestinationsRequest, db_p
                           for name in present) / total
 
         reasons: list[str] = []
-        if "query" in signals:
-            reasons.append(f"Matches your search for “{query}”")
+        if soc in matches:
+            reasons.append(_match_reason(matches[soc], query))
         if "field" in signals and request.field:
             reasons.append(f"In {request.field}, ordered by pay and openings")
         if signals.get("profile", 0) >= 0.35:
@@ -170,16 +218,50 @@ def rank_destinations(repo: CareerRepository, request: DestinationsRequest, db_p
             elif card.pay and card.pay.median and card.pay.median >= request.target_salary:
                 score = min(100.0, score + 5)
                 reasons.append(f"Median pay meets your {target} target")
-        card = card.model_copy(update={"fit": Fit(score=round(max(0.0, min(100.0, score))),
-                                                  reasons=reasons)})
-        ranked.append((-score, -_weight(fact), fact.title, card))
+        if not allowed:
+            reasons.append(f"Needs more schooling than your limit of {limit_words}: "
+                           f"{card.education.label}")
+        card = card.model_copy(update={
+            "fit": Fit(score=round(max(0.0, min(100.0, score))), reasons=reasons),
+            "over_limit": not allowed})
+        (ranked if allowed else over).append((-score, -_weight(fact), fact.title, card))
 
     ranked.sort(key=lambda item: item[:3])
+    over.sort(key=lambda item: item[:3])
     cards = [card for *_, card in ranked[:limit]]
-    if cards:
+    flagged = [card for *_, card in over[:max(0, limit - len(cards))]]
+    if flagged:
+        count = len(flagged)
+        these = "It is" if count == 1 else "They are"
+        if cards:
+            note = ("Ranked from what you have told us so far. Pay and outlook are national "
+                    f"figures. {count} more match{'es' if count != 1 else ''} for “{query}” "
+                    f"need{'s' if count == 1 else ''} more schooling than your limit of "
+                    f"{limit_words}. {these} listed last, marked.")
+        else:
+            note = (f"“{query}” matched {count} job{'s' if count != 1 else ''}, but "
+                    f"{'it needs' if count == 1 else 'they need'} more schooling than your "
+                    f"limit of {limit_words}. {these} shown anyway, marked, so you can see "
+                    "what the route would take. Raise the limit to plan for "
+                    f"{'it' if count == 1 else 'them'}.")
+    elif cards:
         note = "Ranked from what you have told us so far. Pay and outlook are national figures."
+    elif query and not title_words(query):
+        note = (f"“{query}” has no letters or numbers to search for. Type a job title, for "
+                "example “nurse” or “electrician”.")
     elif query:
-        note = f"No occupations matched “{query}”. Try a broader job title."
+        note = (f"No job title contains “{query}” as a whole word. Try the usual name for the "
+                "job, or browse a field instead.")
+    elif request.field and request.max_education:
+        note = (f"Nothing in {request.field} fits within your schooling limit of "
+                f"{limit_words}. Try raising it.")
+    elif request.field:
+        note = (f"No occupations are listed under {request.field} in the career data built "
+                "here.")
+    elif request.max_education:
+        note = (f"Nothing we matched to you fits within your schooling limit of {limit_words}. "
+                "Try raising it.")
     else:
-        note = "Nothing matched those filters. Try raising the schooling limit."
-    return DestinationsResponse(results=cards, generic=False, note=note, source=repo.source())
+        note = "Nothing matched what you have told us so far. Try a job title or a field."
+    return DestinationsResponse(results=cards + flagged, generic=False, note=prefix + note,
+                                source=repo.source())

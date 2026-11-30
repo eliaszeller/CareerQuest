@@ -132,8 +132,92 @@ def test_max_education_drops_higher_entry_jobs(pathways_db: Path) -> None:
         RN, EL]
     assert socs(rank(pathways_db, matcher, profile_text="x y z",
                      max_education="high_school")) == [EL]
-    filtered = rank(pathways_db, query="data scientists", max_education="high_school")
-    assert filtered.results == [] and not filtered.generic
+    assert all(not card.over_limit for card in rank(
+        pathways_db, matcher, profile_text="x y z", max_education="high_school").results)
+
+
+def test_search_matches_whole_words_and_exact_abbreviations(pathways_db: Path) -> None:
+    """Stress test M10: "RN" returned Electricians (82) and Data Scientists (78)."""
+    found = rank(pathways_db, query="RN")
+    assert socs(found) == [RN]
+    assert found.results[0].fit.score == 100
+    assert found.results[0].fit.reasons[0] == "“RN” is another title for this job"
+    assert socs(rank(pathways_db, query="rn")) == [RN]
+    # A job's own title outranks an alternate title, and the card says which matched.
+    data = rank(pathways_db, query="data")
+    assert socs(data) == [DS, EL]
+    assert data.results[1].fit.reasons[0] == (
+        "Also called “Data Center Electrician”, which matches your search for “data”")
+    assert data.results[0].fit.score - data.results[1].fit.score >= 25
+    # Plurals and word order are forgiven; fragments of words are not.
+    assert socs(rank(pathways_db, query="nurse")) == [RN]
+    assert socs(rank(pathways_db, query="nurses registered")) == [RN]
+    assert socs(rank(pathways_db, query="electrician")) == [EL]
+    for fragment in ("nur", "ele", "lect", "scien", "at", "ic"):
+        missed = rank(pathways_db, query=fragment)
+        assert missed.results == [] and "as a whole word" in missed.note, fragment
+
+
+def test_wildcards_and_punctuation_in_a_search_are_literals(pathways_db: Path) -> None:
+    for query in ("%%", "__", "_____", "%nurse%", "'; DROP TABLE occupations;--", "!!!???",
+                  '"nurse"', "nurse'", "\\\\", "n%"):
+        response = rank(pathways_db, query=query)
+        assert not response.generic, query
+        if "nurse" in query:
+            assert socs(response) == [RN], query  # the word is searched, the signs are not
+        else:
+            assert response.results == [] and query in response.note, query
+    assert "no letters or numbers" in rank(pathways_db, query="%%").note
+    assert len(rank(pathways_db).results) == 3  # the table is still there
+
+
+def test_a_one_character_search_says_it_was_not_used(pathways_db: Path) -> None:
+    """Stress test M12: "n" or "%" returned the general list as if nothing was typed."""
+    for query in ("n", "%", " n "):
+        response = rank(pathways_db, query=query)
+        assert response.generic and response.note.startswith("Type at least two letters")
+        assert GENERIC_NOTE in response.note
+    with_field = rank(pathways_db, query="n", field="Trades")
+    assert socs(with_field) == [EL] and with_field.note.startswith("Type at least two letters")
+
+
+def test_a_search_hidden_by_the_schooling_limit_comes_back_flagged(pathways_db: Path) -> None:
+    """Stress test M11: "nurse" with a high-school limit said "No occupations matched"."""
+    hidden = rank(pathways_db, query="nurse", max_education="high_school")
+    assert socs(hidden) == [RN] and not hidden.generic
+    card = hidden.results[0]
+    assert card.over_limit is True
+    assert card.fit.reasons[-1].startswith(
+        "Needs more schooling than your limit of a high school diploma: Associate degree")
+    assert "“nurse” matched 1 job, but it needs more schooling than your limit" in hidden.note
+    assert "No " not in hidden.note
+    # With the limit raised it is an ordinary match.
+    allowed = rank(pathways_db, query="nurse", max_education="associate").results[0]
+    assert allowed.over_limit is False and len(allowed.fit.reasons) == 1
+    # Matches within the limit come first; the flagged ones follow and the note counts them.
+    mixed = rank(pathways_db, query="data", max_education="high_school")
+    assert socs(mixed) == [EL, DS]
+    assert [card.over_limit for card in mixed.results] == [False, True]
+    assert "1 more match for “data” needs more schooling" in mixed.note
+    assert rank(pathways_db, query="data", max_education="high_school", limit=1).results[0].soc \
+        == EL
+
+
+def test_empty_results_name_the_filter_that_emptied_them(pathways_db: Path) -> None:
+    """Stress test M11: an empty field with no limit set said "try raising the limit"."""
+    empty_field = rank(pathways_db, field="Military")
+    assert empty_field.results == []
+    assert empty_field.note == ("No occupations are listed under Military in the career data "
+                                "built here.")
+    limited = rank(pathways_db, field="Technology", max_education="high_school")
+    assert limited.results == []
+    assert limited.note == ("Nothing in Technology fits within your schooling limit of a high "
+                            "school diploma. Try raising it.")
+    nothing = rank(pathways_db, max_education="none")
+    assert nothing.results == [] and nothing.generic
+    assert nothing.note.startswith("No job in the general list fits within your schooling limit")
+    unknown = rank(pathways_db, query="astronaut", max_education="high_school")
+    assert "No job title contains “astronaut” as a whole word" in unknown.note
 
 
 def test_default_matcher_uses_occupation_wording(pathways_db: Path) -> None:
