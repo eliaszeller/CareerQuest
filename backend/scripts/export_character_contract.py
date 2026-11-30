@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
-from app.schemas.character import CharacterProfile
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from app.schemas.character import CharacterProfile  # noqa: E402
 
 
 def ts_type(schema: dict) -> str:

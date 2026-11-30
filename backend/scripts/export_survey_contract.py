@@ -1,9 +1,13 @@
+"""Generate the frontend survey contract and catalog from the backend. Run with --check in CI."""
+
 import sys
 from pathlib import Path
 
-from export_character_contract import ts_type
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.schemas.survey import SurveyResult
+from export_character_contract import ts_type  # noqa: E402
+
+from app.schemas.survey import SurveyResult  # noqa: E402
 
 root = Path(__file__).resolve().parents[2]
 schema = SurveyResult.model_json_schema(mode="serialization")
@@ -22,3 +26,5 @@ for path, content in files.items():
             raise SystemExit(f"Stale survey contract: {path.name}")
     else:
         path.write_text(content, encoding="utf-8")
+print("Survey contract and catalog match the backend." if "--check" in sys.argv
+      else "Survey contract and catalog generated.")

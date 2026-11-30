@@ -4,7 +4,7 @@
     python scripts/eval_retrieval.py --model BAAI/bge-small-en-v1.5
     python scripts/eval_retrieval.py --model models/embedder   # your fine-tuned model
 
-Embedding models need: pip install sentence-transformers
+Embedding models need the finetune extra, from backend: python -m pip install -e ".[finetune]"
 """
 
 from __future__ import annotations

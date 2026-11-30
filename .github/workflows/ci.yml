@@ -18,8 +18,13 @@ jobs:
       - run: pip install -e ".[dev,resume,career]"
       - run: ruff check .
       - run: pytest --cov=app
+      # Every generated frontend contract must match the backend schemas it came from.
+      - run: python scripts/export_character_contract.py --check
       - run: python scripts/export_career_contract.py --check
+      - run: python scripts/export_survey_contract.py --check
       - run: python scripts/export_pathways_contract.py --check
+      # With no .env the model is off; the check must say so and exit 0, not fail.
+      - run: python scripts/check_models.py
 
   frontend:
     runs-on: ubuntu-latest

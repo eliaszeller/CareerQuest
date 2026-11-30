@@ -107,8 +107,10 @@ Qwen2.5-0.5B-Instruct to list the tools a posting asks for.
 
 ## Pathways: destinations, trails and the semester check-in
 
-The design and the API contract are in [pathways-design.md](pathways-design.md). This section
-records how the backend implements it. The logic is in `backend/app/pathways/` and does not
+The design and the API contract are in [pathways-design.md](pathways-design.md), with the v2
+changes in [pathways-v2.md](pathways-v2.md). Part 1 of v2 (the fixes from
+[the first stress test](testing/stress-test-1.md)) is built in the backend; Part 2 is not.
+This section records how the backend implements it. The logic is in `backend/app/pathways/` and does not
 import FastAPI; `app/api/pathways.py` only opens the database and passes requests along.
 
 ### Routes
@@ -117,12 +119,12 @@ All under `/api/v1/pathways`. Schemas are in `app/schemas/pathways.py`.
 
 | Route | Returns |
 | --- | --- |
-| `POST /destinations` | Ranked career cards (pay, entry education, outlook, reasons in words). With no search, field, profile or survey it returns a general list and `generic: true` |
-| `POST /trails` | The occupation card, one to three trails (green, blue, black), each priced under the four "where you study" options, plus `higher_runs`, assumptions and sources |
-| `POST /advisor` | A recommended trail with 3 to 5 points that cite numbered facts; `generated_by` says whether the model or the template wrote it |
-| `POST /courses/read-text` | Courses found in pasted text (`method`: `pattern` or `text_model`) |
-| `POST /courses/read-image` | Courses read from a PNG, JPG or WebP screenshot of at most 5 MB (`method`: `vision_model`) |
-| `POST /courses/advise` | A verdict for every course, a schedule within the credit target, questions for the school advisor and cautions |
+| `POST /destinations` | Ranked career cards (pay, entry education, outlook, reasons in words). Search matches whole words in titles and alternate titles. A searched-for job above `max_education` comes back with `over_limit: true`. With no search, field, profile or survey it returns a general list and `generic: true` |
+| `POST /trails` | The occupation card, one to three trails (green, blue, black), each priced under the four "where you study" options, plus `higher_runs`, assumptions and sources. Optional `living: "home"` leaves living costs out (`living_counted: false`); optional `custom_tuition` adds a `my_school` cost row |
+| `POST /advisor` | A recommended trail with 3 or 4 points that cite numbered facts. Every point is a sentence the server built; `generated_by` says whether the model or the template chose them. Takes `living` and `custom_tuition` too |
+| `POST /courses/read-text` | Courses found in pasted text (`method`: `pattern` or `text_model`), with `dropped`: how many the 40-course limit left out |
+| `POST /courses/read-image` | Courses read from a PNG, JPG or WebP screenshot of at most 5 MB (`method`: `vision_model`), always with a "check this list against your screen" warning |
+| `POST /courses/advise` | A verdict for every course, a schedule within the credit target with every unscheduled course listed in `schedule.skipped` and the reason, fixed questions for the school advisor, and cautions |
 
 The routes that read `careers.db` return 503 with build instructions when it is missing. The
 two reader routes do not need the database. An unknown occupation code returns 404.
@@ -131,10 +133,10 @@ two reader routes do not need the database. An unknown occupation code returns 4
 
 | File | What it holds |
 | --- | --- |
-| `backend/app/data/bls_occupations.csv` | BLS pay percentiles, growth, openings, entry education, experience and training per six-digit SOC. Written by `scripts/build_bls.py`; commit it (not in the repo yet: see the README, step 5). Loaded into the `occupation_outlook` table of `careers.db` |
-| `backend/app/data/education_costs.v1.json` | 2025-26 sticker prices per year by school type (College Board), room and board, and wide planning ranges for certificate, master's, professional and doctoral study marked `"estimate": true` |
-| `backend/app/data/route_overrides.v1.json` | Hand-written routes for about 35 six-digit SOC codes where the generic template would be wrong (nurses, electricians, plumbers, teachers, lawyers, physicians and others). Stage fields are documented at the top of `app/pathways/trails.py` |
-| `backend/app/data/course_keywords.v1.json` | Course-title words and department codes mapped to O\*NET skill and knowledge names, for the template course advice |
+| `backend/app/data/bls_occupations.csv` | BLS pay percentiles, growth, openings, entry education, experience and training per six-digit SOC. Written by `scripts/build_bls.py`; commit it (not in the repo yet: see the README, step 4). Loaded into the `occupation_outlook` table of `careers.db` |
+| `backend/app/data/education_costs.v1.json` | 2025-26 sticker prices per year by school type (College Board), room and board, and wide planning ranges for certificate, master's, professional and doctoral study marked `"estimate": true`. No range starts at $0 |
+| `backend/app/data/route_overrides.v1.json` | Routes for 36 six-digit SOC codes where the generic template would be wrong: 14 written out (nurses, electricians, plumbers, teachers, lawyers, physicians and others), 18 specialties that share the physician or teacher route, and 4 that add licence steps to the generic trails. It holds no durations and no comparisons between trails in its names, taglines, pros or cons: the engine writes those. Stage fields are documented at the top of `app/pathways/trails.py` |
+| `backend/app/data/course_keywords.v1.json` | Course-title words and department codes mapped to O\*NET skill and knowledge names; phrases in which a keyword is not the course's subject ("nursing home"); and the humanities fields that make "X in <field>" a course in that field. Used by the template course advice and as the baseline a model's verdict is checked against |
 
 BLS codes have six digits; O\*NET codes add a suffix. Each O\*NET occupation takes the BLS
 row for its first seven characters (`15-2051.00` → `15-2051`), or failing that its broad
@@ -150,13 +152,40 @@ years, so a lighter load shows the same tuition, more living costs and a later f
 paycheck. College years already completed shorten undergraduate stages; a stage that is
 fully covered is dropped; identical trails are merged (the blue one is kept); there is always
 at least one trail with at least one stage. Trails built only from the generic table carry
-`generic: true`. `years_to_start` adds up every stage before the first paycheck in the
-field, so a physician's residency counts even though it is paid.
+`generic: true`.
 
-Two cost choices to know about. Associate and certificate stages are priced at the
-community college rate under every study option, with a note saying so. Under "start at a
-community college" the first two undergraduate years use the community college price and
-their living costs are left out (shown as "not counted", not as free).
+**Text comes from the numbers.** The templates and the overrides file hold only wording that
+is true whatever the student has already done. The engine writes the rest from what is left:
+the name of a paced degree ("About 2 more years, full-time"), the "left for you" tagline and
+its "about N more years of school", the workload line (one phrase per remaining stage) and
+the pros and cons that compare trails ("the soonest first paycheck in the field of these
+trails", "the lowest tuition", "the least demanding pace"). A comparison is only written when
+it is strictly true against every other trail on both ends of its range.
+`tests/test_pathways_trail_properties.py` sweeps every override, education level, completed
+years value and training type and checks the text against the numbers.
+
+**Times.** `years_to_start` is the time to the first paid work in the field, so a paid
+residency or apprenticeship counts as the start. `years_to_full_pay` is given when pay is a
+trainee's at first (it runs to the end of the residency or apprenticeship) and is null
+otherwise. Routes with an application cycle carry an `application` stage. It is normally done
+during the stage before it and then adds no time; once that stage is behind the student it
+shows 0 to 1 year, because we cannot know whether they have applied.
+
+**Effort.** `effort_rank` (1 = least demanding) ranks the trails returned together by the
+time-weighted load of their remaining stages (part-time 1, full-time 2, accelerated or
+professional school 3, a working gap 1) plus a step for competitive entry. Trails that ask
+the same share a rank. "Easiest" means the lowest rank; on a tie, the trail with less school
+left.
+
+**Costs.** Associate and certificate stages are priced at the community college rate under
+every study option, with a note saying so. Under "start at a community college" the first
+two undergraduate years use the community college price. Living costs are a switch of their
+own: `living: "campus"` (the default) counts room and board for every unpaid school year
+under every option, `living: "home"` counts none and sets `living_counted: false` with a
+note. When no undergraduate years are left, the four options give the same total and each
+row says so. `custom_tuition` adds a `my_school` row that prices undergraduate stages at the
+student's own figure. Graduate, professional and certificate tuition is a labelled estimate
+range that never starts at $0.
 
 ### Fallbacks
 
@@ -164,32 +193,49 @@ their living costs are left out (shown as "not counted", not as free).
 | --- | --- |
 | `bls_occupations.csv` | Entry education comes from the O\*NET job zone (1-2 high school, 3 associate, 4 bachelor's, 5 graduate), pay from job postings if those are built, otherwise `pay: null`. `outlook` is null. The general destination list is ordered by title and says pay is not built |
 | Job postings | Nothing changes for pathways when BLS is loaded |
-| Model server off, unreachable, or its answer fails the checks | The advisor's take and course advice come from templates built on the same facts (`generated_by: "template"`). Pasted course lists use the pattern parser only. Screenshot reading returns an empty list with a warning that says to paste text |
+| Model off (the default: `TEXT_MODEL_URL` empty), unreachable, or its answer fails the checks | The advisor's take and course advice are chosen by rules from the same server-built sentences (`generated_by: "template"`). Pasted course lists use the pattern parser only. Screenshot reading returns an empty list with a warning that says to paste text |
 | scikit-learn | Profile-text matching is skipped; search, fields and the survey still rank |
 
 ### What the model may and may not do
 
-The three prompts and the reason for each rule are in `app/pathways/prompts.py`. Code checks
-every answer again:
+The model never writes a sentence a student reads. The first stress test got 17 of 35 bad
+replies past the text filters, so the filters were replaced by reply shapes that cannot
+carry a claim. The three prompts and the reason for each rule are in
+`app/pathways/prompts.py`; code reads only the named fields of a reply and looks every id up
+in what the server sent.
 
-- **Advisor's take:** the trail must be one of the given ids; each point must cite known
-  fact ids, quote only numbers found in the facts it cites (number words such as "three
-  years" count), and must not promise an outcome. Fewer than two surviving points means the
-  template answers.
-- **Course reader:** titles under 120 characters, credits from 0 to 12 or dropped, at most
-  40 courses, duplicates removed. For pasted text, a course is kept only if its title or
-  code appears in the text.
-- **Course advice:** courses the student ticked as required never reach the model; they are
-  returned as `required` and scheduled first. For the rest, every id must be one we sent,
-  reasons that talk about requirements or quote unknown numbers are discarded, `builds` must
-  name real O\*NET skills, knowledge areas or tools, and the schedule is rebuilt in code to
-  fit the credit target. If fewer than half of the courses keep a valid model verdict, the
-  whole answer comes from the template.
+- **Advisor's take** (`advisor.py`): the server builds numbered reasons, each a sentence
+  assembled from the trail numbers and tied to one trail. The model returns
+  `{"recommended_trail", "reasons": [ids]}`. The answer falls back to the template when the
+  trail id is unknown, the pick is the worst trail on what the student asked for (slowest for
+  "fastest", dearest for "cheapest", most demanding for "easiest"), any reason id is unknown
+  or belongs to another trail, or fewer than three different reasons are left. The sentence
+  that says how the pick stands on the student's preference always leads.
+- **Course reader** (`course_reader.py`): titles under 120 characters that look like titles
+  (no prices, addresses, phone numbers or instructions), credits from 0 to 12 or dropped, at
+  most 40 courses with the rest counted in `dropped`, duplicates removed. For pasted text a
+  title is kept only if at least half its words are in the text, a code only if it is
+  written like a code and appears there, and a credit value only if it is on a line with
+  that course. A screenshot has no text to check against, so its list always carries a
+  "check this list against your screen" warning.
+- **Course advice** (`courses.py`): courses the student ticked as required never reach the
+  model; they are returned as `required` and scheduled first. For the rest the model returns
+  `{"id", "verdict", "builds": [fact ids]}` per course. A pick is dropped when its id or a
+  fact id is not one we sent, a priority or good verdict cites no fact, or the verdict is
+  more than one step from the keyword template's. Code writes the reason from the fact
+  names, builds the schedule in priority order and uses fixed questions and cautions. If
+  fewer than half of the courses keep a valid model verdict, the whole answer comes from the
+  template.
+
+`tests/test_pathways_grounding.py` replays every reply from section 3 of the stress report.
 
 ### Tests
 
 Service tests (`tests/test_pathways_*.py` except `_api`, `tests/test_bls_outlook.py`,
-`tests/test_text_model.py`) do not import FastAPI and use a fake model function. Route tests
-are in `tests/test_pathways_api.py`. `tests/fixtures/bls_mini.csv` holds test-only BLS values
+`tests/test_text_model.py`) do not import FastAPI and use a fake model function. Among them,
+`test_pathways_trail_properties.py` is the sweep of the trail engine,
+`test_pathways_course_reader.py` holds every registrar format from the stress report with its
+expected parse, and `test_pathways_grounding.py` replays the model replies that got past the
+old checks. Route tests are in `tests/test_pathways_api.py`. `tests/fixtures/bls_mini.csv` holds test-only BLS values
 for the three sample occupations. After changing `app/schemas/pathways.py`, run
 `python scripts/export_pathways_contract.py`.

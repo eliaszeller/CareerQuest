@@ -1,4 +1,7 @@
-"""Download the O*NET 31.0 CSV database (CC BY 4.0) into product/data/raw/onet/."""
+"""Download the O*NET 31.0 CSV database (CC BY 4.0) into data/raw/onet/ at the repo root.
+
+scripts/setup_data.py runs this for you, then builds careers.db.
+"""
 
 from __future__ import annotations
 

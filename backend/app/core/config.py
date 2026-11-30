@@ -14,7 +14,8 @@ class Settings(BaseSettings):
     app_env: str = "development"
     app_host: str = "127.0.0.1"
     app_port: int = 8000
-    frontend_origin: str = "http://localhost:5173"
+    # The address the README opens the app at. Requests reach the API through the Vite proxy.
+    frontend_origin: str = "http://127.0.0.1:5173"
     database_url: str = "sqlite:///./careerquest.db"
     # Built offline by scripts/build_career_db.py; the API opens it read-only.
     career_db_path: str = str(
@@ -28,8 +29,10 @@ class Settings(BaseSettings):
     text_model_name: str = "Qwen3.6-35B-A3B"
     # Sent as "Authorization: Bearer ..." when set. Lives in .env only; never commit it.
     text_model_api_key: str = ""
-    # Read timeout. Every model feature asks the text model first and falls back to a template.
-    text_model_timeout_seconds: float = Field(default=30, gt=0, le=300)
+    # Read timeout. A model feature that gets no answer in this time falls back to its template.
+    # Kept under the 20 seconds the browser waits, so the student gets the template answer
+    # rather than a timeout (stress test C8).
+    text_model_timeout_seconds: float = Field(default=15, gt=0, le=300)
     image_model_url: str = "http://127.0.0.1:9006"
     image_model_name: str = "FLUX.2-klein-4B"
     tts_model_url: str = "http://127.0.0.1:9008"

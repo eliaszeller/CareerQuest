@@ -22,7 +22,7 @@ Job postings, the resume classifier and the embedder are optional extras (below)
 | [O*NET 31.0 Database](https://www.onetcenter.org/database.html) (USDOL/ETA) | 31.0 CSV | [CC BY 4.0](https://www.onetcenter.org/license_db.html) | Occupations, alternate titles, essential and transferable skills, knowledge, software, job zones, related occupations | Phase 1, built |
 | [BLS Employment Projections](https://www.bls.gov/emp/tables.htm), Table 1.2, and [OEWS national estimates](https://www.bls.gov/oes/tables.htm) (U.S. Bureau of Labor Statistics) | The release named in the CSV's `wage_year` column | Public domain; cite BLS as the source | Pay percentiles, projected growth, yearly openings, typical entry education, experience and training | Pathways, built by `scripts/build_bls.py` (you supply the two downloads once) |
 | [College Board, Trends in College Pricing and Student Aid 2025](https://research.collegeboard.org/trends/college-pricing) | 2025-26 published prices | Published figures, used with credit | Yearly tuition and fees by school type, room and board | Pathways, in `backend/app/data/education_costs.v1.json` |
-| CareerQuest route notes | v1 | Written by the team | Licence, exam and apprenticeship steps for about 35 occupations | Pathways, in `backend/app/data/route_overrides.v1.json` |
+| CareerQuest route notes | v2 | Written by the team | Licence, exam, application and apprenticeship steps for 36 occupations | Pathways, in `backend/app/data/route_overrides.v1.json` |
 | [LinkedIn Job Postings (2023 - 2024)](https://www.kaggle.com/datasets/arshkon/linkedin-job-postings) by arshkon | Kaggle | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Salary ranges, preferred skills, posting retrieval | Phase 3, built (you supply the download) |
 | Resume Dataset (Resume.csv, 2,484 resumes, 24 categories), as loaded by the notebook below | Kaggle | Not confirmed; public on Kaggle, used for this class project with credit | Resume category classifier | Phase 2, built (you supply the CSV) |
 | [Text-based Resume Filtering Tool](https://www.kaggle.com/code/hasanz9/text-based-resume-filtering-tool) by Nivetha Thangaraj, Hasan Zafar and Arian Riyahivafa | Kaggle notebook | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) | TF-IDF matching approach, adapted in `app/resume/training.py` and `app/services/occupation_match.py` | Phase 2, built |
@@ -54,11 +54,16 @@ openings from thousands to jobs, store wages BLS reports as "at least" at the ca
 **College Board.** The yearly prices are average published (sticker) prices before
 financial aid, credited to the College Board report above. The ranges for certificate,
 master's, professional and doctoral study in the same file are our own planning ranges, not
-College Board figures; the app labels them as estimates.
+College Board figures; the app labels them as estimates. None of them starts at $0: a funded
+research doctorate can cost less than the range shown, and the note beside it says to ask
+each program about funding.
 
 **Route notes.** `route_overrides.v1.json` states general rules only (for example that
 lawyers sit a bar exam). It contains no costs, pass rates or school names, and every licence
-step tells the student to confirm with their state board. Review it when rules change.
+step tells the student to confirm with their state board. It also contains no durations and
+no comparisons between routes ("sooner", "the longest") in its names, taglines, pros or cons:
+the trail engine computes those from the stage lengths, so they stay true for a student who
+has college years behind them. Review it when rules change.
 
 Share-alike: anything derived from the LinkedIn postings that we share (processed tables,
 embeddings, training pairs, a fine-tuned model) must also be released under CC BY-SA 4.0
@@ -80,12 +85,15 @@ also accepts an unzipped folder: `python scripts/build_career_db.py --source <fo
 
 Do this once per BLS release; everyone else gets the committed CSV.
 
-1. In a browser (BLS often blocks scripted downloads), save two files into `data/raw/bls/`:
+1. In a browser (BLS often blocks scripted downloads), save two files into `data/raw/bls/`
+   (in the repo root, next to `backend`; make the folder if it is not there):
    - Employment Projections **Table 1.2**, "Occupational projections and worker
-     characteristics" (`.xlsx`), from https://www.bls.gov/emp/tables.htm
-   - OEWS **National** estimates (`.xlsx`, inside the national zip), from
-     https://www.bls.gov/oes/tables.htm. Optional: without it the pay ladder shows the
-     median only.
+     characteristics" (`.xlsx`, at the time of writing named `occupation.xlsx`), from
+     https://www.bls.gov/emp/tables.htm
+   - OEWS **National** estimates from https://www.bls.gov/oes/tables.htm. This downloads as
+     a zip (named like `oesm24nat.zip`): unzip it and copy the `.xlsx` inside (named like
+     `national_M2024_dl.xlsx`) into the folder. Optional: without it the pay ladder shows
+     the median only.
 2. From `backend`: `python scripts/build_bls.py`. It finds the files by name; pass
    `--projections` and `--oews` to point at them directly. CSV exports of the same tables
    work too.

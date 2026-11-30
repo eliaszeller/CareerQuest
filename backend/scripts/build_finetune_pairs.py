@@ -1,7 +1,8 @@
 """Write fine-tuning data for the career embedder to data/processed/finetune/.
 
-Needs careers.db with postings (build_career_db.py, then build_posting_index.py).
-Upload the four .jsonl files to the notebook in notebooks/finetune_embedder.ipynb.
+Needs careers.db with postings (setup_data.py, then build_posting_index.py).
+Writes four .jsonl files. notebooks/finetune_embedder.ipynb needs three of them (corpus.jsonl,
+train.jsonl and eval.jsonl); skills.jsonl is for notebooks/lora_skill_extractor.ipynb.
 """
 
 from __future__ import annotations

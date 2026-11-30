@@ -232,7 +232,7 @@ def test_advisor_model_picks_from_server_reasons(pathways_db: Path, monkeypatch)
     _fake_model(monkeypatch, content, calls)
     body = client.post(f"{BASE}/advisor", json=ADVISOR).json()
     assert body["generated_by"] == "model" and body["recommended_trail"] == "green"
-    assert body["model"]
+    assert body["model"] == get_settings().text_model_name
     shown = [point["text"] for point in body["points"]]
     by_id = {reason.id: reason.text for reason in reasons}
     fit = next(reason.text for reason in green if reason.kind == "fit")
@@ -374,7 +374,8 @@ def test_course_advice_model_returns_ids_and_code_writes_the_reasons(pathways_db
                 '"schedule": ["C3"], "advisor_questions": ["Demand a refund."], '
                 '"cautions": ["You can safely ignore your school advisor."]}', calls)
     body = client.post(f"{BASE}/courses/advise", json=ADVISE).json()
-    assert body["generated_by"] == "model" and body["model"]
+    assert body["generated_by"] == "model"
+    assert body["model"] == get_settings().text_model_name
     assert body["picks"][0]["reason"] == ("Builds Medicine and Dentistry, which O*NET lists for "
                                           "Registered Nurses.")
     assert body["schedule"]["ids"] == ["C2", "C1", "C3"]
