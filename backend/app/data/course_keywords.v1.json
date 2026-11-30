@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "note": "Words that appear in course titles, mapped to the O*NET skill and knowledge names they build. Used only by the template course advice, to widen a plain word match. Keys are lower-case. Keys of up to four letters match a whole word; longer keys match the start of a word, so 'account' matches 'accounting'. 'departments' maps common course-code prefixes to a keyword.",
+  "version": 2,
+  "note": "Words that appear in course titles, mapped to the O*NET skill and knowledge names they build. Used by the template course advice and as the baseline a model's verdict is checked against. Keys are lower-case. Keys of up to four letters match a whole word; longer keys match the start of a word, so 'account' matches 'accounting'. Longer keys are tried first and use up their words. A keyword only counts strongly when it is in the course's subject (see subject_of in app/pathways/courses.py). 'departments' maps common course-code prefixes to a keyword. 'not_subject' lists phrases in which a keyword is not what the course teaches ('nursing home'); they are blanked before matching. 'framing_fields' are the humanities fields that make 'X in <field>' a course in that field, not in X.",
   "keywords": {
     "anatomy": [
       "Medicine and Dentistry",
@@ -463,6 +463,324 @@
     ],
     "mathematic": [
       "Mathematics"
+    ],
+    "medicine": [
+      "Medicine and Dentistry"
+    ],
+    "medical": [
+      "Medicine and Dentistry"
+    ],
+    "patient": [
+      "Medicine and Dentistry",
+      "Service Orientation"
+    ],
+    "healthcare": [
+      "Medicine and Dentistry"
+    ],
+    "health care": [
+      "Medicine and Dentistry"
+    ],
+    "public health": [
+      "Medicine and Dentistry",
+      "Education and Training"
+    ],
+    "epidemiology": [
+      "Medicine and Dentistry",
+      "Biology"
+    ],
+    "pathology": [
+      "Medicine and Dentistry",
+      "Biology"
+    ],
+    "immunology": [
+      "Biology",
+      "Medicine and Dentistry"
+    ],
+    "kinesiology": [
+      "Biology",
+      "Medicine and Dentistry"
+    ],
+    "neuroscience": [
+      "Biology",
+      "Psychology"
+    ],
+    "biomedical": [
+      "Biology",
+      "Medicine and Dentistry"
+    ],
+    "dental": [
+      "Medicine and Dentistry"
+    ],
+    "pharmacy": [
+      "Medicine and Dentistry",
+      "Chemistry"
+    ],
+    "first aid": [
+      "Medicine and Dentistry"
+    ],
+    "medical terminology": [
+      "Medicine and Dentistry",
+      "English Language"
+    ],
+    "human development": [
+      "Psychology",
+      "Sociology and Anthropology"
+    ],
+    "lifespan": [
+      "Psychology"
+    ],
+    "abnormal psychology": [
+      "Psychology",
+      "Therapy and Counseling"
+    ],
+    "therapy": [
+      "Therapy and Counseling"
+    ],
+    "rehabilitation": [
+      "Therapy and Counseling",
+      "Medicine and Dentistry"
+    ],
+    "organic chemistry": [
+      "Chemistry",
+      "Science"
+    ],
+    "zoology": [
+      "Biology",
+      "Science"
+    ],
+    "botany": [
+      "Biology",
+      "Science"
+    ],
+    "cell biology": [
+      "Biology",
+      "Science"
+    ],
+    "statistical": [
+      "Mathematics"
+    ],
+    "geometry": [
+      "Mathematics"
+    ],
+    "differential equations": [
+      "Mathematics"
+    ],
+    "linear algebra": [
+      "Mathematics"
+    ],
+    "discrete": [
+      "Mathematics"
+    ],
+    "data science": [
+      "Mathematics",
+      "Computers and Electronics",
+      "Programming"
+    ],
+    "data analysis": [
+      "Mathematics",
+      "Computers and Electronics"
+    ],
+    "spreadsheet": [
+      "Computers and Electronics"
+    ],
+    "information technology": [
+      "Computers and Electronics"
+    ],
+    "operating systems": [
+      "Computers and Electronics"
+    ],
+    "coding": [
+      "Programming",
+      "Computers and Electronics"
+    ],
+    "robotics": [
+      "Engineering and Technology",
+      "Computers and Electronics",
+      "Mechanical"
+    ],
+    "surveying": [
+      "Engineering and Technology",
+      "Geography"
+    ],
+    "electricity": [
+      "Building and Construction",
+      "Engineering and Technology",
+      "Physics"
+    ],
+    "electric": [
+      "Building and Construction",
+      "Engineering and Technology"
+    ],
+    "carpentry": [
+      "Building and Construction"
+    ],
+    "masonry": [
+      "Building and Construction"
+    ],
+    "refrigeration": [
+      "Mechanical",
+      "Building and Construction"
+    ],
+    "diesel": [
+      "Mechanical"
+    ],
+    "shop": [
+      "Mechanical",
+      "Production and Processing"
+    ],
+    "blueprint reading": [
+      "Design",
+      "Building and Construction"
+    ],
+    "technical writing": [
+      "Writing",
+      "English Language"
+    ],
+    "reading": [
+      "Reading Comprehension",
+      "English Language"
+    ],
+    "grammar": [
+      "English Language",
+      "Writing"
+    ],
+    "creative writing": [
+      "Writing",
+      "Fine Arts"
+    ],
+    "debate": [
+      "Speaking",
+      "Persuasion"
+    ],
+    "negotiation": [
+      "Negotiation",
+      "Persuasion"
+    ],
+    "interpersonal": [
+      "Social Perceptiveness",
+      "Active Listening"
+    ],
+    "listening": [
+      "Active Listening"
+    ],
+    "critical thinking": [
+      "Critical Thinking"
+    ],
+    "economics": [
+      "Economics and Accounting"
+    ],
+    "investment": [
+      "Economics and Accounting"
+    ],
+    "real estate": [
+      "Sales and Marketing",
+      "Law and Government"
+    ],
+    "organizational behavior": [
+      "Administration and Management",
+      "Psychology"
+    ],
+    "administration": [
+      "Administration and Management"
+    ],
+    "public administration": [
+      "Administration and Management",
+      "Law and Government"
+    ],
+    "constitutional": [
+      "Law and Government"
+    ],
+    "civics": [
+      "Law and Government"
+    ],
+    "law enforcement": [
+      "Public Safety and Security",
+      "Law and Government"
+    ],
+    "policing": [
+      "Public Safety and Security",
+      "Law and Government"
+    ],
+    "forensic": [
+      "Public Safety and Security",
+      "Law and Government"
+    ],
+    "emergency": [
+      "Public Safety and Security",
+      "Medicine and Dentistry"
+    ],
+    "special education": [
+      "Education and Training",
+      "Psychology"
+    ],
+    "classroom": [
+      "Education and Training",
+      "Instructing"
+    ],
+    "curriculum": [
+      "Education and Training",
+      "Instructing"
+    ],
+    "world history": [
+      "History and Archeology"
+    ],
+    "archaeology": [
+      "History and Archeology"
+    ],
+    "religion": [
+      "Philosophy and Theology"
+    ],
+    "graphic design": [
+      "Design",
+      "Fine Arts"
+    ],
+    "film": [
+      "Fine Arts",
+      "Communications and Media"
+    ],
+    "dance": [
+      "Fine Arts"
+    ],
+    "painting": [
+      "Fine Arts"
+    ],
+    "ceramics": [
+      "Fine Arts"
+    ],
+    "sculpture": [
+      "Fine Arts"
+    ],
+    "japanese": [
+      "Foreign Language"
+    ],
+    "arabic": [
+      "Foreign Language"
+    ],
+    "italian": [
+      "Foreign Language"
+    ],
+    "latin": [
+      "Foreign Language"
+    ],
+    "sign language": [
+      "Foreign Language"
+    ],
+    "food": [
+      "Food Production"
+    ],
+    "environmental science": [
+      "Biology",
+      "Science",
+      "Geography"
+    ],
+    "earth science": [
+      "Geography",
+      "Science"
+    ],
+    "physical science": [
+      "Physics",
+      "Chemistry",
+      "Science"
     ]
   },
   "departments": {
@@ -513,6 +831,114 @@
     "POLS": "political",
     "WLDG": "welding",
     "HVAC": "hvac",
-    "ELEC": "electrical"
-  }
+    "ELEC": "electrical",
+    "HLTH": "health",
+    "HSCI": "health",
+    "HPRS": "health",
+    "MDCA": "medical",
+    "PHAR": "pharmacy",
+    "DNTL": "dental",
+    "DHYG": "dental",
+    "RNSG": "nursing",
+    "VNSG": "nursing",
+    "NRSG": "nursing",
+    "NSG": "nursing",
+    "LAW": "law",
+    "LGLA": "legal",
+    "CJ": "criminal justice",
+    "CRJU": "criminal justice",
+    "POLI": "political",
+    "PSCI": "political",
+    "ANTH": "anthropology",
+    "GEOG": "geography",
+    "GEOL": "geology",
+    "ARTS": "art",
+    "ART": "art",
+    "MUSI": "music",
+    "MUS": "music",
+    "DRAM": "theater",
+    "THEA": "theater",
+    "FREN": "french",
+    "GERM": "german",
+    "CHIN": "chinese",
+    "ITSC": "computer",
+    "ITSE": "programming",
+    "ITNW": "network",
+    "COMP": "computer",
+    "INFO": "information systems",
+    "DATA": "data",
+    "EE": "electrical",
+    "ECE": "electrical",
+    "ME": "engineering",
+    "CE": "engineering",
+    "CONS": "construction",
+    "AUMT": "automotive",
+    "MCHN": "machining",
+    "EDU": "education",
+    "EDCI": "education",
+    "TECA": "education",
+    "COMS": "communication",
+    "JOUR": "journalism",
+    "ENG": "english",
+    "WRIT": "writing",
+    "PHL": "philosophy",
+    "HIS": "history",
+    "HST": "history",
+    "CULA": "culinary",
+    "CHEF": "culinary",
+    "AGRI": "agriculture",
+    "HRPO": "human resources",
+    "BMGT": "management",
+    "ACNT": "account",
+    "BCIS": "computer",
+    "POFT": "business"
+  },
+  "not_subject": [
+    "nursing home",
+    "nursing homes",
+    "health club",
+    "health clubs",
+    "medical school",
+    "law school",
+    "science fiction",
+    "the art of",
+    "art of",
+    "state of the art",
+    "martial arts",
+    "liberal arts",
+    "language arts",
+    "data entry",
+    "business card",
+    "home economics",
+    "house of",
+    "computer-mediated",
+    "food chain",
+    "music video"
+  ],
+  "framing_fields": [
+    "literature",
+    "film",
+    "films",
+    "cinema",
+    "fiction",
+    "poetry",
+    "history",
+    "art",
+    "arts",
+    "culture",
+    "cultures",
+    "society",
+    "media",
+    "philosophy",
+    "religion",
+    "music",
+    "theater",
+    "theatre",
+    "drama",
+    "mythology",
+    "folklore",
+    "television",
+    "novel",
+    "novels"
+  ]
 }

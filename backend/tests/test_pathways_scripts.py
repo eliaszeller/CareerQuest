@@ -87,8 +87,19 @@ def test_check_models_png_is_a_valid_image_and_off_model_fails_cleanly(monkeypat
         position += 12 + length
     assert kinds == [b"IHDR", b"IDAT", b"IEND"]
 
-    assert check_models.main() == 1  # conftest turns the model off
-    assert "FAIL" in capsys.readouterr().out
+    # conftest turns the model off, which is the default install: not a failure.
+    assert check_models.main() == 0
+    printed = capsys.readouterr().out
+    assert "model is off" in printed and "FAIL" not in printed
+
+    monkeypatch.setenv("TEXT_MODEL_URL", "http://model.test")
+    check_models.get_settings.cache_clear()
+    monkeypatch.setattr(check_models, "chat_json", lambda *a, **k: (_ for _ in ()).throw(
+        check_models.TextModelUnavailable("ConnectError: refused")))
+    assert check_models.main() == 1  # switched on but unreachable is a failure
+    assert capsys.readouterr().out.count("FAIL") == 2
+    monkeypatch.setenv("TEXT_MODEL_URL", "")
+    check_models.get_settings.cache_clear()
 
     def fake_chat(settings, system, user, max_tokens=700, images=None):
         return {"colour": "Red"} if images else {"ok": True}
@@ -111,3 +122,20 @@ def test_contract_export_covers_requests_and_responses() -> None:
     assert "  pay: Pay | null;" in text and "  field?: Field | null;" in text
     assert "  survey_scores?: { [key: string]: number } | null;" in text
     assert "  college_years_completed?: number | null;" in text
+    # The v2 Part 1 additions (docs/pathways-v2.md, "Contract changes").
+    assert ('export type StudyOption = "community_college_start" | "public_in_state" | '
+            '"public_out_of_state" | "private_nonprofit" | "my_school";') in text
+    assert 'export type Living = "campus" | "home";' in text
+    assert ('  kind: "school" | "training" | "work" | "exam" | "licence" | "application";'
+            in text)
+    assert text.count("  living?: Living;") == 2            # /trails and /advisor requests
+    assert text.count("  custom_tuition?: number | null;") == 2
+    for line in ("  effort_rank: number;", "  years_to_full_pay: Years | null;",
+                 "  living_counted: boolean;", "  over_limit: boolean;",
+                 "  skipped: Array<SkippedCourse>;", "  dropped: number;"):
+        assert line in text, line
+    assert "export type SkippedCourse = {\n  id: string;\n  why: string;\n};" in text
+    # Part 2 is not built yet: none of its fields may leak into the contract.
+    for later in ("milestones", "credits_total", "majors", "life_stage?:", "load_unit",
+                  "progress", "signals"):
+        assert later not in text, later

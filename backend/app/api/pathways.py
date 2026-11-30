@@ -20,7 +20,7 @@ from app.pathways.courses import (
     read_text,
 )
 from app.pathways.destinations import rank_destinations
-from app.pathways.plan import trail_plan
+from app.pathways.plan import credit_pace, trail_plan
 from app.repositories.careers import CareerDataUnavailable, CareerRepository
 from app.schemas.pathways import (
     AdvisorRequest,
@@ -128,4 +128,5 @@ def courses_advise(
     detail = repo.occupation(request.soc)
     if detail is None:
         raise HTTPException(404, detail=UNKNOWN_OCCUPATION)
-    return advise_courses(settings, detail, request)
+    pace = credit_pace(repo, request.soc, request.trail_rating)
+    return advise_courses(settings, detail, request, pace=pace)

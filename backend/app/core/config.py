@@ -22,7 +22,9 @@ class Settings(BaseSettings):
     )
     session_secret: str = "development-only-change-me"
 
-    text_model_url: str = "http://127.0.0.1:9001"
+    # Empty means the model is off: every model feature then uses its built-in template.
+    # That is the default, so a fresh install never waits on a server that is not there.
+    text_model_url: str = ""
     text_model_name: str = "Qwen3.6-35B-A3B"
     # Sent as "Authorization: Bearer ..." when set. Lives in .env only; never commit it.
     text_model_api_key: str = ""

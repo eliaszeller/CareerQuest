@@ -27,7 +27,7 @@ RESPONSES = (
 # Literal aliases are inlined by Pydantic; name them again so the file reads like the design.
 ALIASES = {
     "EducationLevel": pathways.EducationLevel, "Rating": pathways.Rating,
-    "StudyOption": pathways.StudyOption, "Field": pathways.Field,
+    "StudyOption": pathways.StudyOption, "Living": pathways.Living, "Field": pathways.Field,
     "AdvisorPreference": pathways.Preference, "Verdict": pathways.Verdict,
 }
 ALIAS_BY_VALUES = {frozenset(get_args(alias)): name for name, alias in ALIASES.items()}

@@ -3,13 +3,34 @@
 from __future__ import annotations
 
 from app.pathways import salary
-from app.pathways.cards import build_card
+from app.pathways.cards import build_card, entry_education
 from app.pathways.trails import assumptions, build_trails, load_costs, override_for
 from app.repositories.careers import CareerRepository
 from app.schemas.career import DataSource
 from app.schemas.pathways import DestinationCard, TrailsResponse
 
 MAX_HIGHER_RUNS = 3
+# Credits a term that a trail's colour stands for, on the generic paced degrees only.
+PACE_CREDITS = {"green": 12, "blue": 15, "black": 18}
+PACED_LEVELS = ("associate", "bachelors")
+
+
+def credit_pace(repo: CareerRepository, soc: str, trail_rating: str | None) -> int | None:
+    """Credits a term the student's trail assumes, or None when its colour is not a pace.
+
+    Only the generic associate and bachelor's trails are paced by colour. A hand-written
+    route (the nursing ADN is green because it is a smaller first step), a job-first route
+    or a graduate route has no credit pace to hold a term's load against.
+    """
+    if not trail_rating:
+        return None
+    facts = repo.facts([soc]).get(soc)
+    override = override_for(soc)
+    if facts is None or (override and override.get("trails")):
+        return None
+    if entry_education(facts).level not in PACED_LEVELS:
+        return None
+    return PACE_CREDITS[trail_rating]
 
 
 def _higher_runs(repo: CareerRepository, card: DestinationCard, target: int | None,

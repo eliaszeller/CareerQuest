@@ -186,10 +186,8 @@ class CareerRepository:
             if not all(forms & set(found) for forms in wanted):
                 continue
             own = row["matched"] == row["title"]
-            if " ".join(found) == phrase:
-                kind = "exact"
-            else:
-                kind = "title" if own else "alternate"
+            whole = " ".join(found) == phrase
+            kind = "exact" if whole else ("title" if own else "alternate")
             order = ({"exact": 0, "title": 1, "alternate": 2}[kind], not own,
                      len(row["matched"]), row["title"])
             if row["soc"] not in best or order < best[row["soc"]][0]:
