@@ -86,7 +86,7 @@ export function FactList({ facts, prefix, summary }: { facts: AdvisorFact[]; pre
 /** Questions the app cannot answer, each with the person or office who can. */
 export function AskList({ items }: { items: Ask[] }) {
   if (!items.length) return null;
-  return <ul className="pw-ask">{items.map((item, index) => <li key={index}><strong>Ask your {item.who}:</strong> {item.question}</li>)}</ul>;
+  return <ul className="pw-ask">{items.map((item, index) => <li key={index}><strong>{item.who}:</strong> {item.question}</li>)}</ul>;
 }
 
 export function RememberMe({ checked, onChange }: { checked: boolean; onChange: (checked: boolean) => void }) {

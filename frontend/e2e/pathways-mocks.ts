@@ -108,14 +108,14 @@ export async function mockPathways(page: Page) {
       const ids = picks.filter((pick) => pick.verdict !== "optional").map((pick) => pick.id);
       const credits = body.courses.filter((course) => ids.includes(course.id)).reduce((sum, course) => sum + (course.credits ?? 0), 0);
       return json({ picks, schedule: { ids, credits, note: `Fits within your usual load of ${body.load} ${body.load_unit}.`, skipped: [] },
-        ask: [{ who: "academic advisor", question: "Which of these does the nursing program require before I can apply?" }],
+        ask: [{ who: "Your academic advisor", question: "Which of these does the nursing program require before I can apply?" }],
         cautions: ["Confirm the order of sequence courses with the catalog."], generated_by: "template", model: null });
     }
     if (path === "chat") {
       const body = route.request().postDataJSON() as ChatBody;
       // The model is off in these specs: every answer is built from the plan's facts.
       return json({ sentences: [{ text: body.intent === "real_cost" ? "The prices on your trail are sticker prices, before grants and scholarships." : "The blue trail takes 4 years to the first paycheck in the field.", facts: ["F1"] }],
-        ask: [{ who: "financial aid office", question: "What would my net price be after grants and scholarships?" }], cannot_answer: false,
+        ask: [{ who: "The financial aid office", question: "What would my net price be after grants and scholarships?" }], cannot_answer: false,
         facts: [{ id: "F1", text: "Blue trail: 4 years to the first paycheck in the field. Sticker price is before aid." }], generated_by: "plan", model: null });
     }
     return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ detail: "Not found" }) });

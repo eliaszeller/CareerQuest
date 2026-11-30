@@ -97,7 +97,7 @@ function readPreferences(value: unknown): Preference[] | null {
   return items;
 }
 function readSurveyResult(value: unknown): SurveyResult | null {
-  if (!isRecord(value) || value.version !== "careerquest-survey-1.0" || !Array.isArray(value.careers)) return null;
+  if (!isRecord(value) || value.version !== "careerquest-survey-1.1" || !Array.isArray(value.careers)) return null;
   if (!isCount(value.answered_count) || !isCount(value.not_sure_count) || typeof value.has_direction !== "boolean") return null;
   const careers: CareerSignal[] = [];
   for (const item of value.careers.slice(0, 20)) {
@@ -108,7 +108,7 @@ function readSurveyResult(value: unknown): SurveyResult | null {
   const learning = readPreferences(value.learning);
   const location = readPreferences(value.location);
   if (!careers.length || !learning || !location) return null;
-  return { version: "careerquest-survey-1.0", answered_count: value.answered_count, not_sure_count: value.not_sure_count, has_direction: value.has_direction, careers, learning, location };
+  return { version: "careerquest-survey-1.1", answered_count: value.answered_count, not_sure_count: value.not_sure_count, has_direction: value.has_direction, note: typeof value.note === "string" ? value.note : "", careers, learning, location };
 }
 function readSurvey(value: unknown): SurveyDraft {
   const survey: SurveyDraft = { answers: {}, step: 0, result: null };

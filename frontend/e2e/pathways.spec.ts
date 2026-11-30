@@ -111,7 +111,7 @@ test("quick start, destination, trail map, check-in, My plan, the chat, and comi
   const drawer = page.getByRole("dialog", { name: "Ask about my plan" });
   await drawer.getByRole("button", { name: "What will I really pay?" }).click();
   await expect(drawer.getByText("The prices on your trail are sticker prices, before grants and scholarships.")).toBeVisible();
-  await expect(drawer.getByText(/Ask your financial aid office:/)).toBeVisible();
+  await expect(drawer.getByText(/The financial aid office:/)).toBeVisible();
   await expect(drawer.getByText(/No language model was used/)).toBeVisible();
   await expect(drawer.getByRole("textbox")).toHaveCount(0);
   await page.keyboard.press("Escape");

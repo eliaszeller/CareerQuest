@@ -221,7 +221,7 @@ describe("My plan, ticks, doubts and the chat", () => {
     fireEvent.click(drawer.getByRole("button", { name: "Is it worth it?" }));
     expect(await drawer.findByText(/The blue trail takes 4 years to the first paycheck in the field\./)).toBeInTheDocument();
     expect(drawer.getAllByRole("link", { name: "F1" })[0]).toHaveAttribute("title", "Blue trail: 4 years to the first paycheck in the field.");
-    expect(drawer.getByText("What would my net price be after grants and scholarships?").closest("li")).toHaveTextContent("Ask your financial aid office:");
+    expect(drawer.getByText("What would my net price be after grants and scholarships?").closest("li")).toHaveTextContent("The financial aid office:");
     expect(drawer.getByText("From your plan: built from its facts. No language model was used.")).toBeInTheDocument();
     expect(drawer.getByText(/Typed questions need the class language model, which is off on this server/)).toBeInTheDocument();
     expect(drawer.queryByRole("textbox")).not.toBeInTheDocument();

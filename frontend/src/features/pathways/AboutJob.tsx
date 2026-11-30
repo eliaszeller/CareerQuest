@@ -1,6 +1,6 @@
 import { MarketPanel } from "../careers/MarketPanel";
 import { GUIDANCE_NOTE } from "../careers/Sources";
-import type { AboutJob as About, DestinationCard } from "./contract";
+import type { About, DestinationCard } from "./contract";
 import { educationNote, medianPay } from "./model";
 
 type Props = {

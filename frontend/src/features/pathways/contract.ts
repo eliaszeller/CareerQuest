@@ -14,6 +14,21 @@ export type AdvisorPreference = "easiest" | "cheapest" | "fastest" | "balanced";
 
 export type Verdict = "required" | "priority" | "good" | "optional";
 
+export type Grade = 9 | 10 | 11 | 12;
+
+export type MilestoneKind = "class" | "exam" | "application" | "licence" | "experience" | "money" | "backup";
+
+export type LoadUnit = "credits" | "classes";
+
+export type ChatIntent = "this_term" | "worth_it" | "cost_difference" | "real_cost" | "major" | "backup";
+
+export type About = {
+  tasks: Array<string>;
+  majors: Array<Major>;
+  fallbacks: Array<DestinationCard>;
+  guidance_note: string;
+};
+
 export type AdvisorFact = {
   id: string;
   text: string;
@@ -35,7 +50,7 @@ export type AdvisorRequest = {
   skills?: Array<string>;
   living?: Living;
   custom_tuition?: number | null;
-  grade?: Grade | null; // HAND-ADDED (Part 2)
+  grade?: Grade | null;
 };
 
 export type AdvisorResponse = {
@@ -44,6 +59,56 @@ export type AdvisorResponse = {
   facts: Array<AdvisorFact>;
   generated_by: "model" | "template";
   model: string | null;
+};
+
+export type Ask = {
+  who: string;
+  question: string;
+};
+
+export type ChatCheckin = {
+  term: string;
+  picks?: Array<ChatCheckinPick>;
+};
+
+export type ChatCheckinPick = {
+  title: string;
+  verdict: Verdict;
+};
+
+export type ChatRequest = {
+  soc: string;
+  life_stage: LifeStage;
+  college_years_completed?: number | null;
+  grade?: Grade | null;
+  target_salary?: number | null;
+  study: StudyOption;
+  living?: Living;
+  custom_tuition?: number | null;
+  trail_id?: Rating | null;
+  checkins?: Array<ChatCheckin>;
+  history?: Array<ChatTurn>;
+  intent?: ChatIntent | null;
+  question?: string | null;
+};
+
+export type ChatResponse = {
+  sentences: Array<ChatSentence>;
+  ask: Array<Ask>;
+  cannot_answer: boolean;
+  facts: Array<AdvisorFact>;
+  generated_by: "model" | "plan";
+  model: string | null;
+};
+
+export type ChatSentence = {
+  text: string;
+  facts: Array<string>;
+};
+
+export type ChatTurn = {
+  role: "student" | "advisor";
+  text: string;
 };
 
 export type Course = {
@@ -58,7 +123,7 @@ export type Course = {
 export type CourseAdvice = {
   picks: Array<CoursePick>;
   schedule: CourseSchedule;
-  ask: Array<Ask>; // HAND-ADDED (Part 2): replaces advisor_questions: Array<string>
+  ask: Array<Ask>;
   cautions: Array<string>;
   generated_by: "model" | "template";
   model: string | null;
@@ -70,10 +135,11 @@ export type CourseAdviceRequest = {
   term: string;
   courses: Array<Course>;
   completed?: Array<string>;
-  load: number; // HAND-ADDED (Part 2): replaces load_credits
-  load_unit: LoadUnit; // HAND-ADDED (Part 2)
-  life_stage?: LifeStage; // HAND-ADDED (Part 2)
+  load?: number | null;
+  load_unit?: LoadUnit | null;
+  load_credits?: number | null;
   skills?: Array<string>;
+  life_stage?: LifeStage | null;
 };
 
 export type CourseList = {
@@ -148,6 +214,19 @@ export type Fit = {
 
 export type LifeStage = "high_school" | "college" | "graduate_or_professional" | "workforce";
 
+export type Major = {
+  name: string;
+  note: string | null;
+};
+
+export type Milestone = {
+  id: string;
+  label: string;
+  timing: string;
+  kind: MilestoneKind;
+  detail: string | null;
+};
+
 export type Money = {
   low: number;
   high: number;
@@ -172,7 +251,7 @@ export type Pay = {
 
 export type ReadTextRequest = {
   text: string;
-  life_stage?: LifeStage; // HAND-ADDED (Part 2)
+  life_stage?: LifeStage | null;
 };
 
 export type SalaryCheck = {
@@ -208,9 +287,9 @@ export type Trail = {
   cons: Array<string>;
   best_for: string;
   costs: Array<TrailCost>;
-  credits_total: number | null; // HAND-ADDED (Part 2)
-  credits_per_term: number | null; // HAND-ADDED (Part 2)
-  milestones: Array<Milestone>; // HAND-ADDED (Part 2)
+  credits_total: number | null;
+  credits_per_term: number | null;
+  milestones: Array<Milestone>;
 };
 
 export type TrailCost = {
@@ -230,7 +309,7 @@ export type TrailsRequest = {
   target_salary?: number | null;
   living?: Living;
   custom_tuition?: number | null;
-  grade?: Grade | null; // HAND-ADDED (Part 2)
+  grade?: Grade | null;
 };
 
 export type TrailsResponse = {
@@ -239,97 +318,10 @@ export type TrailsResponse = {
   higher_runs: Array<DestinationCard>;
   assumptions: Array<string>;
   sources: Array<DataSource>;
-  about: AboutJob; // HAND-ADDED (Part 2)
+  about: About;
 };
 
 export type Years = {
   low: number;
   high: number;
-};
-
-// ---------------------------------------------------------------------------------------------
-// HAND-ADDED (Part 2). Written by hand from "Contract changes" in docs/pathways-v2.md because
-// the backend has not exported them yet. Every line above marked HAND-ADDED belongs with this
-// block. Replace the whole file with the generated one once the backend's Part 2 schemas land.
-// ---------------------------------------------------------------------------------------------
-
-/** A high-school student's grade. Optional on /trails, /advisor and /chat. */
-export type Grade = 9 | 10 | 11 | 12;
-
-export type LoadUnit = "credits" | "classes";
-
-export type MilestoneKind = "class" | "exam" | "application" | "licence" | "experience" | "money" | "backup";
-
-export type Milestone = {
-  id: string;
-  label: string;
-  timing: string;
-  kind: MilestoneKind;
-  detail: string | null;
-};
-
-export type Major = {
-  name: string;
-  note: string | null;
-};
-
-export type AboutJob = {
-  tasks: Array<string>;
-  majors: Array<Major>;
-  fallbacks: Array<DestinationCard>;
-  guidance_note: string;
-};
-
-/** A question the app cannot answer, with the office or person who can. */
-export type Ask = {
-  who: string;
-  question: string;
-};
-
-export type ChatIntent = "this_term" | "worth_it" | "cost_difference" | "real_cost" | "major" | "backup";
-
-export type ChatTurn = {
-  role: "student" | "advisor";
-  text: string;
-};
-
-export type ChatCheckin = {
-  term: string;
-  picks: Array<ChatCheckinPick>;
-};
-
-export type ChatCheckinPick = {
-  title: string;
-  verdict: Verdict;
-};
-
-/** Exactly one of `intent` or `question` is sent. */
-export type ChatRequest = {
-  soc: string;
-  life_stage: LifeStage;
-  college_years_completed?: number | null;
-  target_salary?: number | null;
-  study: StudyOption;
-  living: Living;
-  custom_tuition?: number | null;
-  trail_id?: Rating | null;
-  grade?: Grade | null;
-  checkins?: Array<ChatCheckin>;
-  history: Array<ChatTurn>;
-  intent?: ChatIntent;
-  question?: string;
-};
-
-export type ChatSentence = {
-  text: string;
-  facts: Array<string>;
-};
-
-export type ChatResponse = {
-  sentences: Array<ChatSentence>;
-  ask: Array<Ask>;
-  cannot_answer: boolean;
-  facts: Array<AdvisorFact>;
-  generated_by: "model" | "plan";
-  model: string | null;
 };

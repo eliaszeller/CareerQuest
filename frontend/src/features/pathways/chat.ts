@@ -39,7 +39,7 @@ export function emptyChat(soc: string | null = null): ChatState {
 /** An answer as plain text, for the history sent with the next question. */
 export function answerText(answer: ChatResponse): string {
   const parts = answer.sentences.map((sentence) => sentence.text.trim()).filter(Boolean);
-  for (const item of answer.ask) parts.push(`Ask your ${item.who}: ${item.question}`);
+  for (const item of answer.ask) parts.push(`${item.who}: ${item.question}`);
   return parts.join(" ").slice(0, 2000);
 }
 

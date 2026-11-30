@@ -149,7 +149,7 @@ describe("work in progress kept in sessionStorage", () => {
 
   it("keeps a finished survey only when its result is complete", () => {
     const result = {
-      version: "careerquest-survey-1.0", answered_count: 28, not_sure_count: 2, has_direction: true,
+      version: "careerquest-survey-1.1", answered_count: 28, not_sure_count: 2, has_direction: true, note: "",
       careers: [{ category: "Healthcare", score: 0.8, answered_items: 3, reasons: ["You like helping people."] }, { category: "Law", score: null, answered_items: 0, reasons: [] }],
       learning: [{ question_id: "q21", text: "I learn best by doing.", response: 4 }], location: [{ question_id: "q26", text: "I want to stay near home.", response: null }],
     };

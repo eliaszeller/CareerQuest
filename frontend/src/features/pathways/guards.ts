@@ -9,7 +9,7 @@
 // milestones, no "about" block, no skipped list): the screen shows less, never an error. A field
 // that is present but the wrong shape is still an error.
 import type {
-  AboutJob, AdvisorFact, AdvisorResponse, Ask, ChatIntent, ChatResponse, Course, CourseAdvice, CourseList, DataSource, DestinationCard,
+  About, AdvisorFact, AdvisorResponse, Ask, ChatIntent, ChatResponse, Course, CourseAdvice, CourseList, DataSource, DestinationCard,
   DestinationsResponse, Education, EducationLevel, Grade, Living, LoadUnit, Milestone, MilestoneKind, Money, Outlook, Pay, Rating,
   SalaryCheck, Stage, StudyOption, Trail, TrailCost, TrailsResponse, Verdict, Years,
 } from "./contract";
@@ -189,8 +189,8 @@ const trail: Reader<Trail> = (value, where) => {
     milestones: uniqueById(orElse(list(milestone), () => [])(item.milestones, `${where}.milestones`)),
   };
 };
-const emptyAbout = (): AboutJob => ({ tasks: [], majors: [], fallbacks: [], guidance_note: "" });
-const about: Reader<AboutJob> = (value, where) => {
+const emptyAbout = (): About => ({ tasks: [], majors: [], fallbacks: [], guidance_note: "" });
+const about: Reader<About> = (value, where) => {
   const item = record(value, where);
   return {
     tasks: orElse(texts, () => [])(item.tasks, `${where}.tasks`),

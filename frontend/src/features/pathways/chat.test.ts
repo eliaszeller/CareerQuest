@@ -29,7 +29,7 @@ describe("the plan chat's conversation", () => {
 
   it("turns an answer into plain text for the history, with who to ask", () => {
     expect(answerText(chatFromPlan)).toBe("The blue trail takes 4 years to the first paycheck in the field. Its tuition is $47,800 at in-state public prices, before aid. "
-      + "Ask your financial aid office: What would my net price be after grants and scholarships?");
+      + "The financial aid office: What would my net price be after grants and scholarships?");
     expect(historyFor([asked("Hi"), { role: "advisor", answer: { ...chatFromPlan, sentences: [], ask: [] } }])).toEqual([{ role: "student", text: "Hi" }]);
   });
 

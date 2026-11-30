@@ -12,7 +12,7 @@ export type CareerExplanation = {
 };
 
 export type CareerExploreResponse = {
-  category: "Healthcare" | "Business" | "Education" | "Military" | "Law" | "Trades" | "Political";
+  category: "Healthcare" | "Business" | "Education" | "Military" | "Law" | "Trades" | "Political" | "Technology" | "Engineering" | "Science" | "Arts";
   results: Array<OccupationSummary>;
   source: DataSource;
 };

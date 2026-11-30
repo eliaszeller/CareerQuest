@@ -1,5 +1,5 @@
 // Contract-shaped sample data shared by the pathways unit tests.
-import type { AboutJob, ChatResponse, CourseAdvice, CourseList, DataSource, DestinationCard, DestinationsResponse, Milestone, Trail, TrailsResponse } from "./contract";
+import type { About, ChatResponse, CourseAdvice, CourseList, DataSource, DestinationCard, DestinationsResponse, Milestone, Trail, TrailsResponse } from "./contract";
 
 export const blsSource: DataSource = { name: "BLS", version: "2024", license: "Public domain", license_url: "", attribution: "Pay and outlook: U.S. Bureau of Labor Statistics." };
 
@@ -82,7 +82,7 @@ export const greenTrail: Trail = {
   credits_total: 60, credits_per_term: 12, milestones: milestones.slice(0, 3),
 };
 
-export const aboutJob: AboutJob = {
+export const aboutJob: About = {
   tasks: ["Record patients' medical information and vital signs.", "Administer medications and monitor patients for reactions."],
   majors: [{ name: "Nursing", note: "The direct route: it includes the clinical training." }, { name: "Biology or health sciences", note: null }],
   fallbacks: [practicalNurseCard],
@@ -108,7 +108,7 @@ export const courseAdvice: CourseAdvice = {
     { id: "C2", verdict: "required", reason: "You marked this as required for your program.", builds: [] },
   ],
   schedule: { ids: ["C2", "C1"], credits: 7, note: "Required courses go in first.", skipped: [] },
-  ask: [{ who: "academic advisor", question: "Which of these does the nursing program require?" }],
+  ask: [{ who: "Your academic advisor", question: "Which of these does the nursing program require?" }],
   cautions: ["Confirm the order of sequence courses with the catalog."],
   generated_by: "template", model: null,
 };
@@ -119,7 +119,7 @@ export const chatFromPlan: ChatResponse = {
     { text: "The blue trail takes 4 years to the first paycheck in the field.", facts: ["F1"] },
     { text: "Its tuition is $47,800 at in-state public prices, before aid.", facts: ["F2"] },
   ],
-  ask: [{ who: "financial aid office", question: "What would my net price be after grants and scholarships?" }],
+  ask: [{ who: "The financial aid office", question: "What would my net price be after grants and scholarships?" }],
   cannot_answer: false,
   facts: [{ id: "F1", text: "Blue trail: 4 years to the first paycheck in the field." }, { id: "F2", text: "Blue trail tuition: $47,800 at in-state public prices." }],
   generated_by: "plan", model: null,
