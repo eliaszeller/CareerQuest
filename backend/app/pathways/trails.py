@@ -606,7 +606,6 @@ def _costs(stages: list[dict], living_mode: str = "campus",
     board = data["room_and_board_per_year"]
     notes = data["notes"]
     has_school = any(stage.get("cost") for stage in stages)
-    varies = any(stage.get("cost") == "undergrad" and stage["fte"][1] > 0 for stage in stages)
     own_years = any(stage.get("cost") in UNDERGRADUATE_BUCKETS and stage["fte"][1] > 0
                     for stage in stages)
     options = [*STUDY_OPTIONS, *([MY_SCHOOL] if custom_tuition is not None else [])]
@@ -651,6 +650,8 @@ def _costs(stages: list[dict], living_mode: str = "campus",
                         tuition[i] += fte[i] * price["community_college"]
             elif bucket in ESTIMATE_BUCKETS:
                 note("estimate")
+                if bucket == "doctoral":
+                    note("doctoral")
                 estimate = data["estimates_per_year"][bucket]
                 tuition[0] += fte[0] * estimate["low"]
                 tuition[1] += fte[1] * estimate["high"]
@@ -665,7 +666,9 @@ def _costs(stages: list[dict], living_mode: str = "campus",
             used.insert(0, "sticker")
             if study == MY_SCHOOL:
                 note("my_school" if own_years else "my_school_no_effect")
-            elif not varies:
+            elif not own_years:
+                # Only graduate, professional or certificate study is left. (A two-year
+                # program is priced the same everywhere too, and its own note says why.)
                 note("study_no_effect")
             if living_mode == "home":
                 note("home")
@@ -783,7 +786,7 @@ def _draft(spec: dict, completed: int, generic: bool, templated: bool, living: s
                        note="You already have the schooling this route asks for.")]
     if had_schooling and not schooling_left and templated:
         text = {**spec, **ALREADY_QUALIFIED}
-        if stages[0].get("in_field"):
+        if all(stage["label"] != APPLY["label"] for stage in stages):
             # Nothing but the job is left: say that getting hired still takes a little time.
             stages.insert(0, dict(APPLY, fte=[0, 0.25], done=0.0))
     return _Draft(spec, text, stages, changed, generic, living, custom_tuition)

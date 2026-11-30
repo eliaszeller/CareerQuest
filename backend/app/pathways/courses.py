@@ -574,8 +574,12 @@ def advise_courses(settings: Settings, detail: OccupationDetail, request: Course
     follows = {later.id: earlier.id for earlier, later in pairs if later.id not in required}
     schedule, cautions = build_schedule(courses, picks, order, load, follows, done_ids)
 
-    cautions.insert(0, "We cannot see your degree requirements. A course you did not tick may "
-                       "still be required: check your degree plan with your school advisor.")
+    school_list = all(course.code is None and course.credits is None for course in courses)
+    cautions.insert(0, (
+        "We cannot see what your school requires. A class you did not tick may still be "
+        "required: check with your school counsellor." if school_list else
+        "We cannot see your degree requirements. A course you did not tick may still be "
+        "required: check your degree plan with your school advisor."))
     for earlier, later in pairs[:3]:
         cautions.append(f"{_label(earlier)} and {_label(later)} look like a sequence: confirm "
                         "the order with your catalog before taking both.")
@@ -583,7 +587,6 @@ def advise_courses(settings: Settings, detail: OccupationDetail, request: Course
     if isinstance(credits_a_term, (int, float)) and load < credits_a_term - 0.5:
         cautions.append(f"Your trail assumes about {credits_a_term:g} credits a term. At "
                         f"{load:g} credits the route will take longer than the trail map shows.")
-    school_list = all(course.code is None and course.credits is None for course in courses)
     return CourseAdvice(
         picks=[picks[course.id] for course in courses], schedule=schedule,
         advisor_questions=fixed_questions(detail.title, load, school_list), cautions=cautions,

@@ -54,13 +54,14 @@
     "sticker": "Sticker prices before financial aid. Use each school's net price calculator for your real cost.",
     "living": "Living costs use the average room and board at public four-year colleges for each year of full-time school, under every way of studying. Choose \"I live at home\" to leave them out.",
     "two_year": "Associate and certificate programs are priced at the community college rate under every option; private and out-of-state programs usually charge more.",
-    "estimate": "Costs beyond a bachelor's degree, and certificate costs, are rough ranges, not published averages. Ask each program for its own price. Some research doctorates waive tuition: ask about funding.",
+    "estimate": "Costs beyond a bachelor's degree, and certificate costs, are rough ranges, not published averages. Ask each program for its own price.",
     "no_transfer": "This program cannot be started at a community college, so it is priced at the in-state public rate.",
     "earning": "This route has no school stage, so no tuition or living costs are counted. Trainees and apprentices may still pay for books, tools or fees: ask the program.",
     "home": "Living at home: living costs are not counted here. They are not zero, but they are not in this total.",
     "working": "You would be working during the school stages on this trail, so living costs are not counted.",
     "study_no_effect": "No undergraduate years are left on this trail, so where you study does not change this total. The program's own price does.",
     "my_school": "Undergraduate stages are priced at the yearly tuition you entered, as if you took all of them at your school. Graduate and professional programs are priced as under the other options.",
-    "my_school_no_effect": "No undergraduate years are left on this trail, so your school's tuition does not change this total."
+    "my_school_no_effect": "No undergraduate years are left on this trail, so your school's tuition does not change this total.",
+    "doctoral": "Some research doctorates waive tuition and pay a stipend, which would cost less than this range: ask each program about funding."
   }
 }

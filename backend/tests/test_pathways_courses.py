@@ -377,8 +377,11 @@ def test_questions_are_fixed_and_fit_the_kind_of_list(nurse) -> None:
         "Nurses?",
         "If I might transfer later, which of these credits would transfer?"]
     # A list with no codes and no credits is a school timetable: no credits, no transfer.
-    school = ask(nurse, [course(1, "Algebra 2", None), course(2, "Chemistry", None),
-                         course(3, "English 11", None)]).advisor_questions
+    timetable = ask(nurse, [course(1, "Algebra 2", None), course(2, "Chemistry", None),
+                            course(3, "English 11", None)])
+    assert timetable.cautions[0].startswith("We cannot see what your school requires.")
+    assert "degree" not in timetable.cautions[0]
+    school = timetable.advisor_questions
     assert len(school) == 5
     assert not any("credits" in question or "transfer" in question for question in school)
     assert school[0] == "Which of these classes do I need to graduate, and which are electives?"

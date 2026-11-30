@@ -184,9 +184,16 @@ def check(drafts, living: str, custom: int | None) -> None:
             assert rows["public_out_of_state"].tuition.high < rows["private_nonprofit"].tuition.high
             assert all("does not change this total" not in rows[s].note for s in STUDY_OPTIONS)
         else:
+            # Otherwise the four options must agree, and each row must say why.
             assert all(money == standard[0] for money in standard)
-            if has_school:
-                assert all("does not change this total" in rows[s].note for s in STUDY_OPTIONS)
+            two_year = any(spec.get("cost") == "two_year" and spec["fte"][1] > 0
+                           for spec in specs)
+            for study in STUDY_OPTIONS:
+                if two_year:
+                    assert "under every option" in rows[study].note
+                    assert "does not change this total" not in rows[study].note
+                elif has_school:
+                    assert "does not change this total" in rows[study].note
         if custom is not None:
             mine = rows[MY_SCHOOL]
             own = [spec for spec in specs if spec.get("cost") in UNDERGRADUATE_BUCKETS]
