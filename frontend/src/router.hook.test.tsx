@@ -55,8 +55,8 @@ describe("useHashRoute", () => {
   it("follows Back, Forward and a typed address", () => {
     render(<Probe />);
     fireEvent.click(screen.getByRole("button", { name: "Go to trails" }));
-    browserMovesTo("#/roadmap");
-    expect(where()).toBe("/roadmap");
+    browserMovesTo("#/plan");
+    expect(where()).toBe("/plan");
     browserMovesTo("/");
     expect(where()).toBe("/");
   });

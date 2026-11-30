@@ -2,8 +2,10 @@
 // reload buttons work, with no server configuration and no extra dependency.
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export const ROUTES = ["/", "/start", "/build", "/resume", "/character", "/destination", "/trails", "/checkin", "/sheet", "/simulation", "/roadmap", "/sources", "/survey"] as const;
+export const ROUTES = ["/", "/start", "/build", "/resume", "/character", "/destination", "/trails", "/checkin", "/plan", "/sources", "/survey"] as const;
 export type RoutePath = (typeof ROUTES)[number];
+/** Screens that My plan replaced. A bookmark to one of them opens My plan. */
+const MOVED: Record<string, RoutePath> = { "/sheet": "/plan", "/roadmap": "/plan", "/simulation": "/plan" };
 
 export function isRoute(value: unknown): value is RoutePath {
   return typeof value === "string" && (ROUTES as readonly string[]).includes(value);
@@ -15,7 +17,7 @@ export type HashLocation = {
   lost: boolean;
 };
 
-/** "#how" and "#milestone-2" are links to a place on the page, not screens. */
+/** "#how" and "#pw-fact-F2" are links to a place on the page, not screens. */
 export function isAnchor(hash: string): boolean {
   return hash.length > 1 && !hash.startsWith("#/");
 }
@@ -24,15 +26,14 @@ export function isAnchor(hash: string): boolean {
 export function readHash(hash: string): HashLocation {
   if (!hash.startsWith("#/")) return { path: "/", lost: false };
   const path = hash.slice(1).split("?")[0].replace(/\/+$/, "") || "/";
+  if (Object.hasOwn(MOVED, path)) return { path: MOVED[path], lost: false };
   return isRoute(path) ? { path, lost: false } : { path: "/", lost: true };
 }
 
 /** What the student has done so far, as far as the route rules care. */
 export type Progress = {
-  /** A confirmed character exists. */
+  /** The quick start (or the full character builder) has been completed. */
   character: boolean;
-  /** A character has been started but not confirmed. */
-  draft: boolean;
   /** A career has been chosen in this visit. */
   destination: boolean;
   /** A trail has been chosen for that career. */
@@ -48,9 +49,7 @@ export type Resolved = { path: RoutePath; reason: string | null };
  * earliest step that still needs doing, with one line saying why.
  */
 export function resolveRoute(path: RoutePath, progress: Progress): Resolved {
-  const start: Resolved = progress.draft
-    ? { path: "/build", reason: "Confirm your character first. Your draft is still here." }
-    : { path: "/start", reason: "Build your character first. It’s where every plan starts." };
+  const start: Resolved = { path: "/start", reason: "Three quick questions first. They’re where every plan starts." };
   const canBrowse = progress.character || progress.destination || progress.saved;
   switch (path) {
     case "/character":
@@ -61,9 +60,7 @@ export function resolveRoute(path: RoutePath, progress: Progress): Resolved {
       if (progress.destination) return { path, reason: null };
       return canBrowse ? { path: "/destination", reason: "Choose a career first. Then you’ll see the trails that lead to it." } : start;
     case "/checkin":
-    case "/sheet":
-    case "/simulation":
-    case "/roadmap":
+    case "/plan":
       if (progress.destination && progress.trail) return { path, reason: null };
       if (progress.destination) return { path: "/trails", reason: "Choose a trail first. The rest of your plan builds on it." };
       return canBrowse ? { path: "/destination", reason: "Choose a career and a trail first. The rest of your plan builds on them." } : start;

@@ -4,7 +4,9 @@ export type EducationLevel = "none" | "high_school" | "certificate" | "some_coll
 
 export type Rating = "green" | "blue" | "black";
 
-export type StudyOption = "community_college_start" | "public_in_state" | "public_out_of_state" | "private_nonprofit";
+export type StudyOption = "community_college_start" | "public_in_state" | "public_out_of_state" | "private_nonprofit" | "my_school";
+
+export type Living = "campus" | "home";
 
 export type Field = "Healthcare" | "Business" | "Education" | "Military" | "Law" | "Trades" | "Political" | "Technology" | "Engineering" | "Science" | "Arts";
 
@@ -31,6 +33,9 @@ export type AdvisorRequest = {
   preference: AdvisorPreference;
   priorities?: Array<string>;
   skills?: Array<string>;
+  living?: Living;
+  custom_tuition?: number | null;
+  grade?: Grade | null; // HAND-ADDED (Part 2)
 };
 
 export type AdvisorResponse = {
@@ -53,7 +58,7 @@ export type Course = {
 export type CourseAdvice = {
   picks: Array<CoursePick>;
   schedule: CourseSchedule;
-  advisor_questions: Array<string>;
+  ask: Array<Ask>; // HAND-ADDED (Part 2): replaces advisor_questions: Array<string>
   cautions: Array<string>;
   generated_by: "model" | "template";
   model: string | null;
@@ -65,7 +70,9 @@ export type CourseAdviceRequest = {
   term: string;
   courses: Array<Course>;
   completed?: Array<string>;
-  load_credits: number;
+  load: number; // HAND-ADDED (Part 2): replaces load_credits
+  load_unit: LoadUnit; // HAND-ADDED (Part 2)
+  life_stage?: LifeStage; // HAND-ADDED (Part 2)
   skills?: Array<string>;
 };
 
@@ -73,6 +80,7 @@ export type CourseList = {
   courses: Array<Course>;
   method: "vision_model" | "text_model" | "pattern";
   warnings: Array<string>;
+  dropped: number;
 };
 
 export type CoursePick = {
@@ -86,6 +94,7 @@ export type CourseSchedule = {
   ids: Array<string>;
   credits: number | null;
   note: string;
+  skipped: Array<SkippedCourse>;
 };
 
 export type DataSource = {
@@ -105,6 +114,7 @@ export type DestinationCard = {
   outlook: Outlook | null;
   fit: Fit;
   salary_check: SalaryCheck | null;
+  over_limit: boolean;
 };
 
 export type DestinationsRequest = {
@@ -162,6 +172,7 @@ export type Pay = {
 
 export type ReadTextRequest = {
   text: string;
+  life_stage?: LifeStage; // HAND-ADDED (Part 2)
 };
 
 export type SalaryCheck = {
@@ -169,8 +180,13 @@ export type SalaryCheck = {
   note: string;
 };
 
+export type SkippedCourse = {
+  id: string;
+  why: string;
+};
+
 export type Stage = {
-  kind: "school" | "training" | "work" | "exam" | "licence";
+  kind: "school" | "training" | "work" | "exam" | "licence" | "application";
   label: string;
   years: Years;
   paid: boolean;
@@ -185,11 +201,16 @@ export type Trail = {
   generic: boolean;
   stages: Array<Stage>;
   years_to_start: Years;
+  years_to_full_pay: Years | null;
+  effort_rank: number;
   workload: string;
   pros: Array<string>;
   cons: Array<string>;
   best_for: string;
   costs: Array<TrailCost>;
+  credits_total: number | null; // HAND-ADDED (Part 2)
+  credits_per_term: number | null; // HAND-ADDED (Part 2)
+  milestones: Array<Milestone>; // HAND-ADDED (Part 2)
 };
 
 export type TrailCost = {
@@ -197,6 +218,7 @@ export type TrailCost = {
   label: string;
   tuition: Money;
   living: Money;
+  living_counted: boolean;
   estimate: boolean;
   note: string | null;
 };
@@ -206,6 +228,9 @@ export type TrailsRequest = {
   life_stage: LifeStage;
   college_years_completed?: number | null;
   target_salary?: number | null;
+  living?: Living;
+  custom_tuition?: number | null;
+  grade?: Grade | null; // HAND-ADDED (Part 2)
 };
 
 export type TrailsResponse = {
@@ -214,9 +239,97 @@ export type TrailsResponse = {
   higher_runs: Array<DestinationCard>;
   assumptions: Array<string>;
   sources: Array<DataSource>;
+  about: AboutJob; // HAND-ADDED (Part 2)
 };
 
 export type Years = {
   low: number;
   high: number;
+};
+
+// ---------------------------------------------------------------------------------------------
+// HAND-ADDED (Part 2). Written by hand from "Contract changes" in docs/pathways-v2.md because
+// the backend has not exported them yet. Every line above marked HAND-ADDED belongs with this
+// block. Replace the whole file with the generated one once the backend's Part 2 schemas land.
+// ---------------------------------------------------------------------------------------------
+
+/** A high-school student's grade. Optional on /trails, /advisor and /chat. */
+export type Grade = 9 | 10 | 11 | 12;
+
+export type LoadUnit = "credits" | "classes";
+
+export type MilestoneKind = "class" | "exam" | "application" | "licence" | "experience" | "money" | "backup";
+
+export type Milestone = {
+  id: string;
+  label: string;
+  timing: string;
+  kind: MilestoneKind;
+  detail: string | null;
+};
+
+export type Major = {
+  name: string;
+  note: string | null;
+};
+
+export type AboutJob = {
+  tasks: Array<string>;
+  majors: Array<Major>;
+  fallbacks: Array<DestinationCard>;
+  guidance_note: string;
+};
+
+/** A question the app cannot answer, with the office or person who can. */
+export type Ask = {
+  who: string;
+  question: string;
+};
+
+export type ChatIntent = "this_term" | "worth_it" | "cost_difference" | "real_cost" | "major" | "backup";
+
+export type ChatTurn = {
+  role: "student" | "advisor";
+  text: string;
+};
+
+export type ChatCheckin = {
+  term: string;
+  picks: Array<ChatCheckinPick>;
+};
+
+export type ChatCheckinPick = {
+  title: string;
+  verdict: Verdict;
+};
+
+/** Exactly one of `intent` or `question` is sent. */
+export type ChatRequest = {
+  soc: string;
+  life_stage: LifeStage;
+  college_years_completed?: number | null;
+  target_salary?: number | null;
+  study: StudyOption;
+  living: Living;
+  custom_tuition?: number | null;
+  trail_id?: Rating | null;
+  grade?: Grade | null;
+  checkins?: Array<ChatCheckin>;
+  history: Array<ChatTurn>;
+  intent?: ChatIntent;
+  question?: string;
+};
+
+export type ChatSentence = {
+  text: string;
+  facts: Array<string>;
+};
+
+export type ChatResponse = {
+  sentences: Array<ChatSentence>;
+  ask: Array<Ask>;
+  cannot_answer: boolean;
+  facts: Array<AdvisorFact>;
+  generated_by: "model" | "plan";
+  model: string | null;
 };

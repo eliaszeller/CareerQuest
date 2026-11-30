@@ -121,8 +121,7 @@
 @media (max-width: 950px) {
   .cq-layout { grid-template-columns: 220px minmax(0, 1fr); gap: 1.7rem; }
   .cq-sidebar > h2 { font-size: 1.8rem; }
-  .cq-stage-grid { grid-template-columns: 1fr; }
-}
+  .cq-stage-grid { grid-template-columns: 1fr; }}
 @media (max-width: 700px) {
   .cq-builder { padding-top: .8rem; }
   .cq-topline { margin-bottom: 1rem; flex-wrap: wrap; gap: .2rem; }
@@ -140,6 +139,5 @@
   .cq-navigation { gap: .5rem; }
   .cq-navigation button { font-size: .75rem; padding: .85rem .9rem; }
   .cq-basics > label { flex-wrap: wrap; line-height: 1.5; }
-  .cq-review-identity { padding: 1rem; }
-}
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  .cq-review-identity { padding: 1rem; }}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }}

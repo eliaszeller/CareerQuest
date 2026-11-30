@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { attempt, isKey, isRecord, RATING_IDS, readAdvisor, readCourseAdvice, readCourseList, readDestinations, readTrails, ShapeError } from "./guards";
-import { blueTrail, courseAdvice, courseList, destinationsResponse, nurseCard, trailsResponse } from "./testData";
+import { attempt, isGrade, isKey, isRecord, RATING_IDS, readAdvisor, readAsk, readChat, readCourseAdvice, readCourseList, readDestinations, readTrails, ShapeError } from "./guards";
+import { aboutJob, blueTrail, chatCrisis, chatFromModel, chatFromPlan, courseAdvice, courseList, destinationsResponse, lawyerCard, milestones, nurseCard, trailsResponse } from "./testData";
 
 const advisor = {
   recommended_trail: "blue", generated_by: "template", model: null,
@@ -20,6 +20,63 @@ describe("shape guards", () => {
     expect(readAdvisor(advisor)).toEqual(advisor);
     expect(readCourseList(courseList)).toEqual(courseList);
     expect(readCourseAdvice(courseAdvice)).toEqual(courseAdvice);
+    for (const reply of [chatFromPlan, chatFromModel, chatCrisis]) expect(readChat(reply)).toEqual(reply);
+    expect(readDestinations({ ...destinationsResponse, results: [lawyerCard] }).results[0].over_limit).toBe(true);
+  });
+
+  it("read a reply from a backend without the version 2 fields, and show less instead of failing", () => {
+    // What the first version of the API sent: no effort rank, milestones, about block, skipped list or "ask".
+    const { over_limit: _over, ...oldCard } = nurseCard;
+    void _over;
+    const { years_to_full_pay: _full, effort_rank: _rank, credits_total: _total, credits_per_term: _term, milestones: _steps, ...oldTrail } = blueTrail;
+    void _full; void _rank; void _total; void _term; void _steps;
+    const oldCosts = blueTrail.costs.map(({ living_counted: _counted, ...cost }) => { void _counted; return cost; });
+    const { about: _about, ...oldTrails } = trailsResponse;
+    void _about;
+    const read = readTrails({ ...oldTrails, occupation: oldCard, trails: [{ ...oldTrail, costs: oldCosts }] });
+    expect(read.occupation.over_limit).toBe(false);
+    expect(read.trails[0]).toMatchObject({ years_to_full_pay: null, effort_rank: 1, credits_total: null, credits_per_term: null, milestones: [] });
+    // Before living_counted, living costs of 0/0 meant "not counted".
+    expect(read.trails[0].costs.map((cost) => cost.living_counted)).toEqual([false, true, true, true]);
+    expect(read.about).toEqual({ tasks: [], majors: [], fallbacks: [], guidance_note: "" });
+    const { dropped: _dropped, ...oldList } = courseList;
+    void _dropped;
+    expect(readCourseList(oldList).dropped).toBe(0);
+    const oldAdvice = { ...courseAdvice, ask: undefined, advisor_questions: ["Which of these are required?"], schedule: { ids: ["C1"], credits: 4, note: "" } };
+    expect(readCourseAdvice(oldAdvice)).toMatchObject({ ask: [], schedule: { skipped: [] } });
+    expect("advisor_questions" in readCourseAdvice(oldAdvice)).toBe(false);
+  });
+
+  it("check the version 2 fields when they are there", () => {
+    expect(complaint(readTrails, { ...trailsResponse, trails: [{ ...blueTrail, milestones: [{ ...milestones[0], kind: "homework" }] }] })).toContain("trails.trails[0].milestones[0].kind");
+    expect(complaint(readTrails, { ...trailsResponse, trails: [{ ...blueTrail, milestones: [{ ...milestones[0], id: "" }] }] })).toContain("trails.trails[0].milestones[0].id");
+    expect(complaint(readTrails, { ...trailsResponse, trails: [{ ...blueTrail, milestones: "soon" }] })).toContain("trails.trails[0].milestones");
+    expect(complaint(readTrails, { ...trailsResponse, trails: [{ ...blueTrail, credits_total: "120" }] })).toContain("trails.trails[0].credits_total");
+    expect(complaint(readTrails, { ...trailsResponse, trails: [{ ...blueTrail, stages: [{ ...blueTrail.stages[0], kind: "nap" }] }] })).toContain("trails.trails[0].stages[0].kind");
+    expect(complaint(readTrails, { ...trailsResponse, about: { ...aboutJob, majors: [{ note: "No name" }] } })).toContain("trails.about.majors[0].name");
+    expect(complaint(readTrails, { ...trailsResponse, about: { ...aboutJob, fallbacks: [{ title: "Half a card" }] } })).toContain("trails.about.fallbacks[0]");
+    expect(complaint(readTrails, { ...trailsResponse, about: "none" })).toContain("trails.about");
+    expect(complaint(readCourseAdvice, { ...courseAdvice, ask: [{ who: "advisor" }] })).toContain("advice.ask[0].question");
+    expect(complaint(readCourseAdvice, { ...courseAdvice, schedule: { ...courseAdvice.schedule, skipped: [{ why: "No id" }] } })).toContain("advice.schedule.skipped[0].id");
+    expect(complaint(readChat, { ...chatFromPlan, sentences: "Yes." })).toContain("chat.sentences");
+    expect(complaint(readChat, { ...chatFromPlan, cannot_answer: "no" })).toContain("chat.cannot_answer");
+    expect(complaint(readChat, { ...chatFromPlan, generated_by: "template" })).toContain("chat.generated_by");
+    expect(complaint(readChat, { ...chatFromPlan, ask: [{ who: "", question: "Who?" }] })).toContain("chat.ask[0].who");
+  });
+
+  it("keep one milestone per id, so a tick can only mean one thing", () => {
+    const twice = readTrails({ ...trailsResponse, trails: [{ ...blueTrail, milestones: [milestones[0], { ...milestones[1], id: milestones[0].id }, milestones[2]] }] });
+    expect(twice.trails[0].milestones.map((item) => item.id)).toEqual([milestones[0].id, milestones[2].id]);
+  });
+
+  it("accept the application stage, the student's own school and a chat reply with no model named", () => {
+    expect(readTrails(trailsResponse).trails[0].stages[1].kind).toBe("application");
+    const mine = { ...blueTrail.costs[1], study: "my_school", label: "Your school" };
+    expect(readTrails({ ...trailsResponse, trails: [{ ...blueTrail, costs: [mine] }] }).trails[0].costs[0].study).toBe("my_school");
+    const { model: _model, ...noModel } = chatFromPlan;
+    void _model;
+    expect(readChat(noModel).model).toBeNull();
+    expect(readChat({ ...chatFromPlan, sentences: [{ text: "No facts given." }] }).sentences[0].facts).toEqual([]);
   });
 
   it("treat a missing nullable field as null", () => {
@@ -48,7 +105,7 @@ describe("shape guards", () => {
 
   it("reject replies that are not objects at all", () => {
     for (const value of [{}, null, undefined, [], "ok", 42, "<html>proxy login</html>"]) {
-      for (const read of [readDestinations, readTrails, readAdvisor, readCourseList, readCourseAdvice]) {
+      for (const read of [readDestinations, readTrails, readAdvisor, readCourseList, readCourseAdvice, readChat]) {
         expect(complaint(read, value)).not.toBe("ok");
       }
     }
@@ -86,5 +143,9 @@ describe("shape guards", () => {
     expect(isKey(RATING_IDS, "green")).toBe(true);
     expect(isKey(RATING_IDS, "constructor")).toBe(false);
     expect(isKey(RATING_IDS, 3)).toBe(false);
+    expect([9, 10, 11, 12].every(isGrade)).toBe(true);
+    expect([8, 13, "11", null, 11.5].some(isGrade)).toBe(false);
+    expect(readAsk({ who: "financial aid office", question: "What is my net price?", extra: 1 })).toEqual({ who: "financial aid office", question: "What is my net price?" });
+    expect(readAsk({ who: "financial aid office" })).toBeNull();
   });
 });

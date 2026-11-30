@@ -3,9 +3,9 @@ import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { COURSE_TEXT_LIMIT } from "./api";
 import { CheckInScreen, emptySession, type CheckinSession, type SaveResult } from "./CheckInScreen";
-import type { CourseAdviceRequest } from "./contract";
+import type { CourseAdviceRequest, LifeStage, Trail } from "./contract";
 import type { SavedCheckin } from "./storage";
-import { courseAdvice, courseList, fakeFetch } from "./testData";
+import { blueTrail, courseAdvice, courseList, fakeFetch, milestones } from "./testData";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
@@ -13,10 +13,28 @@ const lastTerm: SavedCheckin = { term: "Fall 2026", saved_at: "2026-09-02T12:00:
 
 const kept = (): SaveResult => ({ saved: true, dropped: [] });
 
-function Harness({ onSaveCheckin = vi.fn(kept), history = [] }: { onSaveCheckin?: (checkin: SavedCheckin) => SaveResult; history?: SavedCheckin[] }) {
-  const [session, setSession] = useState<CheckinSession>(() => ({ ...emptySession(), term: "Spring 2027" }));
-  return <CheckInScreen soc="29-1141.00" title="Registered Nurses" trailRating="blue" trailName="Four-year nursing degree" skills={["Listening"]} history={history}
-    session={session} onSession={setSession} onSaveCheckin={onSaveCheckin} onBack={vi.fn()} onSheet={vi.fn()} onRoadmap={vi.fn()} />;
+type HarnessProps = {
+  onSaveCheckin?: (checkin: SavedCheckin) => SaveResult;
+  history?: SavedCheckin[];
+  lifeStage?: LifeStage;
+  trail?: Trail;
+  startCredits?: number | null;
+  years?: number;
+  ticked?: string[];
+  onPlan?: () => void;
+};
+function Harness({ onSaveCheckin = vi.fn(kept), history = [], lifeStage = "college", trail = blueTrail, startCredits = null, years = 0, ticked = [], onPlan = vi.fn() }: HarnessProps) {
+  const [session, setSession] = useState<CheckinSession>(() => ({ ...emptySession(new Date(), lifeStage === "high_school" ? "classes" : "credits"), term: "Spring 2027" }));
+  const [done, setDone] = useState<string[]>(ticked);
+  const [credits, setCredits] = useState<number | null>(startCredits);
+  return <>
+    <CheckInScreen soc="29-1141.00" title="Registered Nurses" lifeStage={lifeStage} trail={trail} skills={["Listening"]} history={history}
+      session={session} onSession={setSession} onSaveCheckin={onSaveCheckin} milestonesDone={done}
+      onToggleMilestone={(id) => setDone((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])}
+      yearsCompleted={years} credits={credits} onCredits={setCredits} onBack={vi.fn()} onPlan={onPlan} />
+    <output data-testid="credits">{credits === null ? "none" : credits}</output>
+    <output data-testid="ticked">{done.join(",")}</output>
+  </>;
 }
 function calls(fragment: string) {
   return vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith(fragment));
@@ -43,8 +61,8 @@ describe("CheckInScreen", () => {
     fireEvent.change(screen.getByLabelText("Paste the classes you can choose from"), { target: { value: "BIOL 201 Human Anatomy 4 credits\nENGL 102 College Writing II 3 credits" } });
     fireEvent.click(screen.getByRole("button", { name: "Read my list" }));
     expect(await screen.findByDisplayValue("Human Anatomy")).toBeInTheDocument();
-    expect(body("/courses/read-text")).toEqual({ text: "BIOL 201 Human Anatomy 4 credits\nENGL 102 College Writing II 3 credits" });
-    expect(screen.getByText(/Read by matching course codes/)).toBeInTheDocument();
+    expect(body("/courses/read-text")).toEqual({ text: "BIOL 201 Human Anatomy 4 credits\nENGL 102 College Writing II 3 credits", life_stage: "college" });
+    expect(screen.getByText(/Read by matching the text/)).toBeInTheDocument();
     expect(screen.getByText("Added 2 courses.")).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Title for course 1"), { target: { value: "Human Anatomy I" } });
@@ -58,7 +76,7 @@ describe("CheckInScreen", () => {
     expect(await screen.findByRole("heading", { name: "Advice for Spring 2027" })).toBeInTheDocument();
     const sent = body("/courses/advise") as CourseAdviceRequest;
     expect(sent).toEqual({
-      soc: "29-1141.00", trail_rating: "blue", term: "Spring 2027", completed: ["BIOL 101 Intro Biology"], load_credits: 15, skills: ["Listening"],
+      soc: "29-1141.00", trail_rating: "blue", term: "Spring 2027", completed: ["BIOL 101 Intro Biology"], load: 15, load_unit: "credits", life_stage: "college", skills: ["Listening"],
       courses: [
         { id: "C1", code: "BIOL 201", title: "Human Anatomy I", credits: 4, details: null, required: false },
         { id: "C2", code: "ENGL 102", title: "College Writing II", credits: 3, details: null, required: true },
@@ -117,7 +135,7 @@ describe("CheckInScreen", () => {
     vi.stubGlobal("fetch", vi.fn(fakeFetch({})));
     render(<Harness history={[lastTerm]} />);
     expect(screen.getByRole("heading", { name: "Since your last check-in" })).toBeInTheDocument();
-    expect(screen.getByText(/Last time \(Fall 2026, saved Sep 2, 2026\) you planned 1 course at about 15 credits\./)).toBeInTheDocument();
+    expect(screen.getByText(/Last time \(Fall 2026, saved Sep 2, 2026\) you planned 1 class at a usual load of 15 credits\./)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /I finished these/ }));
     expect(screen.getByLabelText(/Completed courses/)).toHaveValue("BIOL 101 Intro Biology");
     expect(screen.getByText("1 of those is now in your completed list.")).toBeInTheDocument();

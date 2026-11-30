@@ -51,7 +51,7 @@ export function AdvisorTake({ request, trails, selected, onRecommend, preference
     <div className="pw-inline-actions">
       <ActionButton action={action} busyLabel="Comparing the trails…" disabled={!preference} onClick={() => { void ask(); }}>{action.error ? "Try again" : answer ? "Ask again" : "Ask the advisor"}</ActionButton>
       {!preference && <small>Pick what it should lean toward first.</small>}
-      {!answer && <p className="pw-privacy">Asking sends a short summary of your profile (your skills and any priorities you picked) to the class model server.</p>}
+      {!answer && <p className="pw-privacy">Asking sends this career, the trails above and the skills in your profile to the class model server.</p>}
     </div>
     {problem && <p className="pw-error" role="alert"><strong>{problem.title}</strong> {action.error?.kind === "server" ? "The trail cards above still have everything it would use." : problem.detail}</p>}
     {answer && <div className="pw-advice">

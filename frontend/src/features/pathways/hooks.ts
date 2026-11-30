@@ -66,22 +66,89 @@ export function useLoad<T>(key: string, load: (signal: AbortSignal) => Promise<T
   return { ...state, retry, cancel };
 }
 
+/** The request as it is sent: only the fields that have a value, in a fixed order, so equal requests have equal keys. */
+export function trailsBody(request: TrailsRequest): TrailsRequest {
+  const body: TrailsRequest = { soc: request.soc, life_stage: request.life_stage };
+  if (typeof request.college_years_completed === "number") body.college_years_completed = request.college_years_completed;
+  if (typeof request.target_salary === "number") body.target_salary = request.target_salary;
+  if (request.living === "home") body.living = "home";
+  if (typeof request.custom_tuition === "number") body.custom_tuition = request.custom_tuition;
+  if (request.life_stage === "high_school" && typeof request.grade === "number") body.grade = request.grade;
+  return body;
+}
+
 /**
  * Trails for one occupation. `cached` (from an earlier screen) is shown at once while a fresh copy
  * loads, and the last good response stays on screen while a changed request is in flight.
  */
 export function useTrails(request: TrailsRequest, cached: TrailsResponse | null, onLoaded?: (data: TrailsResponse) => void): Load<TrailsResponse> {
-  const { soc, life_stage: lifeStage, college_years_completed: years, target_salary: target } = request;
+  const body = trailsBody(request);
+  const key = JSON.stringify(body);
+  const { soc } = request;
   const usable = cached && cached.occupation.soc === soc ? cached : null;
-  const key = JSON.stringify([soc, lifeStage, years ?? null, target ?? null]);
   return useLoad(key, async (signal) => {
-    const body: TrailsRequest = { soc, life_stage: lifeStage };
-    if (typeof years === "number") body.college_years_completed = years;
-    if (typeof target === "number") body.target_salary = target;
-    const data = await loadTrails(body, signal);
+    const data = await loadTrails(JSON.parse(key) as TrailsRequest, signal);
     if (!signal.aborted) onLoaded?.(data);
     return data;
   }, usable, (data) => data.occupation.soc === soc);
+}
+
+// ---- trails for the compare table: one request per career, kept for the life of the page
+
+const compareCache = new Map<string, Promise<TrailsResponse>>();
+
+/** Forget every cached compare answer. Tests call this so one test's answers never reach the next. */
+export function clearCompareCache(): void {
+  compareCache.clear();
+}
+
+function cachedTrails(request: TrailsRequest): Promise<TrailsResponse> {
+  const key = JSON.stringify(request);
+  let pending = compareCache.get(key);
+  if (!pending) {
+    pending = loadTrails(request);
+    compareCache.set(key, pending);
+    // A failure is not kept: the next look asks again.
+    pending.catch(() => { if (compareCache.get(key) === pending) compareCache.delete(key); });
+  }
+  return pending;
+}
+
+export type CompareLoad = { status: "loading" | "ready" | "failed"; data: TrailsResponse | null };
+export type Compared = {
+  /** One entry per requested career, by O*NET code. */
+  bySoc: Record<string, CompareLoad>;
+  /** Ask again for a career whose trails did not load. */
+  retry: (soc: string) => void;
+};
+
+/**
+ * The trails for each shortlisted career, for the compare table. `base` is everything about the
+ * student except the career. Answers are cached, so adding a third career asks for one, not three.
+ */
+export function useCompare(socs: readonly string[], base: Omit<TrailsRequest, "soc" | "target_salary">): Compared {
+  const [loaded, setLoaded] = useState<Record<string, CompareLoad>>({});
+  const [attempt, setAttempt] = useState(0);
+  const baseKey = JSON.stringify(trailsBody({ ...base, soc: "" }));
+  const socKey = socs.join("|");
+  useEffect(() => {
+    let stale = false;
+    const wanted = socKey ? socKey.split("|") : [];
+    const shared = JSON.parse(baseKey) as TrailsRequest;
+    setLoaded((current) => Object.fromEntries(wanted.map((soc) => [`${baseKey}|${soc}`, current[`${baseKey}|${soc}`] ?? { status: "loading", data: null }])));
+    for (const soc of wanted) {
+      const set = (entry: CompareLoad) => { if (!stale) setLoaded((current) => ({ ...current, [`${baseKey}|${soc}`]: entry })); };
+      cachedTrails({ ...shared, soc }).then((data) => set({ status: "ready", data })).catch(() => set({ status: "failed", data: null }));
+    }
+    return () => { stale = true; };
+  }, [socKey, baseKey, attempt]);
+  const bySoc: Record<string, CompareLoad> = {};
+  for (const soc of socs) bySoc[soc] = loaded[`${baseKey}|${soc}`] ?? { status: "loading", data: null };
+  const retry = useCallback((soc: string) => {
+    setLoaded((current) => ({ ...current, [`${baseKey}|${soc}`]: { status: "loading", data: null } }));
+    setAttempt((count) => count + 1);
+  }, [baseKey]);
+  return { bySoc, retry };
 }
 
 export type Action = {

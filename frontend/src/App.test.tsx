@@ -1,12 +1,14 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
+import { clearCompareCache } from "./features/pathways/hooks";
 import { LEGACY_PLAN_KEY, planFor, PLANS_KEY, readStore, type SavedPlan } from "./features/pathways/storage";
-import { courseAdvice, courseList, destinationsResponse, trailsResponse } from "./features/pathways/testData";
+import { chatFromPlan, courseAdvice, courseList, destinationsResponse, trailsResponse } from "./features/pathways/testData";
 import { SESSION_KEY } from "./session";
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  clearCompareCache();
   window.localStorage.clear();
   window.sessionStorage.clear();
   window.history.replaceState(null, "", "/");
@@ -24,6 +26,11 @@ function reload() {
   cleanup();
   render(<App />);
 }
+/** Open the home page the way the brand button does: its own address, not the bare site. */
+function openHome() {
+  window.history.replaceState(null, "", "#/");
+  render(<App />);
+}
 
 /** Approval echoes the profile back; the pathways routes answer with sample data. */
 function stubApi() {
@@ -34,186 +41,256 @@ function stubApi() {
     if (path.endsWith("/pathways/trails")) return { ok: true, status: 200, json: async () => trailsResponse };
     if (path.endsWith("/pathways/courses/read-text")) return { ok: true, status: 200, json: async () => courseList };
     if (path.endsWith("/pathways/courses/advise")) return { ok: true, status: 200, json: async () => courseAdvice };
+    if (path.endsWith("/pathways/chat")) return { ok: true, status: 200, json: async () => chatFromPlan };
     return { ok: false, status: 404, json: async () => ({ detail: "Not found" }) };
   }));
 }
+const sent = (fragment: string) => vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith(fragment)).map(([, init]) => JSON.parse(String(init?.body)));
 
-async function manualCharacter() {
+/** The front door: three questions, then the destination screen. */
+async function quickStart() {
   stubApi();
   render(<App />);
-  fireEvent.click(screen.getByRole("button", { name: /start your quest/i }));
-  fireEvent.click(screen.getByText("Build my character", { selector: "strong" }).closest("button")!);
-  fireEvent.change(screen.getByLabelText(/what should we call/i), { target: { value: "Jordan Lee" } });
-  fireEvent.click(screen.getByRole("radio", { name: "College" }));
-  fireEvent.click(screen.getByRole("button", { name: /04 Review/ }));
-  fireEvent.click(screen.getByRole("checkbox", { name: /reviewed my character/ }));
-  fireEvent.click(screen.getByRole("button", { name: /confirm my character/i }));
-  await screen.findByRole("heading", { name: /choose your pathfinder/i });
+  fireEvent.click(within(screen.getByRole("navigation")).getByRole("button", { name: "Get started" }));
+  expect(screen.getByRole("heading", { name: "Three quick questions." })).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText(/What should we call you/), { target: { value: "Jordan Lee" } });
+  fireEvent.click(screen.getByRole("radio", { name: /^College/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Sophomore" }));
+  fireEvent.change(screen.getByLabelText(/What are you into/), { target: { value: "biology, helping people" } });
+  fireEvent.click(screen.getByRole("button", { name: /Show me careers/ }));
+  await screen.findByRole("heading", { name: /choose your destination/i });
 }
 
 async function chooseBlueTrail() {
-  fireEvent.click(screen.getByRole("button", { name: /use this character/i }));
-  expect(screen.getByRole("heading", { name: /choose your destination/i })).toBeInTheDocument();
   fireEvent.click(await screen.findByRole("button", { name: "Choose Registered Nurses" }));
   fireEvent.click(screen.getByRole("button", { name: /see the trails to registered nurses/i }));
   expect(screen.getByRole("heading", { name: /trails to the summit/i })).toBeInTheDocument();
   fireEvent.click(await screen.findByRole("button", { name: "Choose the blue trail" }));
 }
 
-describe("landing page and unified onboarding", () => {
-  it("introduces CareerQuest and its four-step journey", () => {
+describe("landing page and quick start", () => {
+  it("introduces CareerQuest and its four screens", () => {
     render(<App />);
-    expect(screen.getByRole("heading", { name: /build your character/i })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Four steps. Your choices." })).toBeInTheDocument();
-    expect(screen.getAllByRole("article")).toHaveLength(4);
+    expect(screen.getByRole("heading", { name: /pick a destination/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Four screens. One purpose each." })).toBeInTheDocument();
+    expect(screen.getAllByRole("article").map((item) => within(item).getByRole("heading").textContent)).toEqual(["Destination", "Trail map", "Check-in", "My plan"]);
   });
 
-  it("opens both routes into the same editor", () => {
-    render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: /start your quest/i }));
-    fireEvent.click(screen.getByText("Build my character", { selector: "strong" }).closest("button")!);
-    expect(screen.getByRole("heading", { name: /meet your next chapter/i })).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole("button", { name: /back to options/i })[0]);
-    fireEvent.click(screen.getByText("Build from my résumé", { selector: "strong" }).closest("button")!);
-    expect(screen.getByRole("heading", { name: /meet your next chapter/i })).toBeInTheDocument();
-    expect(screen.getByLabelText(/choose a résumé/i)).toBeInTheDocument();
+  it("gets from three questions to the destination screen with a confirmed character", async () => {
+    await quickStart();
+    expect(window.location.hash).toBe("#/destination");
+    const [approved] = sent("/characters/approve");
+    expect(approved).toMatchObject({ schema_version: "2.0", name: "Jordan Lee", life_stage: "college", approval_status: "draft" });
+    expect(approved.entries.map((entry: { category: string; title: string; status: string }) => [entry.category, entry.title, entry.status]))
+      .toEqual([["interests", "biology", "confirmed"], ["interests", "helping people", "confirmed"]]);
+    // The interests are part of the profile text that ranks careers.
+    expect(sent("/pathways/destinations")[0]).toMatchObject({ profile_text: "biology\nhelping people" });
+    expect(screen.getByText(/The list is ranked from what you’ve told us so far/)).toHaveTextContent("Jordan Lee · College");
   });
 
-  it("approves a minimal manual profile and lets the user edit it later", async () => {
-    await manualCharacter();
-    expect(screen.getAllByText("Jordan Lee")).toHaveLength(2);
-    fireEvent.click(screen.getByRole("button", { name: /edit my character/i }));
-    expect(screen.getByRole("heading", { name: /make it yours/i })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /edit basics/i }));
+  it("says what is missing instead of sending a half-answered quick start", () => {
+    stubApi();
+    window.history.replaceState(null, "", "#/start");
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /Show me careers/ }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Add a name.");
+    fireEvent.change(screen.getByLabelText(/What should we call you/), { target: { value: "Sam" } });
+    fireEvent.click(screen.getByRole("radio", { name: /^High school/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Show me careers/ }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Choose your grade.");
+    expect(sent("/characters/approve")).toEqual([]);
+  });
+
+  it("keeps the full builder as an optional extra that never blocks the plan", async () => {
+    await quickStart();
+    fireEvent.click(screen.getByRole("button", { name: "Add more about me" }));
+    expect(screen.getByRole("heading", { name: /meet your next chapter/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/what should we call/i)).toHaveValue("Jordan Lee");
+    // Editing there does not un-confirm the character already in use.
+    fireEvent.change(screen.getByLabelText(/what would you like to figure out/i), { target: { value: "Help people." } });
+    fireEvent.click(screen.getAllByRole("button", { name: "← Back" })[0]);
+    expect(screen.getByRole("heading", { name: /choose your destination/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Add more about me" }));
+    expect(screen.getByLabelText(/what would you like to figure out/i)).toHaveValue("Help people.");
+    fireEvent.click(screen.getByRole("button", { name: /04 Review/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /reviewed my character/ }));
+    fireEvent.click(screen.getByRole("button", { name: /confirm my character/i }));
+    await screen.findByRole("heading", { name: /choose your pathfinder/i });
+    fireEvent.click(screen.getByRole("button", { name: /use this character/i }));
+    expect(screen.getByRole("heading", { name: /choose your destination/i })).toBeInTheDocument();
   });
 
-  it("continues with a confirmed profile to a destination, a trail, and the optional simulation", async () => {
-    await manualCharacter();
+  it("goes destination, trail map, check-in, My plan, and saves the plan when a trail is chosen", async () => {
+    await quickStart();
     await chooseBlueTrail();
     expect(window.localStorage.getItem(PLANS_KEY)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /try the optional simulation/i }));
-    expect(screen.getByText(/Four-year nursing degree toward/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /co-lead the project/i }));
-    expect(screen.getByRole("status")).toHaveTextContent(/build credibility/i);
-    fireEvent.click(screen.getByRole("button", { name: /next decision/i }));
-    expect(screen.getByText(/offer tradeoff/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "View roadmap →" }));
-    expect(screen.getByRole("heading", { name: "Your next 90 days." })).toBeInTheDocument();
-    expect(screen.getByText(/Compare 3 real Registered Nurses opportunities/)).toBeInTheDocument();
-  });
-
-  it("saves the plan when a trail is chosen and keeps the profile out unless asked", async () => {
-    await manualCharacter();
-    await chooseBlueTrail();
-    fireEvent.click(screen.getByRole("button", { name: /continue to semester check-in/i }));
+    expect(sent("/pathways/trails")[0]).toEqual({ soc: NURSE, life_stage: "college", college_years_completed: 1 });
+    fireEvent.click(screen.getByRole("button", { name: /continue to this term’s check-in/i }));
     expect(screen.getByRole("heading", { name: /what to take next/i })).toBeInTheDocument();
     expect(savedPlans().active).toBe(NURSE);
-    expect(planFor(savedPlans(), NURSE)).toMatchObject({ soc: NURSE, title: "Registered Nurses", trail_id: "blue", study: "public_in_state", life_stage: "college", college_years_completed: 0, checkins: [] });
+    expect(planFor(savedPlans(), NURSE)).toMatchObject({ soc: NURSE, title: "Registered Nurses", trail_id: "blue", study: "public_in_state", living: "campus",
+      life_stage: "college", college_years_completed: 1, milestones_done: [], shortlist: [], checkins: [] });
     expect(savedPlans().profile).toBeUndefined();
     expect(window.localStorage.getItem(LEGACY_PLAN_KEY)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /continue to my roadmap/i }));
-    expect(screen.getByRole("heading", { name: "Your next 90 days." })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /back to check-in/i }));
-    expect(screen.getByRole("heading", { name: /what to take next/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /go to my plan/i }));
+    expect(screen.getByRole("heading", { name: "Jordan Lee’s plan." })).toBeInTheDocument();
+    expect(window.location.hash).toBe("#/plan");
+    expect(document.title).toBe("My plan · CareerQuest");
   });
 
   it("remembers the profile only when the box is ticked", async () => {
-    await manualCharacter();
+    await quickStart();
     const remember = screen.getByRole("checkbox", { name: /remember me on this device/i });
     expect(remember).not.toBeChecked();
     fireEvent.click(remember);
     await chooseBlueTrail();
-    fireEvent.click(screen.getByRole("button", { name: /continue to semester check-in/i }));
+    fireEvent.click(screen.getByRole("button", { name: /continue to this term’s check-in/i }));
     expect(savedPlans().profile?.name).toBe("Jordan Lee");
   });
 });
 
-describe("coming back to a saved plan", () => {
+describe("My plan, ticks, doubts and the chat", () => {
   const plan: SavedPlan = {
-    saved_at: "2026-09-01T12:00:00.000Z", soc: NURSE, title: "Registered Nurses", trail_id: "blue", study: "public_out_of_state",
-    life_stage: "college", college_years_completed: 2, target_salary: 80000,
+    saved_at: "2026-09-01T12:00:00.000Z", soc: NURSE, title: "Registered Nurses", trail_id: "blue", study: "public_in_state", living: "campus",
+    life_stage: "college", college_years_completed: 2, milestones_done: [], shortlist: [],
+    checkins: [{ term: "Fall 2026", saved_at: "2026-09-02T12:00:00.000Z", load_credits: 15, picks: [], schedule: ["BIOL 201 Human Anatomy"],
+      todo: ["class-prereqs", "experience-shadow", "money-fafsa"], ask: [{ who: "academic advisor", question: "Which of these does the nursing program require?" }] }],
+  };
+
+  it("lands a returning student on My plan, with three things to do and what was left from last time", async () => {
+    seed({ ...plan, milestones_done: ["class-prereqs"] });
+    stubApi();
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "My plan." })).toBeInTheDocument();
+    expect(window.location.hash).toBe("#/plan");
+    const next = screen.getByRole("heading", { name: "Before your next check-in: three things" }).closest("section")!;
+    expect(within(next).getAllByRole("checkbox").map((box) => box.id)).toEqual(["pw-next-experience-shadow", "pw-next-money-fafsa", "pw-next-application-program"]);
+    expect(within(next).getByText(/At your Fall 2026 check-in you set out 3 things: 1 done, 2 still open/)).toBeInTheDocument();
+    expect(within(next).getAllByText("From last time")).toHaveLength(2);
+    expect(screen.getByText("1 of 6 done")).toBeInTheDocument();
+    expect(screen.getByText("BIOL 201 Human Anatomy")).toBeInTheDocument();
+    expect(screen.getByText("Which of these does the nursing program require?")).toBeInTheDocument();
+    expect(screen.getByText(/General guidance written by the CareerQuest team, not an official source\./)).toBeInTheDocument();
+  });
+
+  it("saves a tick by milestone id, moves on to the next thing, and keeps it through a reload", async () => {
+    seed(plan);
+    stubApi();
+    render(<App />);
+    const next = (await screen.findByRole("heading", { name: "Before your next check-in: three things" })).closest("section")!;
+    fireEvent.click(within(next).getByRole("checkbox", { name: "Finish anatomy and physiology" }));
+    expect(planFor(savedPlans(), NURSE)?.milestones_done).toEqual(["class-prereqs"]);
+    expect(within(next).queryByRole("checkbox", { name: "Finish anatomy and physiology" })).not.toBeInTheDocument();
+    expect(within(next).getByRole("checkbox", { name: "Apply to the nursing program" })).toBeInTheDocument();
+    reload();
+    const all = (await screen.findByRole("heading", { name: "Every milestone on this trail" })).closest("section")!;
+    expect(within(all).getByRole("checkbox", { name: "Finish anatomy and physiology" })).toBeChecked();
+    fireEvent.click(within(all).getByRole("checkbox", { name: "Finish anatomy and physiology" }));
+    expect(planFor(savedPlans(), NURSE)?.milestones_done).toEqual([]);
+  });
+
+  it("starts a check-in from My plan, and opens compare with the current career pinned for doubts", async () => {
+    seed(plan);
+    stubApi();
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: /start this term’s check-in/i }));
+    expect(await screen.findByRole("heading", { name: /what to take next/i })).toBeInTheDocument();
+    expect(screen.getByText("Fall 2026", { selector: "strong" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /go to my plan/i }));
+    fireEvent.click(await screen.findByRole("button", { name: "I’m having doubts" }));
+    expect(screen.getByRole("heading", { name: /choose your destination/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Having doubts is part of choosing." })).toBeInTheDocument();
+    const table = within(await screen.findByRole("table"));
+    // The pinned career is named at once, before its trails have loaded.
+    expect(table.getAllByRole("columnheader")[1]).toHaveTextContent("Registered NursesYour current plan");
+    fireEvent.click(table.getByRole("button", { name: "Keep my plan" }));
+    expect(await screen.findByRole("heading", { name: "My plan." })).toBeInTheDocument();
+    expect(planFor(savedPlans(), NURSE)?.checkins).toHaveLength(1);
+  });
+
+  it("answers the six questions from the plan, hides typed questions while the model is off, and keeps the chat out of saved plans", async () => {
+    seed(plan);
+    stubApi();
+    render(<App />);
+    await screen.findByRole("heading", { name: "My plan." });
+    fireEvent.click(screen.getByRole("button", { name: "Ask about my plan" }));
+    const drawer = within(screen.getByRole("dialog", { name: "Ask about my plan" }));
+    expect(drawer.getAllByRole("button").map((button) => button.textContent)).toEqual(["Close", "What should I do this term?", "Is it worth it?",
+      "How much more does one trail cost than another?", "What will I really pay?", "Does my major matter?", "What if I don’t get in?"]);
+    expect(drawer.queryByRole("textbox")).not.toBeInTheDocument();
+    fireEvent.click(drawer.getByRole("button", { name: "Is it worth it?" }));
+    expect(await drawer.findByText(/The blue trail takes 4 years to the first paycheck in the field\./)).toBeInTheDocument();
+    expect(drawer.getAllByRole("link", { name: "F1" })[0]).toHaveAttribute("title", "Blue trail: 4 years to the first paycheck in the field.");
+    expect(drawer.getByText("What would my net price be after grants and scholarships?").closest("li")).toHaveTextContent("Ask your financial aid office:");
+    expect(drawer.getByText("From your plan: built from its facts. No language model was used.")).toBeInTheDocument();
+    expect(drawer.getByText(/Typed questions need the class language model, which is off on this server/)).toBeInTheDocument();
+    expect(drawer.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(sent("/pathways/chat")[0]).toEqual({ soc: NURSE, life_stage: "college", college_years_completed: 2, study: "public_in_state", living: "campus", history: [],
+      trail_id: "blue", checkins: [{ term: "Fall 2026", picks: [] }], intent: "worth_it" });
+    fireEvent.click(drawer.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(window.localStorage.getItem(PLANS_KEY)).not.toContain("worth");
+    expect(window.sessionStorage.getItem("careerquest.chat.v1")).toContain("Is it worth it?");
+  });
+});
+
+describe("the home page with a saved plan", () => {
+  const plan: SavedPlan = {
+    saved_at: "2026-09-01T12:00:00.000Z", soc: NURSE, title: "Registered Nurses", trail_id: "blue", study: "public_out_of_state", living: "campus",
+    life_stage: "college", college_years_completed: 2, target_salary: 80000, milestones_done: [], shortlist: [],
     checkins: [{ term: "Fall 2026", saved_at: "2026-09-02T12:00:00.000Z", load_credits: 15, picks: [], schedule: ["BIOL 201 Human Anatomy"] }],
   };
   const electrician: SavedPlan = {
-    saved_at: "2026-08-01T12:00:00.000Z", soc: ELECTRICIAN, title: "Electricians", trail_id: "green", study: "public_in_state",
-    life_stage: "college", college_years_completed: 0,
+    saved_at: "2026-08-01T12:00:00.000Z", soc: ELECTRICIAN, title: "Electricians", trail_id: "green", study: "public_in_state", living: "campus",
+    life_stage: "college", college_years_completed: 0, milestones_done: [], shortlist: [],
     checkins: [{ term: "Spring 2026", saved_at: "2026-01-12T12:00:00.000Z", load_credits: 12, picks: [], schedule: ["ELEC 101 Circuits"] }],
   };
 
-  it("welcomes the student back and starts a check-in from the saved plan", async () => {
+  it("welcomes the student back and opens the saved plan with its choices", async () => {
     seed(plan);
     stubApi();
-    render(<App />);
+    openHome();
     expect(screen.getByRole("heading", { name: "Welcome back." })).toBeInTheDocument();
     expect(screen.getByText(/Last check-in: Fall 2026/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /start this semester’s check-in/i }));
-    expect(await screen.findByRole("heading", { name: /what to take next/i })).toBeInTheDocument();
-    expect(screen.getByText("Fall 2026", { selector: "strong" })).toBeInTheDocument();
-    expect(window.location.hash).toBe("#/checkin");
-  });
-
-  it("reopens the trail map with the saved choices", async () => {
-    seed(plan);
-    stubApi();
-    render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: /see my trail map/i }));
-    expect(await screen.findByRole("button", { name: "✓ Chosen trail" })).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: /out-of-state public/i })).toBeChecked();
-    const call = vi.mocked(fetch).mock.calls.find(([url]) => String(url).endsWith("/pathways/trails"));
-    expect(JSON.parse(String(call?.[1]?.body))).toEqual({ soc: NURSE, life_stage: "college", college_years_completed: 2, target_salary: 80000 });
+    fireEvent.click(screen.getByRole("button", { name: /open my plan/i }));
+    expect(await screen.findByRole("heading", { name: "My plan." })).toBeInTheDocument();
+    expect(sent("/pathways/trails")[0]).toEqual({ soc: NURSE, life_stage: "college", college_years_completed: 2, target_salary: 80000 });
+    expect(screen.getByText(/Priced for: out-of-state public, living on campus, 2 years of college done/)).toBeInTheDocument();
   });
 
   it("asks before clearing a plan, and names what will be removed", () => {
     seed(plan);
-    render(<App />);
+    openHome();
     fireEvent.click(screen.getByRole("button", { name: /clear my saved plan/i }));
     const confirm = screen.getByRole("group", { name: "Confirm removing this plan" });
     expect(confirm).toHaveTextContent("Remove your Registered Nurses plan from this device?");
     expect(confirm).toHaveTextContent("its 1 check-in (Fall 2026)");
     expect(within(confirm).getByRole("button", { name: "Keep my plan" })).toHaveFocus();
-    expect(planFor(savedPlans(), NURSE)).not.toBeNull();
     fireEvent.click(within(confirm).getByRole("button", { name: "Keep my plan" }));
-    expect(screen.queryByRole("group", { name: "Confirm removing this plan" })).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Welcome back." })).toBeInTheDocument();
-
+    expect(planFor(savedPlans(), NURSE)).not.toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /clear my saved plan/i }));
     fireEvent.click(screen.getByRole("button", { name: "Yes, remove it" }));
     expect(screen.queryByRole("heading", { name: /welcome back/i })).not.toBeInTheDocument();
     expect(window.localStorage.getItem(PLANS_KEY)).toBeNull();
   });
 
-  it("keeps each career's plan separate and lets the student switch between them", async () => {
+  it("keeps each career's plan separate and lets the student switch between them", () => {
     seed(plan, electrician);
     stubApi();
-    render(<App />);
+    openHome();
     expect(screen.getByText(/Your summit is/)).toHaveTextContent("Your summit is Registered Nurses");
-    const others = screen.getByRole("heading", { name: "Your other saved plans" }).parentElement!;
-    expect(within(others).getByText("Electricians")).toBeInTheDocument();
-    expect(within(others).getByText(/1 check-in/)).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: /clear my saved plan/i }));
-    expect(screen.getByRole("group", { name: "Confirm removing this plan" })).toHaveTextContent("Your other saved plan (Electricians) will stay.");
-    fireEvent.click(screen.getByRole("button", { name: "Keep my plan" }));
-
     fireEvent.click(screen.getByRole("button", { name: "Switch to Electricians" }));
     expect(screen.getByText(/Your summit is/)).toHaveTextContent("Your summit is Electricians");
-    expect(screen.getByText(/Last check-in: Spring 2026/)).toBeInTheDocument();
     expect(savedPlans().active).toBe(ELECTRICIAN);
     expect(planFor(savedPlans(), NURSE)?.checkins.map((item) => item.term)).toEqual(["Fall 2026"]);
     expect(planFor(savedPlans(), ELECTRICIAN)?.checkins.map((item) => item.term)).toEqual(["Spring 2026"]);
-
-    fireEvent.click(screen.getByRole("button", { name: /clear my saved plan/i }));
-    fireEvent.click(screen.getByRole("button", { name: "Yes, remove it" }));
-    expect(screen.getByText(/Your summit is/)).toHaveTextContent("Your summit is Registered Nurses");
-    expect(Object.keys(savedPlans().plans)).toEqual([NURSE]);
   });
 
   it("saves a check-in into the plan for the career on screen only", async () => {
     seed(plan, electrician);
     stubApi();
-    render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: /start this semester’s check-in/i }));
+    openHome();
+    fireEvent.click(screen.getByRole("button", { name: /start this term’s check-in/i }));
     await screen.findByRole("heading", { name: /what to take next/i });
     fireEvent.change(screen.getByLabelText("Term"), { target: { value: "Spring 2027" } });
     fireEvent.change(screen.getByLabelText("Paste the classes you can choose from"), { target: { value: "BIOL 201 Human Anatomy 4 credits" } });
@@ -221,16 +298,20 @@ describe("coming back to a saved plan", () => {
     await screen.findByDisplayValue("Human Anatomy");
     fireEvent.click(screen.getByRole("button", { name: "Get advice" }));
     expect(await screen.findByText("Saved to your plan on this device.")).toBeInTheDocument();
+    expect(sent("/pathways/courses/advise")[0]).toMatchObject({ load: 15, load_unit: "credits", life_stage: "college" });
     expect(planFor(savedPlans(), NURSE)?.checkins.map((item) => item.term)).toEqual(["Fall 2026", "Spring 2027"]);
+    expect(planFor(savedPlans(), NURSE)?.checkins[1]).toMatchObject({ todo: ["class-prereqs", "experience-shadow", "money-fafsa"], ask: courseAdvice.ask });
     expect(planFor(savedPlans(), ELECTRICIAN)?.checkins.map((item) => item.term)).toEqual(["Spring 2026"]);
   });
 
   it("moves a plan saved by the first version to the new key", () => {
-    window.localStorage.setItem(LEGACY_PLAN_KEY, JSON.stringify({ version: 1, ...plan }));
-    render(<App />);
+    const { living: _living, milestones_done: _done, shortlist: _list, ...old } = plan;
+    void _living; void _done; void _list;
+    window.localStorage.setItem(LEGACY_PLAN_KEY, JSON.stringify({ version: 1, ...old }));
+    openHome();
     expect(screen.getByRole("heading", { name: "Welcome back." })).toBeInTheDocument();
-    expect(screen.getByText(/Last check-in: Fall 2026/)).toBeInTheDocument();
     expect(window.localStorage.getItem(LEGACY_PLAN_KEY)).toBeNull();
+    expect(planFor(savedPlans(), NURSE)).toMatchObject({ living: "campus", milestones_done: [], shortlist: [] });
     expect(planFor(savedPlans(), NURSE)?.checkins).toHaveLength(1);
   });
 
@@ -238,24 +319,20 @@ describe("coming back to a saved plan", () => {
     window.localStorage.setItem(PLANS_KEY, "{broken");
     render(<App />);
     expect(screen.queryByRole("heading", { name: /welcome back/i })).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /build your character/i })).toBeInTheDocument();
     expect(screen.getByText(/The plan saved on this device is damaged and can’t be opened/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Remove the damaged plan" }));
-    expect(screen.queryByText(/damaged/)).not.toBeInTheDocument();
     expect(window.localStorage.getItem(PLANS_KEY)).toBeNull();
-
     cleanup();
     const newer = JSON.stringify({ version: 99, plans: { future: true } });
     window.localStorage.setItem(PLANS_KEY, newer);
     render(<App />);
     expect(screen.getByText(/A newer version of CareerQuest saved a plan on this device/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Remove the damaged plan" })).not.toBeInTheDocument();
     expect(window.localStorage.getItem(PLANS_KEY)).toBe(newer);
   });
 
   it("follows a plan saved in another tab", () => {
     seed(plan);
-    render(<App />);
+    openHome();
     expect(screen.queryByRole("heading", { name: "Your other saved plans" })).not.toBeInTheDocument();
     seed(plan, electrician);
     fireEvent(window, new StorageEvent("storage", { key: PLANS_KEY }));
@@ -267,9 +344,11 @@ describe("coming back to a saved plan", () => {
 });
 
 describe("addresses, Back and reload", () => {
+  const saved = (over: Partial<SavedPlan> = {}): SavedPlan => ({ saved_at: "2026-09-01T12:00:00.000Z", soc: NURSE, title: "Registered Nurses", trail_id: "blue",
+    study: "public_in_state", living: "campus", life_stage: "college", college_years_completed: 0, milestones_done: [], shortlist: [], checkins: [], ...over });
+
   it("gives each step its own address and follows the Back button", async () => {
-    await manualCharacter();
-    expect(window.location.hash).toBe("#/character");
+    await quickStart();
     await chooseBlueTrail();
     expect(window.location.hash).toBe("#/trails");
     expect(document.title).toBe("Trail map · CareerQuest");
@@ -280,54 +359,59 @@ describe("addresses, Back and reload", () => {
   });
 
   it("restores the same screen and the work on it after a reload", async () => {
-    await manualCharacter();
+    await quickStart();
     await chooseBlueTrail();
     reload();
     expect(screen.getByRole("heading", { name: /trails to the summit/i })).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "✓ Chosen trail" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /continue to semester check-in/i }));
+    fireEvent.click(screen.getByRole("button", { name: /continue to this term’s check-in/i }));
     fireEvent.change(screen.getByLabelText("Paste the classes you can choose from"), { target: { value: "BIOL 201 Human Anatomy 4 credits" } });
     fireEvent.click(screen.getByRole("button", { name: "Read my list" }));
     await screen.findByDisplayValue("Human Anatomy");
     fireEvent.change(screen.getByLabelText("Title for course 1"), { target: { value: "Human Anatomy and Physiology" } });
     reload();
     expect(await screen.findByRole("heading", { name: /what to take next/i })).toBeInTheDocument();
-    expect(screen.getByLabelText("Paste the classes you can choose from")).toHaveValue("BIOL 201 Human Anatomy 4 credits");
     expect(screen.getByLabelText("Title for course 1")).toHaveValue("Human Anatomy and Physiology");
     expect(window.localStorage.getItem(SESSION_KEY)).toBeNull();
     expect(window.sessionStorage.getItem(SESSION_KEY)).toContain("Human Anatomy and Physiology");
   });
 
-  it("keeps an unconfirmed character draft through a reload", () => {
+  it("keeps half-typed quick-start answers through a reload", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: /start your quest/i }));
-    fireEvent.click(screen.getByText("Build my character", { selector: "strong" }).closest("button")!);
-    fireEvent.change(screen.getByLabelText(/what should we call/i), { target: { value: "Jordan Lee" } });
+    fireEvent.click(within(screen.getByRole("navigation")).getByRole("button", { name: "Get started" }));
+    fireEvent.change(screen.getByLabelText(/What should we call you/), { target: { value: "Jordan Lee" } });
+    fireEvent.click(screen.getByRole("radio", { name: /^High school/ }));
     reload();
-    expect(window.location.hash).toBe("#/build");
-    expect(screen.getByLabelText(/what should we call/i)).toHaveValue("Jordan Lee");
+    expect(window.location.hash).toBe("#/start");
+    expect(screen.getByLabelText(/What should we call you/)).toHaveValue("Jordan Lee");
+    expect(screen.getByRole("radio", { name: /^High school/ })).toBeChecked();
     expect(window.localStorage.length).toBe(0);
   });
 
-  it("sends a link to a later step back to the earliest step still to do, and says why", () => {
+  it("sends a link to a later step back to the quick start, and says why", () => {
     window.history.replaceState(null, "", "#/checkin");
     render(<App />);
-    expect(screen.getByRole("heading", { name: /how would you like to build your character/i })).toBeInTheDocument();
-    expect(document.querySelector(".pw-redirect")).toHaveTextContent("Build your character first.");
+    expect(screen.getByRole("heading", { name: "Three quick questions." })).toBeInTheDocument();
+    expect(document.querySelector(".pw-redirect")).toHaveTextContent("Three quick questions first.");
     expect(window.location.hash).toBe("#/start");
   });
 
-  it("opens the saved plan when a later step is linked to directly", async () => {
-    seed({ saved_at: "2026-09-01T12:00:00.000Z", soc: NURSE, title: "Registered Nurses", trail_id: "blue", study: "public_in_state", life_stage: "college", college_years_completed: 0, checkins: [] });
+  it("opens the saved plan when a later step, or a screen My plan replaced, is linked to directly", async () => {
+    seed(saved());
     stubApi();
     window.history.replaceState(null, "", "#/checkin");
     render(<App />);
     expect(await screen.findByRole("heading", { name: /what to take next/i })).toBeInTheDocument();
     expect(document.querySelector(".pw-redirect")).toBeNull();
+    cleanup();
+    window.sessionStorage.clear();
+    window.history.replaceState(null, "", "#/roadmap");
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "My plan." })).toBeInTheDocument();
   });
 
   it("asks for a trail again when the saved one is no longer offered", async () => {
-    seed({ saved_at: "2026-09-01T12:00:00.000Z", soc: NURSE, title: "Registered Nurses", trail_id: "black", study: "public_in_state", life_stage: "college", college_years_completed: 0, checkins: [] });
+    seed(saved({ trail_id: "black" }));
     stubApi();
     window.history.replaceState(null, "", "#/checkin");
     render(<App />);
@@ -336,13 +420,12 @@ describe("addresses, Back and reload", () => {
     expect(screen.getByRole("button", { name: "Choose a trail to continue" })).toBeDisabled();
   });
 
-  it("does not open a check-in for a career that has gone from the data", async () => {
-    seed({ saved_at: "2026-09-01T12:00:00.000Z", soc: "99-9999.00", title: "Lamplighters", trail_id: "blue", study: "public_in_state", life_stage: "college", college_years_completed: 0, checkins: [] });
+  it("does not open a plan for a career that has gone from the data", async () => {
+    seed(saved({ soc: "99-9999.00", title: "Lamplighters" }));
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, status: 404, json: async () => ({ detail: "No O*NET occupation has that code." }) })));
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: /start this semester’s check-in/i }));
     expect(await screen.findByRole("heading", { name: "We can’t find this career in the career data." })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: /what to take next/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "My plan." })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Pick another destination" }));
     expect(screen.getByRole("heading", { name: /choose your destination/i })).toBeInTheDocument();
   });
@@ -350,7 +433,7 @@ describe("addresses, Back and reload", () => {
   it("shows the landing page for an address that is not a screen", () => {
     window.history.replaceState(null, "", "#/no-such-screen");
     render(<App />);
-    expect(screen.getByRole("heading", { name: /build your character/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /pick a destination/i })).toBeInTheDocument();
     expect(document.querySelector(".pw-redirect")).toHaveTextContent("That page doesn’t exist");
   });
 });

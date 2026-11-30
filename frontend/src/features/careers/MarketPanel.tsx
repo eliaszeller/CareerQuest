@@ -27,8 +27,8 @@ export function MarketPanel({ role, skills, goal, onSalaryRange }: { role: strin
   }, [role, skillKey, onSalaryRange]);
 
   if (state.status === "loading") return <section className="cq-market" aria-busy="true" aria-label="Real-world check"><p>Checking O*NET and job postings for {role}…</p></section>;
-  if (state.status === "unavailable") return <section className="cq-market muted" aria-label="Real-world check"><p>Real-world data isn’t built yet, so the figures below are illustrative. See data/README.md to add O*NET and job postings.</p></section>;
-  if (state.status === "error") return <section className="cq-market muted" aria-label="Real-world check"><p>Real-world data couldn’t be loaded right now. The figures below are illustrative.</p></section>;
+  if (state.status === "unavailable") return <section className="cq-market muted" aria-label="Real-world check"><p>Skill and job-posting data isn’t built on this computer yet, so there is nothing to match your skills against. See data/README.md to add O*NET and job postings.</p></section>;
+  if (state.status === "error") return <section className="cq-market muted" aria-label="Real-world check"><p>The skill match couldn’t be loaded right now. Close this section and open it again to retry.</p></section>;
   if (!state.data) return <section className="cq-market muted" aria-label="Real-world check"><p>No O*NET occupation matched “{role}”. Try a more common job title.</p></section>;
 
   const { detail, gap } = state.data;
@@ -38,7 +38,7 @@ export function MarketPanel({ role, skills, goal, onSalaryRange }: { role: strin
   const missing = skillsToBuild(gap);
   return <section className="cq-market" aria-labelledby="cq-market-title">
     <div className="cq-market-head">
-      <h2 id="cq-market-title">Real-world check: {detail.title}</h2>
+      <h4 id="cq-market-title">Real-world check: {detail.title}</h4>
       <span>O*NET {detail.soc}{zone}</span>
     </div>
     <dl className="cq-market-stats">
@@ -47,11 +47,11 @@ export function MarketPanel({ role, skills, goal, onSalaryRange }: { role: strin
       <div><dt>Skill match</dt><dd>{gap.coverage === null ? "—" : `${Math.round(gap.coverage * 100)}%`}</dd></div>
     </dl>
     <div className="cq-market-columns">
-      <div><h3>You already show</h3>{have.length ? <ul>{have.map((item) => <li key={`${item.kind}-${item.name}`}>{item.name}</li>)}</ul> : <p>No listed skills matched yet.</p>}</div>
-      <div><h3>Skills to build</h3>{missing.length ? <ul>{missing.map((item) => <li key={`${item.kind}-${item.name}`}>{item.name} <small>{item.kind}{item.detail ? `, ${item.detail}` : ""}</small></li>)}</ul> : <p>Nothing major missing from the lists we checked.</p>}</div>
+      <div><h5>You already show</h5>{have.length ? <ul>{have.map((item) => <li key={`${item.kind}-${item.name}`}>{item.name}</li>)}</ul> : <p>No listed skills matched yet.</p>}</div>
+      <div><h5>Skills to build</h5>{missing.length ? <ul>{missing.map((item) => <li key={`${item.kind}-${item.name}`}>{item.name} <small>{item.kind}{item.detail ? `, ${item.detail}` : ""}</small></li>)}</ul> : <p>Nothing major missing from the lists we checked.</p>}</div>
     </div>
     <Explanation soc={detail.soc} skills={skills} goal={goal} />
-    {market && market.sample_postings.length > 0 && <div className="cq-market-postings"><h3>Example postings</h3><ul>{market.sample_postings.map((posting) => <li key={posting.job_id}>
+    {market && market.sample_postings.length > 0 && <div className="cq-market-postings"><h5>Example postings</h5><ul>{market.sample_postings.map((posting) => <li key={posting.job_id}>
       {posting.url ? <a href={posting.url} target="_blank" rel="noreferrer">{posting.title}</a> : posting.title}
       <small>{[posting.company, posting.location, posting.salary_annual ? formatSalary(posting.salary_annual) : null, posting.listed_date].filter(Boolean).join(" · ")}</small>
     </li>)}</ul></div>}

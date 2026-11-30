@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { adviseCourses, asProblem, loadAdvisor, loadDestinations, loadTrails, PathwaysError, readCourseText, REQUEST_TIMEOUT_MS } from "./api";
-import { courseAdvice, destinationsResponse, fakeFetch, trailsResponse } from "./testData";
+import { adviseCourses, askPlan, asProblem, CHAT_TIMEOUT_MS, loadAdvisor, loadDestinations, loadTrails, PathwaysError, readCourseText, REQUEST_TIMEOUT_MS } from "./api";
+import type { ChatRequest, CourseAdviceRequest } from "./contract";
+import { chatFromPlan, courseAdvice, courseList, destinationsResponse, fakeFetch, trailsResponse } from "./testData";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 const trailsRequest = { soc: "29-1141.00", life_stage: "college" as const };
+const adviseRequest: CourseAdviceRequest = { soc: "29-1141.00", term: "Fall 2027", courses: [], load: 15, load_unit: "credits" };
+const chatRequest: ChatRequest = { soc: "29-1141.00", life_stage: "college", study: "public_in_state", living: "campus", history: [], intent: "worth_it" };
 /** How a call failed: its PathwaysError kind, or "resolved" if it did not fail. */
 async function kindOf(call: Promise<unknown>): Promise<string> {
   try { await call; return "resolved"; }
@@ -34,7 +37,34 @@ describe("pathways requests", () => {
     vi.stubGlobal("fetch", vi.fn(fakeFetch({ "/pathways/": { detail: "No O*NET occupation has that code." } }, 404)));
     expect(await kindOf(loadTrails(trailsRequest))).toBe("not_found");
     expect(await kindOf(loadAdvisor({ ...trailsRequest, study: "public_in_state", preference: "balanced" }))).toBe("not_found");
-    expect(await kindOf(adviseCourses({ soc: "29-1141.00", term: "Fall 2027", courses: [], load_credits: 15 }))).toBe("not_found");
+    expect(await kindOf(adviseCourses(adviseRequest))).toBe("not_found");
+    expect(await kindOf(askPlan(chatRequest))).toBe("not_found");
+  });
+
+  it("sends the student's stage with a list to read, and the load in its unit with a request for advice", async () => {
+    const fetchMock = vi.fn(fakeFetch({ "/pathways/courses/read-text": courseList, "/pathways/courses/advise": courseAdvice }));
+    vi.stubGlobal("fetch", fetchMock);
+    await readCourseText("Algebra 2", undefined, "high_school");
+    await readCourseText("BIOL 201");
+    await adviseCourses({ ...adviseRequest, load: 6, load_unit: "classes", life_stage: "high_school" });
+    const bodies = fetchMock.mock.calls.map((call) => JSON.parse(String((call as unknown as [string, RequestInit])[1].body)));
+    expect(bodies[0]).toEqual({ text: "Algebra 2", life_stage: "high_school" });
+    expect(bodies[1]).toEqual({ text: "BIOL 201" });
+    expect(bodies[2]).toMatchObject({ load: 6, load_unit: "classes", life_stage: "high_school" });
+    expect("load_credits" in bodies[2]).toBe(false);
+  });
+
+  it("asks the plan chat and checks its reply", async () => {
+    const fetchMock = vi.fn(fakeFetch({ "/pathways/chat": chatFromPlan }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await askPlan(chatRequest)).toEqual(chatFromPlan);
+    expect(String((fetchMock.mock.calls[0] as unknown as [string])[0])).toBe("/api/v1/pathways/chat");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubGlobal("fetch", vi.fn(fakeFetch({ "/pathways/chat": { ...chatFromPlan, generated_by: "template" } })));
+    expect(await kindOf(askPlan(chatRequest))).toBe("server");
+    vi.stubGlobal("fetch", vi.fn(fakeFetch({ "/pathways/chat": {} })));
+    expect(await kindOf(askPlan(chatRequest))).toBe("server");
+    warn.mockRestore();
   });
 
   it("treats a 404 on a route that looks up no career as a server problem", async () => {
@@ -62,14 +92,14 @@ describe("pathways requests", () => {
       expect(await kindOf(loadDestinations({}))).toBe("server");
       expect(await kindOf(loadAdvisor({ ...trailsRequest, study: "public_in_state", preference: "balanced" }))).toBe("server");
       expect(await kindOf(readCourseText("x"))).toBe("server");
-      expect(await kindOf(adviseCourses({ soc: "29-1141.00", term: "Fall 2027", courses: [], load_credits: 15 }))).toBe("server");
+      expect(await kindOf(adviseCourses(adviseRequest))).toBe("server");
     }
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => { throw new SyntaxError("Unexpected end of JSON input"); } })));
     expect(await kindOf(loadTrails(trailsRequest))).toBe("server");
     vi.stubGlobal("fetch", vi.fn(fakeFetch({ "/pathways/": courseAdvice })));
-    expect(await kindOf(adviseCourses({ soc: "29-1141.00", term: "Fall 2027", courses: [], load_credits: 15 }))).toBe("resolved");
+    expect(await kindOf(adviseCourses(adviseRequest))).toBe("resolved");
   });
 
   it("gives up after 20 seconds", async () => {
@@ -82,6 +112,22 @@ describe("pathways requests", () => {
     await vi.advanceTimersByTimeAsync(1);
     expect(REQUEST_TIMEOUT_MS).toBe(20_000);
     expect(await outcome).toBe("timeout");
+  });
+
+  it("gives the plan chat 45 seconds, because it can make two model calls", async () => {
+    vi.useFakeTimers();
+    const fetchMock = hangingFetch();
+    vi.stubGlobal("fetch", fetchMock);
+    let failure: unknown = null;
+    const outcome = askPlan(chatRequest).catch((reason: unknown) => { failure = reason; });
+    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS + 5_000);
+    expect(fetchMock.mock.calls[0][1]?.signal?.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(CHAT_TIMEOUT_MS - REQUEST_TIMEOUT_MS - 5_000);
+    await outcome;
+    expect(CHAT_TIMEOUT_MS).toBe(45_000);
+    expect(failure instanceof PathwaysError && failure.kind).toBe("timeout");
+    expect(failure instanceof PathwaysError && failure.waited).toBe(45);
+    expect(new PathwaysError("timeout").waited).toBe(20);
   });
 
   it("reports a cancelled request as cancelled, before or during the call", async () => {

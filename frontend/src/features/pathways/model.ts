@@ -1,15 +1,14 @@
 // Pure helpers for the pathways screens: labels, money and time formatting, repricing a trail
-// under a study option, the pay ladder geometry, and the adapters that keep the roadmap working.
+// under a study option, the pay ladder geometry, credit progress, milestones and the compare table.
 import type { CharacterProfile } from "../character/model";
 import type { SurveyResult } from "../survey/contract";
 import type {
-  Course, CourseAdvice, DestinationCard, EducationLevel, Field, Money, Pay, Rating, Stage, StudyOption,
-  Trail, TrailCost, Verdict, Years,
+  Ask, Course, CourseAdvice, DestinationCard, EducationLevel, Field, Grade, LifeStage, Living, LoadUnit, Milestone, MilestoneKind,
+  Money, Pay, Rating, Stage, StudyOption, Trail, TrailCost, Verdict, Years,
 } from "./contract";
 import type { SavedCheckin } from "./storage";
 
 export const FIELDS: readonly Field[] = ["Healthcare", "Business", "Education", "Technology", "Engineering", "Science", "Trades", "Law", "Arts", "Political", "Military"];
-export const PRIORITIES = ["Stability", "Flexibility", "Creativity", "Advancement", "Income", "Social impact", "Work-life fit", "Learning"] as const;
 
 export const SCHOOLING: ReadonlyArray<{ level: EducationLevel; label: string }> = [
   { level: "high_school", label: "High school" },
@@ -25,13 +24,21 @@ export const STUDY_OPTIONS: ReadonlyArray<{ id: StudyOption; label: string; hint
   { id: "public_in_state", label: "In-state public", hint: "A public college in your state" },
   { id: "public_out_of_state", label: "Out-of-state public", hint: "A public college in another state" },
   { id: "private_nonprofit", label: "Private", hint: "A private nonprofit college" },
+  { id: "my_school", label: "My school", hint: "Priced at the yearly tuition you enter" },
 ];
 
+export const LIVING_OPTIONS: ReadonlyArray<{ id: Living; label: string; hint: string }> = [
+  { id: "campus", label: "On campus", hint: "Average room and board is counted" },
+  { id: "home", label: "At home", hint: "Living costs are left out, not free" },
+];
+/** The most yearly tuition the API accepts for "my school" (MAX_TUITION in the backend schema). */
+export const TUITION_MAX = 200_000;
+
 /** Colour is never the only signal: every rating has a shape, a name and a plain description. */
-export const RATINGS: Record<Rating, { symbol: string; shape: string; label: string; pace: string; color: string }> = {
-  green: { symbol: "●", shape: "circle", label: "Green circle", pace: "The gentlest way in: a lighter load or a smaller first step. Easier to combine with a job. Usually takes longer.", color: "#1d7a46" },
-  blue: { symbol: "■", shape: "square", label: "Blue square", pace: "The standard full-time route.", color: "#285aaf" },
-  black: { symbol: "◆", shape: "diamond", label: "Black diamond", pace: "Accelerated or competitive entry. Faster, with less slack.", color: "#1b1b1f" },
+export const RATINGS: Record<Rating, { symbol: string; shape: string; label: string; short: string; pace: string; color: string }> = {
+  green: { symbol: "●", shape: "circle", label: "Green circle", short: "gentlest pace", pace: "The gentlest way in: a lighter load or a smaller first step. Easier to combine with a job. Usually takes longer.", color: "#1d7a46" },
+  blue: { symbol: "■", shape: "square", label: "Blue square", short: "standard full-time", pace: "The standard full-time route.", color: "#285aaf" },
+  black: { symbol: "◆", shape: "diamond", label: "Black diamond", short: "accelerated or competitive", pace: "Accelerated or competitive entry. Faster, with less slack.", color: "#1b1b1f" },
 };
 
 export const VERDICTS: Record<Verdict, { label: string; symbol: string; hint: string }> = {
@@ -42,7 +49,20 @@ export const VERDICTS: Record<Verdict, { label: string; symbol: string; hint: st
 };
 
 export const STAGE_KINDS: Record<Stage["kind"], string> = {
-  school: "School", training: "Training", work: "Work", exam: "Exam", licence: "Licence",
+  school: "School", training: "Training", work: "Work", exam: "Exam", licence: "Licence", application: "Application",
+};
+/** A symbol in front of the stage kinds that are a gate rather than a stretch of time. */
+export const STAGE_SYMBOLS: Partial<Record<Stage["kind"], string>> = { exam: "✎", licence: "★", application: "✉" };
+
+/** Milestone kinds, each with a symbol and a name so the kind never depends on colour. */
+export const MILESTONE_KINDS: Record<MilestoneKind, { label: string; symbol: string }> = {
+  class: { label: "Classes", symbol: "▤" },
+  exam: { label: "Exam", symbol: "✎" },
+  application: { label: "Application", symbol: "✉" },
+  licence: { label: "Licence", symbol: "★" },
+  experience: { label: "Try it first", symbol: "◈" },
+  money: { label: "Money", symbol: "$" },
+  backup: { label: "Backup plan", symbol: "↺" },
 };
 
 // ---------- money and time ----------
@@ -203,9 +223,9 @@ export function costFor(trail: Trail, study: StudyOption): TrailCost | null {
   return trail.costs.find((cost) => cost.study === study) ?? null;
 }
 
-/** Living costs of zero mean "living at home, not counted", never "free". */
+/** False when living costs were left out (living at home, working, or no school stage). Never "free". */
 export function livingCounted(cost: TrailCost): boolean {
-  return cost.living.high > 0;
+  return cost.living_counted;
 }
 
 export function totalCost(cost: TrailCost): Money {
@@ -225,7 +245,7 @@ export function costView(trail: Trail, study: StudyOption): CostView | null {
   return {
     tuition: charged ? formatMoneyRange(cost.tuition) : "None counted",
     living: counted ? formatMoneyRange(cost.living) : "Not counted",
-    total: !charged && !counted ? "No school costs counted" : counted ? formatMoneyRange(totalCost(cost)) : `${formatMoneyRange(cost.tuition)} plus living costs`,
+    total: !charged && !counted ? "No school costs counted" : counted ? formatMoneyRange(totalCost(cost)) : `${formatMoneyRange(cost.tuition)}, living costs not counted`,
     estimate: cost.estimate && (charged || counted),
     label: cost.label,
     note: cost.note ?? null,
@@ -236,7 +256,8 @@ export function costView(trail: Trail, study: StudyOption): CostView | null {
 export function availableStudy(trails: Trail[], preferred: StudyOption): StudyOption {
   const offered = new Set(trails.flatMap((trail) => trail.costs.map((cost) => cost.study)));
   if (offered.has(preferred) || !offered.size) return preferred;
-  return STUDY_OPTIONS.find((option) => offered.has(option.id))?.id ?? preferred;
+  // In-state public is the starting assumption everywhere else, so it is the fallback here too.
+  return offered.has("public_in_state") ? "public_in_state" : STUDY_OPTIONS.find((option) => offered.has(option.id))?.id ?? preferred;
 }
 
 export function defaultYearsCompleted(lifeStage: CharacterProfile["life_stage"]): number {
@@ -247,8 +268,191 @@ export function clampYears(value: number): number {
   return Math.min(8, Math.max(0, Math.round(Number.isFinite(value) ? value : 0)));
 }
 
-export function clampLoad(value: number): number {
-  return Math.min(24, Math.max(3, Math.round(Number.isFinite(value) ? value : 15)));
+/** What a term's load is counted in, and its limits: credits at college, classes at high school. */
+export const LOAD_LIMITS: Record<LoadUnit, { min: number; max: number; usual: number }> = {
+  credits: { min: 3, max: 24, usual: 15 },
+  classes: { min: 1, max: 10, usual: 6 },
+};
+
+export function loadUnitFor(lifeStage: LifeStage): LoadUnit {
+  return lifeStage === "high_school" ? "classes" : "credits";
+}
+
+export function clampLoad(value: number, unit: LoadUnit = "credits"): number {
+  const { min, max, usual } = LOAD_LIMITS[unit];
+  return Math.min(max, Math.max(min, Math.round(Number.isFinite(value) ? value : usual)));
+}
+
+/** "15 credits", "1 class". */
+export function formatLoad(value: number, unit: LoadUnit): string {
+  return `${value} ${unit === "classes" ? (value === 1 ? "class" : "classes") : value === 1 ? "credit" : "credits"}`;
+}
+
+// ---------- how far along ----------
+
+/** A full-time year of college, in credits. Years completed are derived from credits at this rate. */
+export const CREDITS_PER_YEAR = 30;
+export const CREDITS_MAX = 240;
+
+export function clampCredits(value: number): number {
+  return Math.min(CREDITS_MAX, Math.max(0, Math.round(Number.isFinite(value) ? value : 0)));
+}
+
+/** Whole years finished: 59 credits is one year, 60 is two. */
+export function yearsFromCredits(credits: number): number {
+  return clampYears(Math.floor(clampCredits(credits) / CREDITS_PER_YEAR));
+}
+
+export function creditsFromYears(years: number): number {
+  return clampYears(years) * CREDITS_PER_YEAR;
+}
+
+export type CreditProgress = {
+  completed: number;
+  total: number;
+  remaining: number;
+  /** 0–100, whole numbers. */
+  percent: number;
+  /** Terms still needed at the student's own usual load. Null when no load is given. */
+  termsLeft: number | null;
+  /** Terms still needed at the load the trail assumes. Null when the trail states none. */
+  termsAtTrailPace: number | null;
+  /** The student's usual load against the trail's: null when either is unknown or nothing is left. */
+  pace: "on_pace" | "ahead" | "behind" | null;
+};
+
+/**
+ * Progress through a trail's credits, from what the student says they have finished. Null when
+ * the trail has no credit total (an apprenticeship, a job-first route) or nothing was entered.
+ */
+export function creditProgress(completed: number | null, total: number | null, perTerm: number | null, usualLoad: number | null): CreditProgress | null {
+  if (completed === null || total === null || !Number.isFinite(completed) || !Number.isFinite(total) || total <= 0) return null;
+  const done = Math.min(total, Math.max(0, completed));
+  const remaining = total - done;
+  const terms = (load: number | null) => load !== null && Number.isFinite(load) && load > 0 ? Math.ceil(remaining / load) : null;
+  const comparable = remaining > 0 && perTerm !== null && perTerm > 0 && usualLoad !== null && usualLoad > 0;
+  return {
+    completed: done, total, remaining, percent: Math.floor((done / total) * 100),
+    termsLeft: terms(usualLoad), termsAtTrailPace: terms(perTerm),
+    pace: !comparable ? null : usualLoad === perTerm ? "on_pace" : usualLoad > perTerm ? "ahead" : "behind",
+  };
+}
+
+/** The progress line in words. Exact only as far as the inputs are: `estimated` adds "about". */
+export function progressSentences(progress: CreditProgress, usualLoad: number, perTerm: number | null, estimated: boolean): string[] {
+  const about = estimated ? "About " : "";
+  const lines = [`${about}${progress.percent}% of this trail’s ${progress.total} credits done: ${progress.completed} finished, ${progress.remaining} to go.`];
+  if (progress.remaining === 0) return [`${about}${progress.total} of ${progress.total} credits done. Confirm with your advisor that every requirement is met.`];
+  if (progress.termsLeft !== null) lines.push(`At your usual ${usualLoad} credits a term, that is ${about.toLowerCase()}${progress.termsLeft} more ${progress.termsLeft === 1 ? "term" : "terms"}.`);
+  if (progress.pace === "on_pace" && perTerm !== null) lines.push(`On pace: this trail assumes ${perTerm} credits a term, which is your usual load.`);
+  if (progress.pace === "ahead" && perTerm !== null) lines.push(`Ahead of pace: this trail assumes ${perTerm} credits a term and you usually take ${usualLoad}.`);
+  if (progress.pace === "behind" && perTerm !== null && progress.termsAtTrailPace !== null && progress.termsLeft !== null) {
+    const extra = progress.termsLeft - progress.termsAtTrailPace;
+    lines.push(`Not on pace: this trail assumes ${perTerm} credits a term and you usually take ${usualLoad}${extra > 0 ? `, which adds ${extra} ${extra === 1 ? "term" : "terms"}` : ""}.`);
+  }
+  return lines;
+}
+
+// ---------- milestones ----------
+
+/** The first `count` milestones not yet ticked, in the trail's own order. */
+export function nextMilestones(milestones: Milestone[], done: readonly string[], count = 3): Milestone[] {
+  return milestones.filter((item) => !done.includes(item.id)).slice(0, count);
+}
+
+/** Tick or untick one milestone. Ticks are kept by id, so they survive a reload and a re-priced trail. */
+export function toggleMilestone(done: readonly string[], id: string): string[] {
+  return done.includes(id) ? done.filter((item) => item !== id) : [...done, id];
+}
+
+/** How many of this trail's milestones are ticked. Ticks for another trail's milestones are not counted. */
+export function milestonesDone(milestones: Milestone[], done: readonly string[]): number {
+  return milestones.filter((item) => done.includes(item.id)).length;
+}
+
+/** Of the things set out at the last check-in (`todo`), the ones on this trail still not ticked. */
+export function carriedOver(milestones: Milestone[], done: readonly string[], todo: readonly string[] | undefined): Milestone[] {
+  if (!todo || !todo.length) return [];
+  return milestones.filter((item) => todo.includes(item.id) && !done.includes(item.id));
+}
+
+// ---------- trails in order ----------
+
+const RATING_ORDER: readonly Rating[] = ["green", "blue", "black"];
+
+/** Least demanding first (effort_rank), then green, blue, black within a shared rank. */
+export function orderTrails(trails: Trail[]): Trail[] {
+  return [...trails].sort((a, b) => a.effort_rank - b.effort_rank || RATING_ORDER.indexOf(a.rating) - RATING_ORDER.indexOf(b.rating));
+}
+
+/** Where a trail sits among the ones shown with it, in words. Null when they all ask the same. */
+export function effortLabel(trail: Trail, trails: Trail[]): string | null {
+  const ranks = trails.map((item) => item.effort_rank);
+  const low = Math.min(...ranks);
+  const high = Math.max(...ranks);
+  if (trails.length < 2 || low === high) return null;
+  const shared = ranks.filter((rank) => rank === trail.effort_rank).length > 1;
+  if (trail.effort_rank === low) return shared ? "Among the least demanding of these trails" : "The least demanding of these trails";
+  if (trail.effort_rank === high) return shared ? "Among the most demanding of these trails" : "The most demanding of these trails";
+  return "In between on how much it asks of you";
+}
+
+/** The trail the compare table uses: blue (the standard route), else the least demanding one offered. */
+export function standardTrail(trails: Trail[]): Trail | null {
+  return trails.find((trail) => trail.rating === "blue") ?? orderTrails(trails)[0] ?? null;
+}
+
+// ---------- compare ----------
+
+export const SHORTLIST_MAX = 3;
+
+/** Add or remove a career from the shortlist. A full shortlist ignores additions. */
+export function toggleShortlist(shortlist: readonly string[], soc: string): string[] {
+  if (shortlist.includes(soc)) return shortlist.filter((item) => item !== soc);
+  return shortlist.length >= SHORTLIST_MAX ? [...shortlist] : [...shortlist, soc];
+}
+
+/** One career in the compare table. Either part is null while it is still loading. */
+export type CompareColumn = { card: DestinationCard | null; trail: Trail | null };
+export type CompareCell = { text: string; note: string | null };
+export type CompareRow = { id: "pay" | "entry" | "years" | "tuition" | "outlook"; label: string; cells: CompareCell[] };
+
+/**
+ * The compare table, one cell per career: pay, entry schooling, years and tuition on the standard
+ * trail, and outlook. `trail` is null while a career's trails are still loading or failed to load.
+ */
+export function compareRows(columns: CompareColumn[], study: StudyOption): CompareRow[] {
+  const cell = (text: string, note: string | null = null): CompareCell => ({ text, note });
+  const waiting = cell("…");
+  const fromCard = (read: (card: DestinationCard) => CompareCell) => columns.map(({ card }) => card ? read(card) : waiting);
+  const fromTrail = (read: (trail: Trail) => CompareCell) => columns.map(({ trail }) => trail ? read(trail) : waiting);
+  return [
+    { id: "pay", label: "Median pay", cells: fromCard((card) => cell(medianPay(card.pay), paySource(card.pay) || null)) },
+    { id: "entry", label: "Entry schooling", cells: fromCard((card) => cell(educationNote(card))) },
+    { id: "years", label: "First paycheck in the field", cells: fromTrail((trail) => cell(formatStart(trail.years_to_start),
+      trail.years_to_full_pay ? `Full pay ${formatStart(trail.years_to_full_pay).toLowerCase()}` : null)) },
+    { id: "tuition", label: "Tuition and fees", cells: fromTrail((trail) => {
+      const cost = costView(trail, availableStudy([trail], study));
+      return cost ? cell(cost.tuition, cost.estimate ? "Estimate" : null) : cell("No figure");
+    }) },
+    { id: "outlook", label: "Outlook", cells: fromCard((card) => cell(card.outlook ? card.outlook.label : "Not available")) },
+  ];
+}
+
+// ---------- "priced for" ----------
+
+export type PricedFor = { study: StudyOption; living: Living; lifeStage: LifeStage; grade: Grade | null; years: number; credits: number | null; customTuition: number | null };
+
+/** The one line above the trail cards: "in-state public, living on campus, 2 years of college done". */
+export function pricedFor(choice: PricedFor): string {
+  const option = STUDY_OPTIONS.find((item) => item.id === choice.study);
+  const study = choice.study === "my_school" && choice.customTuition !== null ? `my school at ${formatMoney(choice.customTuition)} a year`
+    : choice.study === "community_college_start" ? "starting at a community college" : (option?.label ?? "").toLowerCase();
+  const living = choice.living === "home" ? "living at home" : "living on campus";
+  const done = choice.lifeStage === "high_school" ? (choice.grade ? `in grade ${choice.grade}` : "no college yet")
+    : choice.credits !== null ? `${choice.credits} college ${choice.credits === 1 ? "credit" : "credits"} done`
+      : choice.years === 0 ? "no college finished yet" : `${choice.years} ${choice.years === 1 ? "year" : "years"} of college done`;
+  return [study, living, done].filter(Boolean).join(", ");
 }
 
 // ---------- profile → request ----------
@@ -281,35 +485,6 @@ export function surveyScores(result: SurveyResult | null): Record<string, number
   const scores: Record<string, number> = {};
   for (const career of result.careers) if (typeof career.score === "number") scores[career.category] = career.score;
   return Object.keys(scores).length ? scores : undefined;
-}
-
-// ---------- roadmap adapters ----------
-
-export type QuestPlan = { goal: string; role: string; priorities: string[]; horizon: string; budget: string };
-export type PathChoice = { id: string; label: string };
-
-function horizonFor(years: Years | null): string {
-  if (!years) return "3–5 yrs";
-  if (years.high <= 0.5) return "6 mo";
-  if (years.high <= 2) return "1–2 yrs";
-  if (years.high <= 5) return "3–5 yrs";
-  return "5+ yrs";
-}
-
-/** The plan the roadmap and simulation already understand, built from a destination and a trail. */
-export function toQuestPlan(title: string, trail: Trail | null, study: StudyOption, targetSalary: number | undefined, priorities: string[]): QuestPlan {
-  const cost = trail ? costFor(trail, study) : null;
-  return {
-    goal: targetSalary ? "Reach a pay goal" : "Enter a career",
-    role: title,
-    priorities,
-    horizon: horizonFor(trail ? trail.years_to_start : null),
-    budget: cost ? `${formatMoneyRange(cost.tuition)} tuition` : "Not sure",
-  };
-}
-
-export function toPathChoice(trailId: Rating, trail: Trail | null): PathChoice {
-  return { id: trailId, label: trail ? trail.name : `${RATINGS[trailId].label} trail` };
 }
 
 // ---------- courses and check-ins ----------
@@ -412,7 +587,8 @@ export function creditTotal(courses: Course[], ids: string[]): number | null {
   return total;
 }
 
-export function toSavedCheckin(term: string, loadCredits: number, courses: Course[], advice: CourseAdvice, now: Date = new Date()): SavedCheckin {
+/** What a saved check-in keeps: the term, the load, the verdicts, the schedule, who to ask, and the three things set out for next time. */
+export function toSavedCheckin(term: string, load: number, unit: LoadUnit, courses: Course[], advice: CourseAdvice, todo: string[] = [], now: Date = new Date()): SavedCheckin {
   const name = (id: string) => { const course = courses.find((item) => item.id === id); return course ? courseName(course) : null; };
   const picks: SavedCheckin["picks"] = [];
   for (const pick of advice.picks) {
@@ -420,7 +596,19 @@ export function toSavedCheckin(term: string, loadCredits: number, courses: Cours
     if (title) picks.push({ title, verdict: pick.verdict });
   }
   const schedule = advice.schedule.ids.map(name).filter((title): title is string => title !== null);
-  return { term: term.trim().replace(/\s+/g, " "), saved_at: now.toISOString(), load_credits: loadCredits, picks, schedule };
+  const saved: SavedCheckin = { term: term.trim().replace(/\s+/g, " "), saved_at: now.toISOString(), load_credits: load, picks, schedule };
+  if (unit === "classes") saved.load_unit = unit;
+  if (todo.length) saved.todo = todo.slice(0, 3);
+  const ask: Ask[] = advice.ask.slice(0, 8);
+  if (ask.length) saved.ask = ask;
+  return saved;
+}
+
+/** A check-in with no course advice: what a working student, or one applying this year, saves. */
+export function milestoneCheckin(term: string, todo: string[], now: Date = new Date()): SavedCheckin {
+  const saved: SavedCheckin = { term: term.trim().replace(/\s+/g, " "), saved_at: now.toISOString(), load_credits: LOAD_LIMITS.credits.usual, picks: [], schedule: [] };
+  if (todo.length) saved.todo = todo.slice(0, 3);
+  return saved;
 }
 
 /** A sensible guess at the term a student is planning for, given today's date. */
@@ -440,13 +628,14 @@ export function formatSavedDate(iso: string): string {
 
 /** Plain sentences comparing the last check-in with what the student has entered now. */
 export function sinceLastCheckin(previous: SavedCheckin, completed: string[]): string[] {
-  const lines = [`Last time (${previous.term}${formatSavedDate(previous.saved_at) ? `, saved ${formatSavedDate(previous.saved_at)}` : ""}) you planned ${previous.schedule.length} ${previous.schedule.length === 1 ? "course" : "courses"} at about ${previous.load_credits} credits.`];
+  const unit: LoadUnit = previous.load_unit ?? "credits";
+  const lines = [`Last time (${previous.term}${formatSavedDate(previous.saved_at) ? `, saved ${formatSavedDate(previous.saved_at)}` : ""}) you planned ${previous.schedule.length} ${previous.schedule.length === 1 ? "class" : "classes"} at a usual load of ${formatLoad(previous.load_credits, unit)}.`];
   if (previous.schedule.length) {
     const done = new Set(completed.map((item) => item.toLowerCase()));
     const finished = previous.schedule.filter((title) => done.has(title.toLowerCase()));
     lines.push(finished.length
       ? `${finished.length} of those ${finished.length === 1 ? "is" : "are"} now in your completed list.`
-      : "If you finished any of them, add them to your completed courses so this term’s advice builds on them.");
+      : "If you finished any of them, add them to your completed classes so this term’s advice builds on them.");
   }
   return lines;
 }

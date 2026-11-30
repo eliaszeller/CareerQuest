@@ -43,7 +43,7 @@ describe("MarketPanel", () => {
     expect(within(panel).getByText("$110K–$155K")).toBeInTheDocument();
     expect(within(panel).getByText("50%")).toBeInTheDocument();
     expect(within(panel).getByRole("link", { name: "Senior Data Scientist" })).toHaveAttribute("href", "https://example.com/1");
-    expect(within(panel).getByText(/Mathematics/)).toBeInTheDocument();
+    expect(within(panel).getAllByText(/Mathematics/).length).toBeGreaterThan(0);
     expect(within(panel).getByText("Derived from LinkedIn Job Postings.")).toBeInTheDocument();
     expect(onSalaryRange).toHaveBeenCalledWith("$110K–$155K");
     expect(await within(panel).findByText("Data science builds on what you already do.")).toBeInTheDocument();
@@ -56,7 +56,7 @@ describe("MarketPanel", () => {
     vi.stubGlobal("fetch", vi.fn(async () => respond({ detail: "not built" }, 503)));
     const onSalaryRange = vi.fn();
     render(<MarketPanel role="Nurse" skills={[]} onSalaryRange={onSalaryRange} />);
-    expect(await screen.findByText(/isn’t built yet/)).toBeInTheDocument();
+    expect(await screen.findByText(/isn’t built on this computer yet/)).toBeInTheDocument();
     expect(onSalaryRange).toHaveBeenCalledWith(null);
   });
 });

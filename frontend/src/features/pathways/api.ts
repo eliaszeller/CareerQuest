@@ -1,8 +1,8 @@
 import type {
-  AdvisorRequest, AdvisorResponse, CourseAdvice, CourseAdviceRequest, CourseList,
-  DestinationsRequest, DestinationsResponse, TrailsRequest, TrailsResponse,
+  AdvisorRequest, AdvisorResponse, ChatRequest, ChatResponse, CourseAdvice, CourseAdviceRequest, CourseList,
+  DestinationsRequest, DestinationsResponse, LifeStage, ReadTextRequest, TrailsRequest, TrailsResponse,
 } from "./contract";
-import { readAdvisor, readCourseAdvice, readCourseList, readDestinations, readTrails, ShapeError } from "./guards";
+import { readAdvisor, readChat, readCourseAdvice, readCourseList, readDestinations, readTrails, ShapeError } from "./guards";
 
 /**
  * Why a pathways request did not produce an answer.
@@ -17,10 +17,13 @@ export type ProblemKind = "network" | "timeout" | "cancelled" | "not_built" | "n
 
 export class PathwaysError extends Error {
   readonly kind: ProblemKind;
-  constructor(kind: ProblemKind) {
+  /** For a timeout: how many seconds we waited before giving up. */
+  readonly waited: number;
+  constructor(kind: ProblemKind, waited: number = REQUEST_TIMEOUT_MS / 1000) {
     super(`Pathways request failed: ${kind}`);
     this.name = "PathwaysError";
     this.kind = kind;
+    this.waited = waited;
   }
 }
 
@@ -30,22 +33,26 @@ export function asProblem(reason: unknown): PathwaysError {
 }
 
 export const REQUEST_TIMEOUT_MS = 20_000;
+/** The plan chat can make two model calls (the answer, then the checker), so it gets longer. */
+export const CHAT_TIMEOUT_MS = 45_000;
+/** The longest question POST /chat accepts. */
+export const CHAT_QUESTION_LIMIT = 500;
 export const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];
 export const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 /** The most text POST /courses/read-text accepts (MAX_COURSE_TEXT in the backend schema). */
 export const COURSE_TEXT_LIMIT = 20_000;
 
 /** Routes where 404 means "no occupation has that code". Anywhere else it is a broken route. */
-const CAREER_ROUTES = ["trails", "advisor", "courses/advise"];
+const CAREER_ROUTES = ["trails", "advisor", "courses/advise", "chat"];
 
-async function call(path: string, init: RequestInit, signal?: AbortSignal): Promise<unknown> {
+async function call(path: string, init: RequestInit, signal?: AbortSignal, timeout: number = REQUEST_TIMEOUT_MS): Promise<unknown> {
   const request = new AbortController();
   let timedOut = false;
-  const timer = setTimeout(() => { timedOut = true; request.abort(); }, REQUEST_TIMEOUT_MS);
+  const timer = setTimeout(() => { timedOut = true; request.abort(); }, timeout);
   const cancel = () => request.abort();
   if (signal?.aborted) request.abort();
   signal?.addEventListener("abort", cancel);
-  const stopped = () => new PathwaysError(signal?.aborted ? "cancelled" : timedOut ? "timeout" : "network");
+  const stopped = () => new PathwaysError(signal?.aborted ? "cancelled" : timedOut ? "timeout" : "network", timeout / 1000);
   try {
     let response: Response;
     try {
@@ -69,8 +76,8 @@ async function call(path: string, init: RequestInit, signal?: AbortSignal): Prom
   }
 }
 
-function post(path: string, body: unknown, signal?: AbortSignal): Promise<unknown> {
-  return call(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, signal);
+function post(path: string, body: unknown, signal?: AbortSignal, timeout?: number): Promise<unknown> {
+  return call(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, signal, timeout);
 }
 
 /** Check a reply before any screen sees it. A reply of the wrong shape is a server problem. */
@@ -88,7 +95,7 @@ export async function loadDestinations(request: DestinationsRequest, signal?: Ab
   return checked(readDestinations, await post("destinations", request, signal));
 }
 
-/** The trails to one occupation, each priced under all four study options. */
+/** The trails to one occupation, each priced under every study option, with its milestones and the "about this job" block. */
 export async function loadTrails(request: TrailsRequest, signal?: AbortSignal): Promise<TrailsResponse> {
   return checked(readTrails, await post("trails", request, signal));
 }
@@ -98,8 +105,11 @@ export async function loadAdvisor(request: AdvisorRequest, signal?: AbortSignal)
   return checked(readAdvisor, await post("advisor", request, signal));
 }
 
-export async function readCourseText(text: string, signal?: AbortSignal): Promise<CourseList> {
-  return checked(readCourseList, await post("courses/read-text", { text }, signal));
+/** Reads a pasted list of classes (or a transcript). `lifeStage` tells the reader what kind of list to expect. */
+export async function readCourseText(text: string, signal?: AbortSignal, lifeStage?: LifeStage): Promise<CourseList> {
+  const body: ReadTextRequest = { text };
+  if (lifeStage) body.life_stage = lifeStage;
+  return checked(readCourseList, await post("courses/read-text", body, signal));
 }
 
 /** Why this file cannot be sent, or null when it can. */
@@ -118,4 +128,9 @@ export async function readCourseImage(file: File, signal?: AbortSignal): Promise
 
 export async function adviseCourses(request: CourseAdviceRequest, signal?: AbortSignal): Promise<CourseAdvice> {
   return checked(readCourseAdvice, await post("courses/advise", request, signal));
+}
+
+/** One question about the saved plan: a ready-made intent, or the student's own words when the model is on. */
+export async function askPlan(request: ChatRequest, signal?: AbortSignal): Promise<ChatResponse> {
+  return checked(readChat, await post("chat", request, signal, CHAT_TIMEOUT_MS));
 }

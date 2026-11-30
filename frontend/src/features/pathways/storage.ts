@@ -1,15 +1,26 @@
 // Saved plans live only in this browser, under one localStorage key, one plan per destination:
 //
-//   careerquest.plans.v2 = { version: 2, active: soc | null, plans: { [soc]: SavedPlan }, profile? }
+//   careerquest.plans.v2 = {
+//     version: 2,
+//     active: soc | null,                       // the plan a returning student lands on
+//     plans: { [soc]: SavedPlan },
+//     profile?: CharacterProfile                // beside the plans, not inside one: present only
+//   }                                           // when "Remember me on this device" is ticked
 //
-// `profile` is the character, present only when "Remember me on this device" is ticked. A plan
-// saved by the first version (careerquest.plan.v1) is moved across the first time it is seen.
-// Nothing here talks to the server. Every storage access is wrapped: private windows and full
-// disks throw. Every write re-reads what is stored first, so two tabs add to each other's work
-// instead of overwriting it.
+//   SavedPlan = { saved_at, soc, title, trail_id, study, living, custom_tuition?, target_salary?,
+//                 life_stage, grade?, college_years_completed, credits_completed?,
+//                 milestones_done: string[], shortlist: string[], checkins: SavedCheckin[] }
+//   SavedCheckin = { term, saved_at, load_credits, load_unit?, picks: [{ title, verdict }],
+//                    schedule: string[], todo?: string[], ask?: [{ who, question }] }
+//
+// A plan written before living, milestones_done and shortlist existed is read with their defaults
+// ("campus", [], []), and a plan saved by the first version (careerquest.plan.v1) is moved across
+// the first time it is seen. Nothing here talks to the server. Every storage access is wrapped:
+// private windows and full disks throw. Every write re-reads what is stored first, so two tabs add
+// to each other's work instead of overwriting it.
 import { isCharacterProfile, stages, type CharacterProfile } from "../character/model";
-import type { LifeStage, Rating, StudyOption, Verdict } from "./contract";
-import { isKey, isRecord, RATING_IDS, STUDY_IDS, VERDICT_IDS } from "./guards";
+import type { Ask, Grade, LifeStage, Living, LoadUnit, Rating, StudyOption, Verdict } from "./contract";
+import { isGrade, isKey, isRecord, LIVING_IDS, LOAD_UNITS, RATING_IDS, readAsk, STUDY_IDS, VERDICT_IDS } from "./guards";
 
 export const PLANS_KEY = "careerquest.plans.v2";
 export const LEGACY_PLAN_KEY = "careerquest.plan.v1";
@@ -18,18 +29,42 @@ export const MAX_CHECKINS = 12;
 const MAX_PLANS = 40;
 
 export type SavedPick = { title: string; verdict: Verdict };
-export type SavedCheckin = { term: string; saved_at: string; load_credits: number; picks: SavedPick[]; schedule: string[] };
+export type SavedCheckin = {
+  term: string;
+  saved_at: string;
+  /** The usual load for the term. Counted in credits unless `load_unit` says classes. */
+  load_credits: number;
+  load_unit?: LoadUnit;
+  picks: SavedPick[];
+  schedule: string[];
+  /** The milestone ids set out as "three things" when this check-in was saved. */
+  todo?: string[];
+  /** Who to ask, as the advice gave it, so My plan can show it on a later visit. */
+  ask?: Ask[];
+};
 export type SavedPlan = {
   saved_at: string;
   soc: string;
   title: string;
   trail_id: Rating;
   study: StudyOption;
+  living: Living;
+  /** The student's own school's yearly tuition. Required for study "my_school". */
+  custom_tuition?: number;
   target_salary?: number;
   life_stage: LifeStage;
+  /** A high-school student's grade, so the milestones stay timed to it. */
+  grade?: Grade;
   college_years_completed: number;
+  /** Present when the student gave credits: college_years_completed is derived from it. */
+  credits_completed?: number;
+  /** Ticked milestones, by their stable ids. */
+  milestones_done: string[];
+  /** Up to three careers being compared, as O*NET codes. */
+  shortlist: string[];
   checkins: SavedCheckin[];
 };
+const MAX_TICKS = 200;
 /** Everything about a plan except its history, which is merged in from storage. */
 export type PlanFields = Omit<SavedPlan, "saved_at" | "checkins">;
 
@@ -77,13 +112,35 @@ export function termKey(term: string): string {
 
 function parseCheckin(value: unknown): SavedCheckin | null {
   if (!isRecord(value) || !isText(value.term, 80) || !isDate(value.saved_at)) return null;
-  const load = typeof value.load_credits === "number" && Number.isFinite(value.load_credits) ? value.load_credits : 15;
+  const unit: LoadUnit = isKey(LOAD_UNITS, value.load_unit) ? value.load_unit : "credits";
+  const [least, most, usual] = unit === "classes" ? [1, 10, 6] : [3, 24, 15];
+  const load = typeof value.load_credits === "number" && Number.isFinite(value.load_credits) ? value.load_credits : usual;
   const picks: SavedPick[] = [];
   for (const pick of Array.isArray(value.picks) ? value.picks.slice(0, 40) : []) {
     if (isRecord(pick) && isText(pick.title, 200) && isKey(VERDICT_IDS, pick.verdict)) picks.push({ title: pick.title, verdict: pick.verdict });
   }
   const schedule = (Array.isArray(value.schedule) ? value.schedule.slice(0, 40) : []).filter((item): item is string => isText(item, 200));
-  return { term: value.term, saved_at: value.saved_at, load_credits: Math.min(24, Math.max(3, load)), picks, schedule };
+  const checkin: SavedCheckin = { term: value.term, saved_at: value.saved_at, load_credits: Math.min(most, Math.max(least, load)), picks, schedule };
+  if (unit === "classes") checkin.load_unit = unit;
+  const todo = ids(value.todo, 3);
+  if (todo.length) checkin.todo = todo;
+  const ask: Ask[] = [];
+  for (const item of Array.isArray(value.ask) ? value.ask.slice(0, 8) : []) {
+    const entry = readAsk(item);
+    if (entry && entry.who.length <= 120 && entry.question.length <= 400) ask.push(entry);
+  }
+  if (ask.length) checkin.ask = ask;
+  return checkin;
+}
+
+/** A list of short ids we stored ourselves: strings only, no repeats, at most `max`. */
+function ids(value: unknown, max: number): string[] {
+  const kept: string[] = [];
+  for (const item of Array.isArray(value) ? value : []) {
+    if (isText(item, 80) && !kept.includes(item)) kept.push(item);
+    if (kept.length >= max) break;
+  }
+  return kept;
 }
 
 /** Turn whatever was in storage into a SavedPlan, or null if it is not one we can trust. */
@@ -98,10 +155,22 @@ export function parsePlan(value: unknown): SavedPlan | null {
     const checkin = parseCheckin(item);
     if (checkin) checkins.push(checkin);
   }
+  const tuition = typeof value.custom_tuition === "number" && Number.isFinite(value.custom_tuition) && value.custom_tuition >= 0 && value.custom_tuition <= 200_000
+    ? Math.round(value.custom_tuition) : undefined;
   const plan: SavedPlan = {
-    saved_at: value.saved_at, soc: value.soc, title: value.title, trail_id: value.trail_id, study: value.study,
-    life_stage: value.life_stage, college_years_completed: years, checkins: mergeCheckins([], checkins).checkins,
+    saved_at: value.saved_at, soc: value.soc, title: value.title, trail_id: value.trail_id,
+    // "My school" only means something with the tuition that prices it.
+    study: value.study === "my_school" && tuition === undefined ? "public_in_state" : value.study,
+    living: isKey(LIVING_IDS, value.living) ? value.living : "campus",
+    life_stage: value.life_stage, college_years_completed: years,
+    milestones_done: ids(value.milestones_done, MAX_TICKS), shortlist: ids(value.shortlist, 3).filter((soc) => SOC.test(soc)),
+    checkins: mergeCheckins([], checkins).checkins,
   };
+  if (tuition !== undefined) plan.custom_tuition = tuition;
+  if (isGrade(value.grade) && plan.life_stage === "high_school") plan.grade = value.grade;
+  if (typeof value.credits_completed === "number" && Number.isFinite(value.credits_completed) && value.credits_completed >= 0) {
+    plan.credits_completed = Math.min(240, Math.round(value.credits_completed));
+  }
   if (typeof value.target_salary === "number" && Number.isFinite(value.target_salary) && value.target_salary > 0) {
     plan.target_salary = Math.round(value.target_salary);
   }
@@ -262,6 +331,19 @@ export function putCheckin(store: PlanStore, fields: PlanFields, checkin: SavedC
   if (!plan) return { store, dropped: [] };
   const merged = mergeCheckins(plan.checkins, [checkin]);
   return { store: { ...base, plans: { ...base.plans, [plan.soc]: { ...plan, checkins: merged.checkins } } }, dropped: merged.dropped };
+}
+
+/**
+ * Change part of a plan that is already saved (ticks, the shortlist) without touching the rest.
+ * Does nothing when there is no plan for that career.
+ */
+export function patchPlan(store: PlanStore, soc: string, patch: Partial<Pick<SavedPlan, "milestones_done" | "shortlist">>): PlanStore {
+  const plan = planFor(store, soc);
+  if (!plan) return store;
+  const next: SavedPlan = { ...plan };
+  if (patch.milestones_done) next.milestones_done = ids(patch.milestones_done, MAX_TICKS);
+  if (patch.shortlist) next.shortlist = ids(patch.shortlist, 3).filter((item) => SOC.test(item));
+  return { ...store, plans: { ...store.plans, [soc]: next } };
 }
 
 /** Remove one career's plan. The remembered character goes with the last plan. */

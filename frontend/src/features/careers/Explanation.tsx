@@ -17,10 +17,10 @@ export function Explanation({ soc, skills, goal }: { soc: string; skills: string
   }, [soc, skillKey, goal]);
 
   if (failed) return null;
-  if (!explanation) return <div className="cq-explain" aria-busy="true"><h3>Why this could fit</h3><p>Putting the facts together…</p></div>;
+  if (!explanation) return <div className="cq-explain" aria-busy="true"><h5>Why this could fit</h5><p>Putting the facts together…</p></div>;
   const facts = new Map(explanation.facts.map((fact) => [fact.id, fact]));
   return <div className="cq-explain">
-    <h3>Why this could fit</h3>
+    <h5>Why this could fit</h5>
     <p>{explanation.summary}</p>
     <ul>{explanation.points.map((point) => <li key={point.text}>{point.text}{" "}
       {point.facts.map((id) => <a key={id} className="cq-cite" href={`#fact-${soc}-${id}`} title={facts.get(id)?.text}>{id}</a>)}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { emptyProfile } from "../character/model";
 import {
-  discardUnreadable, emptyStore, LEGACY_PLAN_KEY, listPlans, MAX_CHECKINS, mergeCheckins, parsePlan, planFor, PLANS_KEY, previousCheckin,
+  discardUnreadable, emptyStore, LEGACY_PLAN_KEY, listPlans, MAX_CHECKINS, mergeCheckins, parsePlan, patchPlan, planFor, PLANS_KEY, previousCheckin,
   putCheckin, putPlan, readStore, removePlan, setActive, setProfile, termKey, updateStore, withCheckin,
   type PlanFields, type PlanStore, type SavedCheckin, type SavedPlan,
 } from "./storage";
@@ -28,8 +28,10 @@ function fullStorage(initial: Record<string, string>) {
 
 const NURSE = "29-1141.00";
 const ELECTRICIAN = "47-2111.00";
-const nurse: PlanFields = { soc: NURSE, title: "Registered Nurses", trail_id: "blue", study: "public_in_state", target_salary: 80000, life_stage: "college", college_years_completed: 1 };
-const electrician: PlanFields = { soc: ELECTRICIAN, title: "Electricians", trail_id: "green", study: "community_college_start", life_stage: "college", college_years_completed: 0 };
+const nurse: PlanFields = { soc: NURSE, title: "Registered Nurses", trail_id: "blue", study: "public_in_state", living: "campus", target_salary: 80000, life_stage: "college", college_years_completed: 1, milestones_done: [], shortlist: [] };
+const electrician: PlanFields = { soc: ELECTRICIAN, title: "Electricians", trail_id: "green", study: "community_college_start", living: "campus", life_stage: "college", college_years_completed: 0, milestones_done: [], shortlist: [] };
+/** A plan exactly as the previous version of the app stored it: before living, ticks and the shortlist existed. */
+const earlier = { saved_at: "2026-09-01T12:00:00.000Z", soc: NURSE, title: "Registered Nurses", trail_id: "blue", study: "public_in_state", target_salary: 80000, life_stage: "college", college_years_completed: 1, checkins: [] };
 const plan: SavedPlan = { ...nurse, saved_at: "2026-09-01T12:00:00.000Z", checkins: [] };
 const checkin = (term: string, saved = "2026-09-02T12:00:00.000Z"): SavedCheckin => ({
   term, saved_at: saved, load_credits: 15, picks: [{ title: "BIOL 201 Human Anatomy", verdict: "priority" }], schedule: ["BIOL 201 Human Anatomy"],
@@ -97,6 +99,77 @@ describe("plans stored per career", () => {
   });
 });
 
+describe("what version 2 plans gained: living, own tuition, credits, ticks and a shortlist", () => {
+  it("reads a plan saved before they existed, with their defaults", () => {
+    const storage = memoryStorage({ [PLANS_KEY]: JSON.stringify({ version: 2, active: NURSE, plans: { [NURSE]: { ...earlier, checkins: [checkin("Fall 2026")] } } }) });
+    const read = readStore(storage);
+    expect(read).toMatchObject({ issue: null, skipped: 0 });
+    const migrated = planFor(read.store, NURSE);
+    expect(migrated).toMatchObject({ living: "campus", milestones_done: [], shortlist: [], trail_id: "blue", college_years_completed: 1, target_salary: 80000 });
+    expect(migrated?.checkins.map((item) => item.term)).toEqual(["Fall 2026"]);
+    expect(migrated && "custom_tuition" in migrated).toBe(false);
+    expect(migrated && "credits_completed" in migrated).toBe(false);
+    expect(migrated && "grade" in migrated).toBe(false);
+    // The next write stores it in the full shape, and nothing is lost on the way.
+    updateStore((store) => patchPlan(store, NURSE, { milestones_done: ["class-prereqs"] }), storage);
+    const saved = JSON.parse(storage.data.get(PLANS_KEY) ?? "{}");
+    expect(saved.plans[NURSE]).toMatchObject({ living: "campus", milestones_done: ["class-prereqs"], shortlist: [], target_salary: 80000 });
+    expect(saved.plans[NURSE].checkins).toHaveLength(1);
+  });
+
+  it("keeps every new field through a round trip", () => {
+    const full: PlanFields = { ...nurse, study: "my_school", living: "home", custom_tuition: 9500, credits_completed: 64, college_years_completed: 2,
+      milestones_done: ["class-prereqs", "money-fafsa"], shortlist: [NURSE, "23-1011.00"] };
+    const storage = memoryStorage();
+    updateStore((store) => putPlan(store, full), storage);
+    expect(planFor(readStore(storage).store, NURSE)).toMatchObject(full);
+    const school: PlanFields = { ...nurse, life_stage: "high_school", grade: 11, college_years_completed: 0 };
+    updateStore((store) => putPlan(store, school), storage);
+    expect(planFor(readStore(storage).store, NURSE)?.grade).toBe(11);
+  });
+
+  it("guards each new field against values it cannot trust", () => {
+    const parsed = parsePlan({ ...earlier, living: "tent", custom_tuition: 9_999_999, credits_completed: 900, grade: 11,
+      milestones_done: ["a", "a", "", 7, null, "x".repeat(81), "b"], shortlist: [NURSE, "nurse", NURSE, "23-1011.00", "13-1111.00", "47-2111.00"] });
+    expect(parsed).toMatchObject({ living: "campus", credits_completed: 240, milestones_done: ["a", "b"], shortlist: [NURSE, "23-1011.00"] });
+    expect(parsed && "custom_tuition" in parsed).toBe(false);
+    // A grade belongs to a high-school student only.
+    expect(parsed && "grade" in parsed).toBe(false);
+    expect(parsePlan({ ...earlier, life_stage: "high_school", grade: 13 })?.grade).toBeUndefined();
+    expect(parsePlan({ ...earlier, milestones_done: "all", shortlist: { 0: NURSE } })).toMatchObject({ milestones_done: [], shortlist: [] });
+    expect(parsePlan({ ...earlier, milestones_done: Array.from({ length: 500 }, (_, index) => `m${index}`) })?.milestones_done).toHaveLength(200);
+  });
+
+  it("only keeps 'my school' when the tuition that prices it is there", () => {
+    expect(parsePlan({ ...earlier, study: "my_school" })?.study).toBe("public_in_state");
+    expect(parsePlan({ ...earlier, study: "my_school", custom_tuition: 9500 })).toMatchObject({ study: "my_school", custom_tuition: 9500 });
+    expect(parsePlan({ ...earlier, study: "my_school", custom_tuition: 0 })).toMatchObject({ study: "my_school", custom_tuition: 0 });
+  });
+
+  it("saves ticks and the shortlist into an existing plan without touching the rest", () => {
+    const store = putCheckin(emptyStore(), nurse, checkin("Fall 2026")).store;
+    const ticked = patchPlan(store, NURSE, { milestones_done: ["class-prereqs", "class-prereqs", "exam-nclex"] });
+    expect(planFor(ticked, NURSE)).toMatchObject({ milestones_done: ["class-prereqs", "exam-nclex"], shortlist: [], trail_id: "blue" });
+    expect(planFor(ticked, NURSE)?.checkins).toHaveLength(1);
+    expect(planFor(ticked, NURSE)?.saved_at).toBe(planFor(store, NURSE)?.saved_at);
+    expect(planFor(patchPlan(ticked, NURSE, { shortlist: [ELECTRICIAN, "bad"] }), NURSE)).toMatchObject({ shortlist: [ELECTRICIAN], milestones_done: ["class-prereqs", "exam-nclex"] });
+    // No plan for that career: nothing is created.
+    expect(patchPlan(store, ELECTRICIAN, { milestones_done: ["x"] })).toBe(store);
+  });
+
+  it("keeps a check-in's unit, its three things and who to ask, and drops what it cannot trust", () => {
+    const rich = { ...checkin("Fall 2026"), load_credits: 6, load_unit: "classes", todo: ["a", "b", "c", "d"],
+      ask: [{ who: "school counsellor", question: "Which of these do colleges expect?" }, { who: "", question: "No one to ask" }, "junk"] };
+    const parsed = parsePlan({ ...earlier, checkins: [rich, { ...checkin("Spring 2027"), load_credits: 99, load_unit: "classes" }, { ...checkin("Summer 2027"), load_unit: "furlongs", todo: "all" }] });
+    expect(parsed?.checkins[0]).toMatchObject({ load_credits: 6, load_unit: "classes", todo: ["a", "b", "c"], ask: [{ who: "school counsellor", question: "Which of these do colleges expect?" }] });
+    expect(parsed?.checkins[1]).toMatchObject({ load_credits: 10, load_unit: "classes" });
+    expect(parsed?.checkins[2].load_credits).toBe(15);
+    expect(parsed && "load_unit" in parsed.checkins[2]).toBe(false);
+    expect(parsed && "todo" in parsed.checkins[2]).toBe(false);
+    expect(parsed && "ask" in parsed.checkins[2]).toBe(false);
+  });
+});
+
 describe("the remembered character", () => {
   it("is stored once, beside the plans, and only when approved", () => {
     const store = putPlan(emptyStore(), nurse, approved);
@@ -120,7 +193,7 @@ describe("the remembered character", () => {
 });
 
 describe("moving a version 1 plan across", () => {
-  const v1 = { version: 1, ...plan, checkins: [checkin("Fall 2026")], profile: approved };
+  const v1 = { version: 1, ...earlier, checkins: [checkin("Fall 2026")], profile: approved };
 
   it("shows the old plan at once and stores it under the new key on the next write", () => {
     const storage = memoryStorage({ [LEGACY_PLAN_KEY]: JSON.stringify(v1) });
@@ -138,6 +211,8 @@ describe("moving a version 1 plan across", () => {
     const saved = JSON.parse(storage.data.get(PLANS_KEY) ?? "{}");
     expect(saved.version).toBe(2);
     expect(saved.plans[NURSE].title).toBe("Registered Nurses");
+    // A version 1 plan gains the version 2 fields on the way across.
+    expect(saved.plans[NURSE]).toMatchObject({ living: "campus", milestones_done: [], shortlist: [] });
     expect("version" in saved.plans[NURSE]).toBe(false);
     expect("profile" in saved.plans[NURSE]).toBe(false);
     expect(saved.profile.name).toBe("Maya");

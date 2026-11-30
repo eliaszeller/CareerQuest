@@ -4,10 +4,10 @@ import AxeBuilder from "@axe-core/playwright";
 test.beforeEach(async ({ page }) => {
   await page.route(/https:\/\/(fonts\.googleapis|fonts\.gstatic)/, (route) => route.abort());
   await page.goto("/");
-  await page.getByRole("button", { name: "Start your quest" }).click();
 });
+/** The full builder is the optional "add more about me": it has its own address. */
 async function start(page: Page, resume = false) {
-  await page.getByRole("button", { name: resume ? /Faster start Build from my résumé/ : /Recommended Build my character/ }).click();
+  await page.goto(resume ? "/#/resume" : "/#/build");
 }
 async function basics(page: Page) {
   await page.getByLabel(/what should we call/i).fill("Jordan");
@@ -117,7 +117,7 @@ test("keyboard entry, cancellation, and explicit reset", async ({ page }) => {
   await page.getByRole("button", { name: "+ Add project", exact: true }).focus(); await page.keyboard.press("Enter");
   await expect(page.getByLabel("Project name")).toBeFocused();
   await page.keyboard.type("Unsaved draft");
-  await expect(page.getByRole("button", { name: "Start your quest" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Get started" })).toBeDisabled();
   await page.getByRole("button", { name: "Cancel edit" }).click();
   await page.getByRole("button", { name: "Clear this draft" }).click();
   await page.getByRole("button", { name: "Keep my draft" }).click();

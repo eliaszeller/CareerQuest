@@ -1,16 +1,16 @@
 // Small pieces shared by the pathways screens.
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { PathwaysError } from "./api";
-import type { Rating, Verdict } from "./contract";
+import type { AdvisorFact, Ask, MilestoneKind, Rating, Verdict } from "./contract";
 import { useSlow, type Action, type Load } from "./hooks";
-import { RATINGS, VERDICTS } from "./model";
+import { MILESTONE_KINDS, RATINGS, VERDICTS } from "./model";
 
+// One purpose per screen: the job, the route and its price, this term's classes, what to do next.
 const STEPS = [
-  { id: "character", label: "Character" },
   { id: "destination", label: "Destination" },
-  { id: "trails", label: "Trails" },
+  { id: "trails", label: "Trail map" },
   { id: "checkin", label: "Check-in" },
-  { id: "roadmap", label: "Roadmap" },
+  { id: "plan", label: "My plan" },
 ] as const;
 export type StepId = (typeof STEPS)[number]["id"];
 
@@ -39,6 +39,56 @@ export function VerdictBadge({ verdict }: { verdict: Verdict }) {
   </span>;
 }
 
+/** A milestone's kind as a symbol and a name. */
+export function KindBadge({ kind }: { kind: MilestoneKind }) {
+  const info = MILESTONE_KINDS[kind];
+  return <span className="pw-kind"><span aria-hidden="true">{info.symbol}</span> {info.label}</span>;
+}
+
+/**
+ * A section that starts closed. Its contents are only built once it has been opened, so a closed
+ * section costs no requests and adds no length to the page. Once built they stay, so reopening
+ * does not ask the server again.
+ */
+export function Fold({ id, title, hint, level = "h2", defaultOpen = false, children }: { id: string; title: string; hint?: string; level?: "h2" | "h3"; defaultOpen?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const [built, setBuilt] = useState(defaultOpen);
+  const Heading = level;
+  return <section className={open ? "pw-fold open" : "pw-fold"} aria-labelledby={`${id}-title`}>
+    <Heading id={`${id}-title`} className="pw-fold-heading">
+      <button type="button" aria-expanded={open} aria-controls={`${id}-body`} onClick={() => { setOpen(!open); setBuilt(true); }}>
+        <span className="pw-fold-mark" aria-hidden="true">{open ? "−" : "+"}</span>
+        <span className="pw-fold-title">{title}</span>
+        {hint && <span className="pw-fold-hint">{hint}</span>}
+      </button>
+    </Heading>
+    <div id={`${id}-body`} className="pw-fold-body" hidden={!open}>{built && children}</div>
+  </section>;
+}
+
+/** Sentences with the facts each one rests on, as links into the fact list below them. */
+export function CitedList({ items, facts, prefix }: { items: Array<{ text: string; facts: string[] }>; facts: AdvisorFact[]; prefix: string }) {
+  const known = new Map(facts.map((fact) => [fact.id, fact.text]));
+  return <ul className="pw-cited">{items.map((item, index) => <li key={index}>{item.text}{" "}
+    {item.facts.filter((id) => known.has(id)).map((id, place) => <a key={place} className="cq-cite" href={`#${prefix}-${id}`} title={known.get(id)}>{id}</a>)}
+  </li>)}</ul>;
+}
+
+/** The fact list a CitedList links into. Closed until a citation is followed or it is opened. */
+export function FactList({ facts, prefix, summary }: { facts: AdvisorFact[]; prefix: string; summary: string }) {
+  if (!facts.length) return null;
+  return <details className="pw-facts">
+    <summary>{summary}</summary>
+    <ol className="cq-facts">{facts.map((fact, index) => <li key={index} id={`${prefix}-${fact.id}`}><b>{fact.id}</b> {fact.text}</li>)}</ol>
+  </details>;
+}
+
+/** Questions the app cannot answer, each with the person or office who can. */
+export function AskList({ items }: { items: Ask[] }) {
+  if (!items.length) return null;
+  return <ul className="pw-ask">{items.map((item, index) => <li key={index}><strong>Ask your {item.who}:</strong> {item.question}</li>)}</ul>;
+}
+
 export function RememberMe({ checked, onChange }: { checked: boolean; onChange: (checked: boolean) => void }) {
   return <label className="pw-remember">
     <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
@@ -62,7 +112,7 @@ export function problemText(error: PathwaysError, doing: string): { title: strin
     case "network":
       return { title: "We can’t reach the CareerQuest server.", detail: "Check that you’re online. If you run CareerQuest on your own computer, check that the backend is started. Nothing you’ve entered is lost." };
     case "timeout":
-      return { title: "We can’t reach the CareerQuest server.", detail: "It didn’t answer within 20 seconds, so we stopped waiting. Nothing you’ve entered is lost." };
+      return { title: "We can’t reach the CareerQuest server.", detail: `It didn’t answer within ${error.waited} seconds, so we stopped waiting. Nothing you’ve entered is lost.` };
     case "not_built":
       return { title: "Career data isn’t built on this computer yet.", detail: "CareerQuest needs its occupation data before it can answer. Ask whoever set it up to build the data, then try again." };
     case "not_found":

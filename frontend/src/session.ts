@@ -1,11 +1,13 @@
 // Everything the student has in progress, kept in sessionStorage so that a reload or the Back
-// button never loses work: the character draft, survey answers, destination inputs, trail-map
-// controls, the check-in being written and the roadmap ticks. It belongs to this browser tab and
-// goes when the tab closes. Saved plans are separate (features/pathways/storage.ts).
-import { emptyProfile, isCharacterProfile, type CharacterProfile } from "./features/character/model";
-import type { AdvisorPreference, Rating, StudyOption } from "./features/pathways/contract";
+// button never loses work: the quick-start answers, a character draft, survey answers, destination
+// inputs and shortlist, trail-map controls, the check-in being written and the milestone ticks. It
+// belongs to this browser tab and goes when the tab closes. Saved plans are separate
+// (features/pathways/storage.ts), and so is the plan chat (features/pathways/chat.ts).
+import { emptyProfile, isCharacterProfile, stages, type CharacterProfile } from "./features/character/model";
+import { emptyQuickDraft, type QuickDraft } from "./features/character/quickStartModel";
+import type { AdvisorPreference, Grade, Living, Rating, StudyOption } from "./features/pathways/contract";
 import { defaultPrefs, emptySession, readCheckin, readPreference, readPrefs, type CheckinSession, type DestinationPrefs } from "./features/pathways/drafts";
-import { isKey, isRecord, RATING_IDS, STUDY_IDS } from "./features/pathways/guards";
+import { isGrade, isKey, isRecord, LIVING_IDS, RATING_IDS, STUDY_IDS } from "./features/pathways/guards";
 import type { CareerSignal, Preference, SurveyResult } from "./features/survey/contract";
 import { isRoute, type RoutePath } from "./router";
 
@@ -15,8 +17,15 @@ export const SESSION_KEY = "careerquest.session.v1";
 export type SurveyDraft = { answers: Record<string, number | null>; step: number; result: SurveyResult | null };
 
 export type SessionState = {
+  /** The quick start's three answers as typed so far. */
+  quick: QuickDraft;
+  /** The confirmed character (from the quick start or the full builder), or an empty one. */
   profile: CharacterProfile;
+  /** The full builder's working copy. The confirmed character stays in use until this one is confirmed. */
+  builderDraft: CharacterProfile | null;
   builderStep: number;
+  /** Where the builder's Back button, and its "use this character" button, lead. */
+  builderReturn: RoutePath;
   /** "Remember me on this device" is ticked. */
   remember: boolean;
   survey: SurveyDraft;
@@ -27,21 +36,33 @@ export type SessionState = {
   prefs: DestinationPrefs;
   destination: { soc: string; title: string } | null;
   study: StudyOption;
-  /** Years of college completed, once the student has set it on the trail map. */
+  living: Living;
+  /** The student's own school's yearly tuition, when they have entered one. */
+  customTuition: number | null;
+  /** A high-school student's grade. */
+  grade: Grade | null;
+  /** Years of college completed, once the student has said. Derived from credits when those are given. */
   yearsChoice: number | null;
+  /** College credits completed, when the student knows them. The single source for years when set. */
+  creditsChoice: number | null;
   trailId: Rating | null;
   /** What the advisor's take should lean toward. Null until the student picks. */
   preference: AdvisorPreference | null;
   checkin: CheckinSession;
-  /** Ticked roadmap actions, as "phase-task". */
-  roadmapDone: string[];
+  /** Ticked milestones for the chosen career, by id. Saved with its plan. */
+  milestonesDone: string[];
+  /** Up to three careers being compared, as O*NET codes. Saved with the plan. */
+  shortlist: string[];
+  /** "I'm having doubts" was pressed: the destination screen opens on the compare table. */
+  doubts: boolean;
 };
 
 export function emptySessionState(): SessionState {
   return {
-    profile: emptyProfile(), builderStep: 0, remember: false, survey: { answers: {}, step: 0, result: null }, surveyReturn: "/",
-    selectedCareer: null, prefs: defaultPrefs(), destination: null, study: "public_in_state", yearsChoice: null, trailId: null,
-    preference: null, checkin: emptySession(), roadmapDone: [],
+    quick: emptyQuickDraft(), profile: emptyProfile(), builderDraft: null, builderStep: 0, builderReturn: "/destination", remember: false,
+    survey: { answers: {}, step: 0, result: null }, surveyReturn: "/", selectedCareer: null, prefs: defaultPrefs(), destination: null,
+    study: "public_in_state", living: "campus", customTuition: null, grade: null, yearsChoice: null, creditsChoice: null, trailId: null,
+    preference: null, checkin: emptySession(), milestonesDone: [], shortlist: [], doubts: false,
   };
 }
 
@@ -52,7 +73,11 @@ function defaultStorage(): StorageLike | null {
   catch { return null; }
 }
 
-const CATEGORIES: Record<CareerSignal["category"], true> = { Healthcare: true, Business: true, Education: true, Military: true, Law: true, Trades: true, Political: true };
+const CATEGORIES: Record<CareerSignal["category"], true> = {
+  Healthcare: true, Business: true, Education: true, Military: true, Law: true, Trades: true, Political: true,
+  Technology: true, Engineering: true, Science: true, Arts: true,
+};
+const SOC = /^\d{2}-\d{4}\.\d{2}$/;
 const isCount = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 const isTexts = (value: unknown): value is string[] => Array.isArray(value) && value.every((item) => typeof item === "string");
 
@@ -96,11 +121,30 @@ function readSurvey(value: unknown): SurveyDraft {
   return survey;
 }
 
+function readQuick(value: unknown): QuickDraft {
+  const quick = emptyQuickDraft();
+  if (!isRecord(value)) return quick;
+  if (typeof value.name === "string") quick.name = value.name.slice(0, 80);
+  if (isKey(stages, value.stage)) quick.stage = value.stage;
+  if (isGrade(value.grade)) quick.grade = value.grade;
+  if (isCount(value.collegeYear) && Number.isInteger(value.collegeYear) && value.collegeYear >= 0 && value.collegeYear <= 3) quick.collegeYear = value.collegeYear;
+  if (typeof value.credits === "string") quick.credits = value.credits.slice(0, 5);
+  if (typeof value.interests === "string") quick.interests = value.interests.slice(0, 600);
+  return quick;
+}
+
 /** Turn a stored value back into session state. Anything missing or odd falls back to its default. */
 export function parseSession(value: unknown): SessionState | null {
   if (!isRecord(value)) return null;
   const state = emptySessionState();
-  if (isCharacterProfile(value.profile)) state.profile = value.profile;
+  state.quick = readQuick(value.quick);
+  if (isCharacterProfile(value.profile)) {
+    // Before the builder had its own working copy, an unconfirmed profile was the draft.
+    if (value.profile.approval_status === "approved") state.profile = value.profile;
+    else state.builderDraft = value.profile;
+  }
+  if (isCharacterProfile(value.builderDraft) && value.builderDraft.approval_status === "draft") state.builderDraft = value.builderDraft;
+  if (isRoute(value.builderReturn) && (value.builderReturn === "/destination" || value.builderReturn === "/plan" || value.builderReturn === "/")) state.builderReturn = value.builderReturn;
   if (isCount(value.builderStep) && Number.isInteger(value.builderStep) && value.builderStep >= 0 && value.builderStep <= 3) state.builderStep = value.builderStep;
   state.remember = value.remember === true;
   state.survey = readSurvey(value.survey);
@@ -113,14 +157,27 @@ export function parseSession(value: unknown): SessionState | null {
     state.destination = { soc: destination.soc, title: destination.title };
   }
   if (isKey(STUDY_IDS, value.study)) state.study = value.study;
+  if (isKey(LIVING_IDS, value.living)) state.living = value.living;
+  if (isCount(value.customTuition) && value.customTuition >= 0 && value.customTuition <= 200_000) state.customTuition = Math.round(value.customTuition);
+  // "My school" only means something with the tuition that prices it.
+  if (state.study === "my_school" && state.customTuition === null) state.study = "public_in_state";
+  if (isGrade(value.grade)) state.grade = value.grade;
   if (isCount(value.yearsChoice) && Number.isInteger(value.yearsChoice) && value.yearsChoice >= 0 && value.yearsChoice <= 8) state.yearsChoice = value.yearsChoice;
-  // A trail, a check-in and roadmap ticks only mean something for a chosen career.
+  if (isCount(value.creditsChoice) && value.creditsChoice >= 0 && value.creditsChoice <= 240) {
+    state.creditsChoice = Math.round(value.creditsChoice);
+    state.yearsChoice = Math.min(8, Math.floor(state.creditsChoice / 30));
+  }
+  if (Array.isArray(value.shortlist)) {
+    state.shortlist = [...new Set(value.shortlist.filter((item): item is string => typeof item === "string" && SOC.test(item)))].slice(0, 3);
+  }
+  // A trail, a check-in and milestone ticks only mean something for a chosen career.
   if (!state.destination) return state;
+  state.doubts = value.doubts === true;
   if (isKey(RATING_IDS, value.trailId)) state.trailId = value.trailId;
   state.preference = readPreference(value.preference);
   state.checkin = readCheckin(value.checkin);
-  if (state.trailId && Array.isArray(value.roadmapDone)) {
-    state.roadmapDone = value.roadmapDone.filter((item): item is string => typeof item === "string" && /^\d-\d$/.test(item)).slice(0, 40);
+  if (Array.isArray(value.milestonesDone)) {
+    state.milestonesDone = [...new Set(value.milestonesDone.filter((item): item is string => typeof item === "string" && item.trim().length > 0 && item.length <= 80))].slice(0, 200);
   }
   return state;
 }

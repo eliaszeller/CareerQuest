@@ -1,5 +1,8 @@
 import "./careers.css";
 
+/** Shown wherever hand-written guidance appears. The same sentence the server sends as guidance_note. */
+export const GUIDANCE_NOTE = "General guidance written by the CareerQuest team, not an official source.";
+
 const SOURCES = [
   {
     name: "O*NET 31.0 Database",
@@ -55,13 +58,19 @@ export function Sources({ onBack }: { onBack: () => void }) {
   return <main id="main" className="cq-sources">
     <button className="back-button" type="button" onClick={onBack}>← Back</button>
     <h1>Data sources and credits</h1>
-    <p>CareerQuest grounds its career facts in the public data below. Explanations are written from those facts only, either by a language model or by a standard template, and each one says which. Each point links to the facts it uses. When the class model server is used, the app tells you what is sent before the first request. Your résumé text is never stored.</p>
+    <p>CareerQuest grounds its career facts in the public data below. Explanations and answers are built from those facts only, either by a language model or by a standard template, and each one says which. Each point links to the facts it uses. When the class model server is used, the app tells you what is sent before the first request. Your résumé text is never stored.</p>
     {SOURCES.map((source) => <section key={source.name} aria-labelledby={`src-${source.name}`}>
       <h2 id={`src-${source.name}`}><a href={source.url} target="_blank" rel="noreferrer">{source.name}</a></h2>
       <p className="cq-sources-meta">{source.by} · {source.licenseUrl ? <a href={source.licenseUrl} target="_blank" rel="noreferrer">{source.license}</a> : source.license}</p>
       <p><strong>Used for:</strong> {source.use}</p>
       <blockquote>{source.credit}</blockquote>
     </section>)}
+    <section aria-labelledby="src-guidance">
+      <h2 id="src-guidance">Majors, milestones and who to ask</h2>
+      <p className="cq-sources-meta">Written by the CareerQuest team · not an official source</p>
+      <p><strong>Used for:</strong> The majors that commonly lead to a job, the milestones in My plan, and the “who to ask” list that sends a question to the right office.</p>
+      <blockquote>{GUIDANCE_NOTE} It comes from widely published practice and has no scores, fees, school names or calendar dates in it, because those belong to schools, testing bodies and state boards. Treat it as a checklist to take to your school counsellor, academic advisor or the program itself, and confirm every step with them.</blockquote>
+    </section>
     <p className="cq-market-note">Educational guidance, not a guarantee of career outcomes. Pay figures describe national wages or posted salaries, not offers.</p>
   </main>;
 }

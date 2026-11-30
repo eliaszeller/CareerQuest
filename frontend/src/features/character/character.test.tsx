@@ -6,10 +6,10 @@ import { validateResumeFile } from "./api";
 
 afterEach(() => vi.unstubAllGlobals());
 
+/** The full builder is an optional extra now ("add more about me"), reached by its own address. */
 function start(resume = false) {
+  window.history.replaceState(null, "", resume ? "#/resume" : "#/build");
   render(<App />);
-  fireEvent.click(screen.getByRole("button", { name: /start your quest/i }));
-  fireEvent.click(screen.getByText(resume ? "Build from my résumé" : "Build my character", { selector: "strong" }).closest("button")!);
 }
 function basics() {
   fireEvent.change(screen.getByLabelText(/what should we call/i), { target: { value: "Sam" } });
@@ -48,7 +48,7 @@ describe("character editor", () => {
     start(); basics(); fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     fireEvent.click(screen.getByRole("button", { name: "+ Add project" }));
     expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: /start your quest/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /get started/i })).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "   " } });
     expect(screen.getByRole("button", { name: "Save entry" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Cancel edit" }));
