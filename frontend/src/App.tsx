@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CareerSurvey } from "./CareerSurvey";
 import characterSheet from "./assets/career-character-sheet-original.png";
 import skiingCharacterSheet from "./assets/career-character-skiing-side-profile.png";
 import resortMap from "./assets/careerquest-alpine-resort-map.png";
@@ -11,7 +12,7 @@ const journey = [
   { number: "04", label: "Act", text: "Leave with specific next-week actions and a longer-term roadmap." },
 ];
 
-type View = "landing" | "onboarding" | "manual" | "resume" | "character" | "quest" | "paths" | "simulation" | "roadmap";
+type View = "landing" | "onboarding" | "survey" | "manual" | "resume" | "character" | "quest" | "paths" | "simulation" | "roadmap";
 type Profession = "Military" | "Nurse" | "Firefighter" | "Corporate" | "Pilot";
 type AvatarSelection = { profession: Profession; gender: "masculine" | "feminine" };
 type QuestPlan = { goal: string; role: string; priorities: string[]; horizon: string; budget: string };
@@ -631,6 +632,9 @@ function ManualCharacterBuilder({ onBack, onComplete }: { onBack: () => void; on
 }
 
 function Onboarding({ view, onBack, onSelect, resumeResult, avatar, questPlan, pathChoice, onAvatarSelect, onGeneratePaths, onChoosePath, onResumeComplete }: { view: View; onBack: () => void; onSelect: (view: View) => void; resumeResult: ResumeResult | null; avatar: AvatarSelection; questPlan: QuestPlan | null; pathChoice: PathChoice | null; onAvatarSelect: (avatar: AvatarSelection) => void; onGeneratePaths: (plan: QuestPlan) => void; onChoosePath: (path: PathChoice) => void; onResumeComplete: (result: ResumeResult) => void }) {
+  if (view === "survey") {
+    return <CareerSurvey onBack={() => onSelect("onboarding")} />;
+  }
   if (view === "roadmap" && resumeResult && questPlan && pathChoice) {
     return <RoadmapScreen result={resumeResult} plan={questPlan} path={pathChoice} onBack={() => onSelect("simulation")} />;
   }
@@ -677,6 +681,9 @@ function Onboarding({ view, onBack, onSelect, resumeResult, avatar, questPlan, p
           <span>Upload a résumé and review the profile CareerQuest proposes from it.</span>
           <i>PDF, DOCX, or TXT →</i>
         </button>
+      </div>
+      <div className="career-survey-entry">
+        <button className="text-button" type="button" onClick={() => onSelect("survey")}>Take the career questionnaire →</button>
       </div>
       <p className="onboarding-note">High-school students can add ACT or SAT scores during manual setup.</p>
     </main>
