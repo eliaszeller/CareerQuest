@@ -35,6 +35,17 @@ ATTRIBUTION = (
     "these modifications."
 )
 
+# A folder that holds this file is sample data in the O*NET layout (tests/fixtures/onet_demo).
+# The database then says so in its source and attribution, instead of crediting O*NET with
+# figures that are not O*NET's.
+SAMPLE_MARKER = "SAMPLE_DATA"
+SAMPLE_SOURCE = f"Sample data in the layout of the O*NET {ONET_VERSION} Database"
+SAMPLE_ATTRIBUTION = (
+    "SAMPLE DATA for demos and tests. Occupation codes and titles follow the O*NET "
+    f"{ONET_VERSION} Database; every description, task, rating and related-occupation link here "
+    "is an illustrative sample, not a figure from O*NET. Do not rely on it or cite it."
+)
+
 SKILL_FILES = {
     "essential": "essential_skills.csv",
     "transferable": "transferable_skills.csv",
@@ -185,6 +196,10 @@ def build_career_db(source: Path, target: Path, bls_csv: Path | None = None) -> 
         with closing(sqlite3.connect(temp)) as db:
             db.executescript(SCHEMA)
             counts = _load(db, openers)
+            if source.is_dir() and (source / SAMPLE_MARKER).is_file():
+                db.executemany("INSERT OR REPLACE INTO meta VALUES (?, ?)", [
+                    ("source_name", SAMPLE_SOURCE), ("license", "Sample data, not for reuse"),
+                    ("attribution", SAMPLE_ATTRIBUTION)])
             if bls_csv is not None and bls_csv.is_file():
                 counts["occupation_outlook"] = load_outlook(db, bls_csv)
             db.commit()

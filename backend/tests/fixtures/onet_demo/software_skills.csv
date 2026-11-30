@@ -1,0 +1,36 @@
+O*NET-SOC Code,Title,Workplace Example,Element ID,Element Name,Hot Technology,In Demand
+15-2051.00,Data Scientists,Python,43230000,Object or component oriented development software,Y,Y
+15-2051.00,Data Scientists,Structured query language SQL,43230000,Data base user interface and query software,Y,Y
+15-2051.00,Data Scientists,R,43230000,Object or component oriented development software,Y,N
+15-2051.00,Data Scientists,Microsoft Excel,43230000,Spreadsheet software,Y,N
+15-2051.00,Data Scientists,Tableau,43230000,Business intelligence and data analysis software,Y,N
+29-1141.00,Registered Nurses,Epic Systems,43230000,Medical software,Y,Y
+29-1141.00,Registered Nurses,Microsoft Excel,43230000,Spreadsheet software,Y,N
+29-1141.00,Registered Nurses,Microsoft Word,43230000,Word processing software,Y,N
+47-2111.00,Electricians,Autodesk AutoCAD,43230000,Computer aided design CAD software,Y,N
+47-2111.00,Electricians,Microsoft Excel,43230000,Spreadsheet software,Y,N
+29-1216.00,General Internal Medicine Physicians,Epic Systems,43230000,Medical software,Y,Y
+29-1216.00,General Internal Medicine Physicians,Microsoft Excel,43230000,Spreadsheet software,Y,N
+13-1111.00,Management Analysts,Microsoft Excel,43230000,Spreadsheet software,Y,Y
+13-1111.00,Management Analysts,Microsoft PowerPoint,43230000,Presentation software,Y,Y
+13-1111.00,Management Analysts,Structured query language SQL,43230000,Data base user interface and query software,Y,N
+13-1111.00,Management Analysts,Tableau,43230000,Business intelligence and data analysis software,Y,N
+13-2011.00,Accountants and Auditors,Microsoft Excel,43230000,Spreadsheet software,Y,Y
+13-2011.00,Accountants and Auditors,Intuit QuickBooks,43230000,Accounting software,Y,Y
+13-2011.00,Accountants and Auditors,SAP software,43230000,Enterprise resource planning ERP software,Y,N
+25-2021.00,"Elementary School Teachers, Except Special Education",Google Classroom,43230000,Computer based training software,Y,N
+25-2021.00,"Elementary School Teachers, Except Special Education",Microsoft PowerPoint,43230000,Presentation software,Y,N
+25-2021.00,"Elementary School Teachers, Except Special Education",Microsoft Excel,43230000,Spreadsheet software,Y,N
+29-2061.00,Licensed Practical and Licensed Vocational Nurses,Epic Systems,43230000,Medical software,Y,N
+31-9092.00,Medical Assistants,Epic Systems,43230000,Medical software,Y,N
+31-9092.00,Medical Assistants,Microsoft Excel,43230000,Spreadsheet software,Y,N
+29-1071.00,Physician Assistants,Epic Systems,43230000,Medical software,Y,Y
+13-1161.00,Market Research Analysts and Marketing Specialists,Microsoft Excel,43230000,Spreadsheet software,Y,Y
+13-1161.00,Market Research Analysts and Marketing Specialists,Tableau,43230000,Business intelligence and data analysis software,Y,N
+43-3031.00,"Bookkeeping, Accounting, and Auditing Clerks",Intuit QuickBooks,43230000,Accounting software,Y,Y
+43-3031.00,"Bookkeeping, Accounting, and Auditing Clerks",Microsoft Excel,43230000,Spreadsheet software,Y,Y
+25-9045.00,"Teaching Assistants, Except Postsecondary",Google Classroom,43230000,Computer based training software,Y,N
+21-1021.00,"Child, Family, and School Social Workers",Microsoft Excel,43230000,Spreadsheet software,Y,N
+47-2152.00,"Plumbers, Pipefitters, and Steamfitters",Autodesk AutoCAD,43230000,Computer aided design CAD software,Y,N
+47-2061.00,Construction Laborers,Microsoft Excel,43230000,Spreadsheet software,Y,N
+49-9021.00,"Heating, Air Conditioning, and Refrigeration Mechanics and Installers",Microsoft Excel,43230000,Spreadsheet software,Y,N

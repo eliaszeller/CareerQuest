@@ -48,3 +48,23 @@ def pathways_db(tmp_path, monkeypatch) -> Path:
     build_career_db(ONET_FIXTURE, target, BLS_FIXTURE)
     _use_db(monkeypatch, target)
     return target
+
+
+# Sample data for demos, the browser tests and the milestone and chat tests: seventeen
+# occupations with tasks, related occupations and pay (see the README in the folder).
+ONET_DEMO = Path(__file__).parent / "fixtures" / "onet_demo"
+BLS_DEMO = ONET_DEMO / "bls_occupations.csv"
+
+
+@pytest.fixture(scope="session")
+def demo_db_file(tmp_path_factory) -> Path:
+    target = tmp_path_factory.mktemp("demo") / "careers.db"
+    build_career_db(ONET_DEMO, target, BLS_DEMO)
+    return target
+
+
+@pytest.fixture
+def demo_db(demo_db_file, monkeypatch) -> Path:
+    """The demo occupations, built once per test run and opened read-only."""
+    _use_db(monkeypatch, demo_db_file)
+    return demo_db_file

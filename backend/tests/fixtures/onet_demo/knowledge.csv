@@ -1,0 +1,69 @@
+O*NET-SOC Code,Title,Element ID,Element Name,Scale ID,Scale Name,Data Value,N,Standard Error,Lower CI Bound,Upper CI Bound,Recommend Suppress,Not Relevant,Date,Domain Source
+15-2051.00,Data Scientists,2.C.4.a,Mathematics,IM,Importance,4.60,8,0.2,4.20,5.00,N,,08/2026,Incumbent
+15-2051.00,Data Scientists,2.C.3.a,Computers and Electronics,IM,Importance,4.40,8,0.2,4.00,4.80,N,,08/2026,Incumbent
+15-2051.00,Data Scientists,2.C.7.a,English Language,IM,Importance,3.60,8,0.2,3.20,4.00,N,,08/2026,Incumbent
+15-2051.00,Data Scientists,2.C.1.a,Administration and Management,IM,Importance,2.90,8,0.2,2.50,3.30,N,,08/2026,Incumbent
+29-1141.00,Registered Nurses,2.C.5.a,Medicine and Dentistry,IM,Importance,4.40,8,0.2,4.00,4.80,N,,08/2026,Incumbent
+29-1141.00,Registered Nurses,2.C.4.e,Psychology,IM,Importance,3.90,8,0.2,3.50,4.30,N,,08/2026,Incumbent
+29-1141.00,Registered Nurses,2.C.4.d,Biology,IM,Importance,3.50,8,0.2,3.10,3.90,N,,08/2026,Incumbent
+29-1141.00,Registered Nurses,2.C.1.e,Customer and Personal Service,IM,Importance,4.00,8,0.2,3.60,4.40,N,,08/2026,Incumbent
+29-1141.00,Registered Nurses,2.C.7.a,English Language,IM,Importance,3.80,8,0.2,3.40,4.20,N,,08/2026,Incumbent
+29-1141.00,Registered Nurses,2.C.5.b,Therapy and Counseling,IM,Importance,3.40,8,0.2,3.00,3.80,N,,08/2026,Incumbent
+47-2111.00,Electricians,2.C.3.d,Building and Construction,IM,Importance,4.30,8,0.2,3.90,4.70,N,,08/2026,Incumbent
+47-2111.00,Electricians,2.C.3.e,Mechanical,IM,Importance,3.90,8,0.2,3.50,4.30,N,,08/2026,Incumbent
+47-2111.00,Electricians,2.C.4.a,Mathematics,IM,Importance,3.50,8,0.2,3.10,3.90,N,,08/2026,Incumbent
+47-2111.00,Electricians,2.C.3.b,Engineering and Technology,IM,Importance,3.20,8,0.2,2.80,3.60,N,,08/2026,Incumbent
+47-2111.00,Electricians,2.C.8.a,Public Safety and Security,IM,Importance,3.30,8,0.2,2.90,3.70,N,,08/2026,Incumbent
+29-1216.00,General Internal Medicine Physicians,2.C.5.a,Medicine and Dentistry,IM,Importance,4.90,8,0.2,4.50,5.30,N,,08/2026,Incumbent
+29-1216.00,General Internal Medicine Physicians,2.C.4.d,Biology,IM,Importance,4.30,8,0.2,3.90,4.70,N,,08/2026,Incumbent
+29-1216.00,General Internal Medicine Physicians,2.C.4.e,Psychology,IM,Importance,3.90,8,0.2,3.50,4.30,N,,08/2026,Incumbent
+29-1216.00,General Internal Medicine Physicians,2.C.5.b,Therapy and Counseling,IM,Importance,3.80,8,0.2,3.40,4.20,N,,08/2026,Incumbent
+29-1216.00,General Internal Medicine Physicians,2.C.7.a,English Language,IM,Importance,3.90,8,0.2,3.50,4.30,N,,08/2026,Incumbent
+13-1111.00,Management Analysts,2.C.1.a,Administration and Management,IM,Importance,4.20,8,0.2,3.80,4.60,N,,08/2026,Incumbent
+13-1111.00,Management Analysts,2.C.1.c,Economics and Accounting,IM,Importance,3.60,8,0.2,3.20,4.00,N,,08/2026,Incumbent
+13-1111.00,Management Analysts,2.C.7.a,English Language,IM,Importance,4.10,8,0.2,3.70,4.50,N,,08/2026,Incumbent
+13-1111.00,Management Analysts,2.C.4.a,Mathematics,IM,Importance,3.50,8,0.2,3.10,3.90,N,,08/2026,Incumbent
+13-1111.00,Management Analysts,2.C.1.e,Customer and Personal Service,IM,Importance,3.90,8,0.2,3.50,4.30,N,,08/2026,Incumbent
+13-2011.00,Accountants and Auditors,2.C.1.c,Economics and Accounting,IM,Importance,4.70,8,0.2,4.30,5.10,N,,08/2026,Incumbent
+13-2011.00,Accountants and Auditors,2.C.4.a,Mathematics,IM,Importance,4.00,8,0.2,3.60,4.40,N,,08/2026,Incumbent
+13-2011.00,Accountants and Auditors,2.C.7.a,English Language,IM,Importance,3.90,8,0.2,3.50,4.30,N,,08/2026,Incumbent
+13-2011.00,Accountants and Auditors,2.C.8.b,Law and Government,IM,Importance,3.20,8,0.2,2.80,3.60,N,,08/2026,Incumbent
+13-2011.00,Accountants and Auditors,2.C.1.a,Administration and Management,IM,Importance,3.30,8,0.2,2.90,3.70,N,,08/2026,Incumbent
+25-2021.00,"Elementary School Teachers, Except Special Education",2.C.6,Education and Training,IM,Importance,4.80,8,0.2,4.40,5.20,N,,08/2026,Incumbent
+25-2021.00,"Elementary School Teachers, Except Special Education",2.C.7.a,English Language,IM,Importance,4.40,8,0.2,4.00,4.80,N,,08/2026,Incumbent
+25-2021.00,"Elementary School Teachers, Except Special Education",2.C.4.e,Psychology,IM,Importance,3.80,8,0.2,3.40,4.20,N,,08/2026,Incumbent
+25-2021.00,"Elementary School Teachers, Except Special Education",2.C.4.a,Mathematics,IM,Importance,3.70,8,0.2,3.30,4.10,N,,08/2026,Incumbent
+25-2021.00,"Elementary School Teachers, Except Special Education",2.C.1.e,Customer and Personal Service,IM,Importance,3.50,8,0.2,3.10,3.90,N,,08/2026,Incumbent
+29-2061.00,Licensed Practical and Licensed Vocational Nurses,2.C.5.a,Medicine and Dentistry,IM,Importance,3.80,8,0.2,3.40,4.20,N,,08/2026,Incumbent
+29-2061.00,Licensed Practical and Licensed Vocational Nurses,2.C.1.e,Customer and Personal Service,IM,Importance,3.90,8,0.2,3.50,4.30,N,,08/2026,Incumbent
+29-2061.00,Licensed Practical and Licensed Vocational Nurses,2.C.4.e,Psychology,IM,Importance,3.30,8,0.2,2.90,3.70,N,,08/2026,Incumbent
+31-9092.00,Medical Assistants,2.C.1.e,Customer and Personal Service,IM,Importance,4.10,8,0.2,3.70,4.50,N,,08/2026,Incumbent
+31-9092.00,Medical Assistants,2.C.5.a,Medicine and Dentistry,IM,Importance,3.50,8,0.2,3.10,3.90,N,,08/2026,Incumbent
+31-9092.00,Medical Assistants,2.C.7.a,English Language,IM,Importance,3.60,8,0.2,3.20,4.00,N,,08/2026,Incumbent
+29-1071.00,Physician Assistants,2.C.5.a,Medicine and Dentistry,IM,Importance,4.80,8,0.2,4.40,5.20,N,,08/2026,Incumbent
+29-1071.00,Physician Assistants,2.C.4.d,Biology,IM,Importance,4.00,8,0.2,3.60,4.40,N,,08/2026,Incumbent
+29-1071.00,Physician Assistants,2.C.4.e,Psychology,IM,Importance,3.80,8,0.2,3.40,4.20,N,,08/2026,Incumbent
+29-1071.00,Physician Assistants,2.C.1.e,Customer and Personal Service,IM,Importance,4.00,8,0.2,3.60,4.40,N,,08/2026,Incumbent
+13-1161.00,Market Research Analysts and Marketing Specialists,2.C.1.d,Sales and Marketing,IM,Importance,4.30,8,0.2,3.90,4.70,N,,08/2026,Incumbent
+13-1161.00,Market Research Analysts and Marketing Specialists,2.C.7.a,English Language,IM,Importance,4.10,8,0.2,3.70,4.50,N,,08/2026,Incumbent
+13-1161.00,Market Research Analysts and Marketing Specialists,2.C.4.a,Mathematics,IM,Importance,3.60,8,0.2,3.20,4.00,N,,08/2026,Incumbent
+13-1161.00,Market Research Analysts and Marketing Specialists,2.C.1.e,Customer and Personal Service,IM,Importance,3.80,8,0.2,3.40,4.20,N,,08/2026,Incumbent
+43-3031.00,"Bookkeeping, Accounting, and Auditing Clerks",2.C.1.c,Economics and Accounting,IM,Importance,4.00,8,0.2,3.60,4.40,N,,08/2026,Incumbent
+43-3031.00,"Bookkeeping, Accounting, and Auditing Clerks",2.C.4.a,Mathematics,IM,Importance,3.60,8,0.2,3.20,4.00,N,,08/2026,Incumbent
+43-3031.00,"Bookkeeping, Accounting, and Auditing Clerks",2.C.1.e,Customer and Personal Service,IM,Importance,3.50,8,0.2,3.10,3.90,N,,08/2026,Incumbent
+25-9045.00,"Teaching Assistants, Except Postsecondary",2.C.6,Education and Training,IM,Importance,4.00,8,0.2,3.60,4.40,N,,08/2026,Incumbent
+25-9045.00,"Teaching Assistants, Except Postsecondary",2.C.7.a,English Language,IM,Importance,3.90,8,0.2,3.50,4.30,N,,08/2026,Incumbent
+25-9045.00,"Teaching Assistants, Except Postsecondary",2.C.4.e,Psychology,IM,Importance,3.40,8,0.2,3.00,3.80,N,,08/2026,Incumbent
+21-1021.00,"Child, Family, and School Social Workers",2.C.5.b,Therapy and Counseling,IM,Importance,4.40,8,0.2,4.00,4.80,N,,08/2026,Incumbent
+21-1021.00,"Child, Family, and School Social Workers",2.C.4.e,Psychology,IM,Importance,4.30,8,0.2,3.90,4.70,N,,08/2026,Incumbent
+21-1021.00,"Child, Family, and School Social Workers",2.C.1.e,Customer and Personal Service,IM,Importance,4.10,8,0.2,3.70,4.50,N,,08/2026,Incumbent
+21-1021.00,"Child, Family, and School Social Workers",2.C.8.b,Law and Government,IM,Importance,3.40,8,0.2,3.00,3.80,N,,08/2026,Incumbent
+47-2152.00,"Plumbers, Pipefitters, and Steamfitters",2.C.3.d,Building and Construction,IM,Importance,4.20,8,0.2,3.80,4.60,N,,08/2026,Incumbent
+47-2152.00,"Plumbers, Pipefitters, and Steamfitters",2.C.3.e,Mechanical,IM,Importance,4.00,8,0.2,3.60,4.40,N,,08/2026,Incumbent
+47-2152.00,"Plumbers, Pipefitters, and Steamfitters",2.C.4.a,Mathematics,IM,Importance,3.40,8,0.2,3.00,3.80,N,,08/2026,Incumbent
+47-2061.00,Construction Laborers,2.C.3.d,Building and Construction,IM,Importance,3.60,8,0.2,3.20,4.00,N,,08/2026,Incumbent
+47-2061.00,Construction Laborers,2.C.3.e,Mechanical,IM,Importance,3.00,8,0.2,2.60,3.40,N,,08/2026,Incumbent
+47-2061.00,Construction Laborers,2.C.8.a,Public Safety and Security,IM,Importance,3.20,8,0.2,2.80,3.60,N,,08/2026,Incumbent
+49-9021.00,"Heating, Air Conditioning, and Refrigeration Mechanics and Installers",2.C.3.e,Mechanical,IM,Importance,4.40,8,0.2,4.00,4.80,N,,08/2026,Incumbent
+49-9021.00,"Heating, Air Conditioning, and Refrigeration Mechanics and Installers",2.C.3.d,Building and Construction,IM,Importance,3.80,8,0.2,3.40,4.20,N,,08/2026,Incumbent
+49-9021.00,"Heating, Air Conditioning, and Refrigeration Mechanics and Installers",2.C.1.e,Customer and Personal Service,IM,Importance,3.90,8,0.2,3.50,4.30,N,,08/2026,Incumbent

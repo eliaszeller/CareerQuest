@@ -1,0 +1,69 @@
+O*NET-SOC Code,Title,Task ID,Task,Task Type,Incumbents Responding,Date,Domain Source
+15-2051.00,Data Scientists,70001,"Analyze, manipulate, or process large sets of data using statistical software.",Core,60,08/2026,Incumbent
+15-2051.00,Data Scientists,70002,Identify business problems or management objectives that can be addressed through data analysis.,Core,60,08/2026,Incumbent
+15-2051.00,Data Scientists,70003,Clean and prepare raw data so that it can be analyzed.,Core,60,08/2026,Incumbent
+15-2051.00,Data Scientists,70004,"Present the results of data analysis to managers or other users, in writing or in person.",Core,60,08/2026,Incumbent
+15-2051.00,Data Scientists,70005,"Build and test models that predict outcomes such as sales, demand or risk.",Core,60,08/2026,Incumbent
+15-2051.00,Data Scientists,70006,Design surveys or other instruments to collect data.,Supplemental,60,08/2026,Incumbent
+29-1141.00,Registered Nurses,70007,Administer medications to patients and monitor patients for reactions or side effects.,Core,60,08/2026,Incumbent
+29-1141.00,Registered Nurses,70008,"Monitor, record, and report symptoms or changes in patients' conditions.",Core,60,08/2026,Incumbent
+29-1141.00,Registered Nurses,70009,Record patients' medical information and vital signs.,Core,60,08/2026,Incumbent
+29-1141.00,Registered Nurses,70010,"Consult and coordinate with the healthcare team to assess, plan, carry out, or evaluate patient care plans.",Core,60,08/2026,Incumbent
+29-1141.00,Registered Nurses,70011,Explain treatments and home care to patients and their families.,Core,60,08/2026,Incumbent
+29-1141.00,Registered Nurses,70012,Direct or supervise less-skilled nursing or healthcare staff.,Supplemental,60,08/2026,Incumbent
+47-2111.00,Electricians,70013,"Connect wires to circuit breakers, transformers, or other components.",Core,60,08/2026,Incumbent
+47-2111.00,Electricians,70014,"Test electrical systems and the continuity of circuits, using testing devices, to make sure they are compatible and safe.",Core,60,08/2026,Incumbent
+47-2111.00,Electricians,70015,"Read blueprints or wiring diagrams to work out where circuits, outlets and equipment go.",Core,60,08/2026,Incumbent
+47-2111.00,Electricians,70016,"Find and repair faults in wiring, equipment, or fixtures, using hand tools or power tools.",Core,60,08/2026,Incumbent
+47-2111.00,Electricians,70017,Keep an electrician's licence or identification card current to meet government rules.,Core,60,08/2026,Incumbent
+29-1216.00,General Internal Medicine Physicians,70018,"Treat internal disorders, such as high blood pressure, heart disease, diabetes, or problems of the lung, brain, kidney, or digestive tract.",Core,60,08/2026,Incumbent
+29-1216.00,General Internal Medicine Physicians,70019,"Analyze records, reports, test results, or examination findings to diagnose a patient's condition.",Core,60,08/2026,Incumbent
+29-1216.00,General Internal Medicine Physicians,70020,"Prescribe or give medication, therapy, and other care to treat or prevent illness or injury.",Core,60,08/2026,Incumbent
+29-1216.00,General Internal Medicine Physicians,70021,Explain procedures and discuss test results or prescribed treatments with patients.,Core,60,08/2026,Incumbent
+29-1216.00,General Internal Medicine Physicians,70022,"Manage and treat common health problems such as infections, flu, or pneumonia.",Core,60,08/2026,Incumbent
+13-1111.00,Management Analysts,70023,Gather and organize information on problems or procedures.,Core,60,08/2026,Incumbent
+13-1111.00,Management Analysts,70024,Analyze data gathered and develop solutions or alternative ways of working.,Core,60,08/2026,Incumbent
+13-1111.00,Management Analysts,70025,Interview staff and observe operations to learn how a unit works and where the problems are.,Core,60,08/2026,Incumbent
+13-1111.00,Management Analysts,70026,Write up findings and recommendations and present them to managers.,Core,60,08/2026,Incumbent
+13-1111.00,Management Analysts,70027,Meet with clients to agree what a study will cover and what it should achieve.,Core,60,08/2026,Incumbent
+13-1111.00,Management Analysts,70028,"Plan studies of work problems and procedures, such as organisational change or cost analysis.",Core,60,08/2026,Incumbent
+13-2011.00,Accountants and Auditors,70029,"Prepare, examine, or analyze accounting records, financial statements, or other financial reports for accuracy and completeness.",Core,60,08/2026,Incumbent
+13-2011.00,Accountants and Auditors,70030,Report to management on the finances of the organisation.,Core,60,08/2026,Incumbent
+13-2011.00,Accountants and Auditors,70031,Prepare tax returns and make sure taxes are paid correctly and on time.,Core,60,08/2026,Incumbent
+13-2011.00,Accountants and Auditors,70032,Review accounts for discrepancies and reconcile differences.,Core,60,08/2026,Incumbent
+13-2011.00,Accountants and Auditors,70033,Set up or advise on systems for recording costs and other financial data.,Core,60,08/2026,Incumbent
+25-2021.00,"Elementary School Teachers, Except Special Education",70034,"Plan and teach lessons in reading, writing, mathematics, science and social studies.",Core,60,08/2026,Incumbent
+25-2021.00,"Elementary School Teachers, Except Special Education",70035,Set and enforce rules for behaviour and keep order in the classroom.,Core,60,08/2026,Incumbent
+25-2021.00,"Elementary School Teachers, Except Special Education",70036,Adapt teaching methods and materials to meet students' different needs and interests.,Core,60,08/2026,Incumbent
+25-2021.00,"Elementary School Teachers, Except Special Education",70037,"Observe and assess students' work, behaviour and progress.",Core,60,08/2026,Incumbent
+25-2021.00,"Elementary School Teachers, Except Special Education",70038,Meet with parents or guardians to discuss their children's progress.,Core,60,08/2026,Incumbent
+29-2061.00,Licensed Practical and Licensed Vocational Nurses,70039,"Measure and record patients' vital signs, such as height, weight, temperature, blood pressure, pulse, or breathing.",Core,60,08/2026,Incumbent
+29-2061.00,Licensed Practical and Licensed Vocational Nurses,70040,Give prescribed medications and note the time and amount on patients' charts.,Core,60,08/2026,Incumbent
+29-2061.00,Licensed Practical and Licensed Vocational Nurses,70041,Observe patients and report changes in their condition.,Core,60,08/2026,Incumbent
+31-9092.00,Medical Assistants,70042,"Record patients' medical history, vital signs, or test results in medical records.",Core,60,08/2026,Incumbent
+31-9092.00,Medical Assistants,70043,Prepare treatment rooms for patient examinations and keep them clean.,Core,60,08/2026,Incumbent
+31-9092.00,Medical Assistants,70044,"Interview patients to obtain medical information and measure their vital signs, weight, and height.",Core,60,08/2026,Incumbent
+29-1071.00,Physician Assistants,70045,Examine patients to obtain information about their physical condition.,Core,60,08/2026,Incumbent
+29-1071.00,Physician Assistants,70046,Make tentative diagnoses and decisions about the management and treatment of patients.,Core,60,08/2026,Incumbent
+29-1071.00,Physician Assistants,70047,Interpret diagnostic test results for deviations from normal.,Core,60,08/2026,Incumbent
+13-1161.00,Market Research Analysts and Marketing Specialists,70048,"Prepare reports of findings, illustrating data graphically and putting complex findings into plain words.",Core,60,08/2026,Incumbent
+13-1161.00,Market Research Analysts and Marketing Specialists,70049,"Collect and analyze data on customers, market conditions and competitors.",Core,60,08/2026,Incumbent
+13-1161.00,Market Research Analysts and Marketing Specialists,70050,"Measure how well marketing, advertising and communications programs are working.",Core,60,08/2026,Incumbent
+43-3031.00,"Bookkeeping, Accounting, and Auditing Clerks",70051,"Operate computers programmed with accounting software to record, store, and analyze information.",Core,60,08/2026,Incumbent
+43-3031.00,"Bookkeeping, Accounting, and Auditing Clerks",70052,"Check figures, postings, and documents for correct entry, mathematical accuracy, and proper codes.",Core,60,08/2026,Incumbent
+43-3031.00,"Bookkeeping, Accounting, and Auditing Clerks",70053,"Classify, record, and summarize numerical and financial data to compile and keep financial records.",Core,60,08/2026,Incumbent
+25-9045.00,"Teaching Assistants, Except Postsecondary",70054,Tutor and assist children individually or in small groups to help them master assignments.,Core,60,08/2026,Incumbent
+25-9045.00,"Teaching Assistants, Except Postsecondary",70055,"Supervise students in classrooms, halls, cafeterias, school yards, or on field trips.",Core,60,08/2026,Incumbent
+25-9045.00,"Teaching Assistants, Except Postsecondary",70056,Enforce rules for behaviour and help keep order among students.,Core,60,08/2026,Incumbent
+21-1021.00,"Child, Family, and School Social Workers",70057,"Interview clients individually, in families, or in groups, assessing their situations, capabilities, and problems.",Core,60,08/2026,Incumbent
+21-1021.00,"Child, Family, and School Social Workers",70058,Keep case history records and prepare reports.,Core,60,08/2026,Incumbent
+21-1021.00,"Child, Family, and School Social Workers",70059,"Counsel individuals, groups, families, or communities about problems such as poverty, unemployment or abuse.",Core,60,08/2026,Incumbent
+47-2152.00,"Plumbers, Pipefitters, and Steamfitters",70060,"Install pipe assemblies, fittings, valves, appliances such as dishwashers or water heaters, or fixtures such as sinks or toilets.",Core,60,08/2026,Incumbent
+47-2152.00,"Plumbers, Pipefitters, and Steamfitters",70061,"Measure, cut, thread, or bend pipe to the required angle.",Core,60,08/2026,Incumbent
+47-2152.00,"Plumbers, Pipefitters, and Steamfitters",70062,Find and repair leaks or blockages in pipes and fixtures.,Core,60,08/2026,Incumbent
+47-2061.00,Construction Laborers,70063,Clean or prepare construction sites to remove possible hazards.,Core,60,08/2026,Incumbent
+47-2061.00,Construction Laborers,70064,"Read plans, instructions, or specifications to work out what needs doing.",Core,60,08/2026,Incumbent
+47-2061.00,Construction Laborers,70065,Signal equipment operators to help move and position machinery or materials.,Core,60,08/2026,Incumbent
+49-9021.00,"Heating, Air Conditioning, and Refrigeration Mechanics and Installers",70066,"Test electrical circuits or components for continuity, using electrical test equipment.",Core,60,08/2026,Incumbent
+49-9021.00,"Heating, Air Conditioning, and Refrigeration Mechanics and Installers",70067,"Repair or replace defective equipment, components, or wiring.",Core,60,08/2026,Incumbent
+49-9021.00,"Heating, Air Conditioning, and Refrigeration Mechanics and Installers",70068,Discuss heating or cooling system faults with users to find the problem or to check that repairs worked.,Core,60,08/2026,Incumbent

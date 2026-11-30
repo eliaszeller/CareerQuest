@@ -1,0 +1,19 @@
+soc6,title,employment,growth_pct,annual_openings,median,p10,p25,p75,p90,top_coded,education,experience,training,wage_year
+00-0000,"Total, all occupations (SAMPLE DATA, not BLS figures)",165000000,4.0,19000000,50000,30000,37000,78000,122000,0,,,,2024
+13-1111,"Management Analysts (SAMPLE DATA, not BLS figures)",1000000,9.0,90000,101000,59000,77000,133000,174000,0,Bachelor's degree,Less than 5 years,None,2024
+13-1161,"Market Research Analysts and Marketing Specialists (SAMPLE DATA, not BLS figures)",900000,8.0,88000,76000,43000,56000,104000,141000,0,Bachelor's degree,None,None,2024
+13-2011,"Accountants and Auditors (SAMPLE DATA, not BLS figures)",1500000,6.0,130000,81000,52000,64000,104000,138000,0,Bachelor's degree,None,None,2024
+15-2051,"Data Scientists (SAMPLE DATA, not BLS figures)",200000,30.0,20000,112000,63000,82000,146000,189000,0,Bachelor's degree,None,None,2024
+21-1021,"Child, Family, and School Social Workers (SAMPLE DATA, not BLS figures)",380000,5.0,33000,55000,39000,45000,68000,86000,0,Bachelor's degree,None,None,2024
+25-2021,"Elementary School Teachers, Except Special Education (SAMPLE DATA, not BLS figures)",1400000,-1.0,106000,63000,46000,52000,79000,102000,0,Bachelor's degree,None,None,2024
+25-9045,"Teaching Assistants, Except Postsecondary (SAMPLE DATA, not BLS figures)",1300000,-1.0,160000,36000,25000,30000,42000,49000,0,"Some college, no degree",None,None,2024
+29-1071,"Physician Assistants (SAMPLE DATA, not BLS figures)",150000,28.0,13000,130000,88000,108000,152000,172000,0,Master's degree,None,None,2024
+29-1141,"Registered Nurses (SAMPLE DATA, not BLS figures)",3200000,6.0,190000,93000,66000,78000,107000,133000,0,Bachelor's degree,None,None,2024
+29-1216,"General Internal Medicine Physicians (SAMPLE DATA, not BLS figures)",70000,3.0,2000,239200,75000,150000,239200,239200,1,Doctoral or professional degree,None,Internship/residency,2024
+29-2061,"Licensed Practical and Licensed Vocational Nurses (SAMPLE DATA, not BLS figures)",650000,3.0,54000,60000,45000,52000,68000,77000,0,Postsecondary nondegree award,None,None,2024
+31-9092,"Medical Assistants (SAMPLE DATA, not BLS figures)",780000,14.0,119000,43000,34000,37000,48000,57000,0,Postsecondary nondegree award,None,None,2024
+43-3031,"Bookkeeping, Accounting, and Auditing Clerks (SAMPLE DATA, not BLS figures)",1600000,-5.0,170000,48000,33000,39000,58000,68000,0,"Some college, no degree",None,Moderate-term on-the-job training,2024
+47-2061,"Construction Laborers (SAMPLE DATA, not BLS figures)",1400000,7.0,130000,46000,34000,38000,57000,76000,0,No formal educational credential,None,Short-term on-the-job training,2024
+47-2111,"Electricians (SAMPLE DATA, not BLS figures)",800000,11.0,80000,62000,40000,49000,80000,104000,0,High school diploma or equivalent,None,Apprenticeship,2024
+47-2152,"Plumbers, Pipefitters, and Steamfitters (SAMPLE DATA, not BLS figures)",500000,6.0,43000,62000,39000,48000,81000,105000,0,High school diploma or equivalent,None,Apprenticeship,2024
+49-9021,"Heating, Air Conditioning, and Refrigeration Mechanics and Installers (SAMPLE DATA, not BLS figures)",440000,9.0,42000,57000,38000,46000,70000,85000,0,Postsecondary nondegree award,None,Long-term on-the-job training,2024

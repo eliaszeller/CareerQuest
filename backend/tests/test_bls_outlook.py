@@ -246,3 +246,27 @@ def test_onet_codes_fall_back_to_the_broad_bls_group(workbooks, tmp_path: Path) 
     rows = dict(db.execute("SELECT soc, soc6 FROM occupation_outlook"))
     assert rows == {"13-1021.00": "13-1020", "13-1023.00": "13-1020", "15-2051.01": "15-2051"}
     db.close()
+
+
+def test_sample_data_is_named_as_sample_in_the_sources(tmp_path: Path) -> None:
+    """The demo fixture is not O*NET's or BLS's data, and a database built from it says so."""
+    from app.repositories.careers import CareerRepository
+    from tests.conftest import BLS_DEMO, ONET_DEMO
+
+    target = tmp_path / "demo.db"
+    counts = build_career_db(ONET_DEMO, target, BLS_DEMO)
+    assert counts["occupations"] == counts["occupation_outlook"] == 17 and counts["tasks"] > 60
+    repo = CareerRepository(target)
+    assert repo.source().name == "Sample data in the layout of the O*NET 31.0 Database"
+    assert repo.source().attribution.startswith("SAMPLE DATA for demos and tests.")
+    bls = repo.outlook_source()
+    assert bls.name == "Sample pay and outlook values (not BLS figures)"
+    assert bls.version == "sample values" and "not BLS figures" in bls.attribution
+    assert (ONET_DEMO / "README.md").read_text(encoding="utf-8").startswith("# Sample data")
+    # The physician row is top-coded, and the real fixtures keep the real source names.
+    doctor = repo.facts(["29-1216.00"])["29-1216.00"].outlook
+    assert doctor.top_coded and doctor.median == doctor.p90 == 239200
+    plain = tmp_path / "plain.db"
+    build_career_db(ONET_FIXTURE, plain, Path(__file__).parent / "fixtures" / "bls_mini.csv")
+    assert CareerRepository(plain).source().name == "O*NET 31.0 Database"
+    assert CareerRepository(plain).outlook_source().name.startswith("U.S. Bureau of Labor")

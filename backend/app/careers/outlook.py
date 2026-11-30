@@ -42,6 +42,19 @@ BLS_SOURCE = {
     ),
 }
 
+# A CSV whose all-occupations row is titled with this marker holds sample values, not BLS
+# figures (tests/fixtures/onet_demo). The source shown with the data then says so.
+SAMPLE_MARKER = "SAMPLE DATA"
+SAMPLE_SOURCE = {
+    "bls_source": "Sample pay and outlook values (not BLS figures)",
+    "bls_license": "Sample data, not for reuse",
+    "bls_attribution": (
+        "SAMPLE DATA for demos and tests. These pay, growth and openings figures are "
+        "illustrative round numbers in the layout of the BLS tables. They are not BLS figures: "
+        "do not rely on them or cite them."
+    ),
+}
+
 # Keyword patterns for each column we want, tried against lower-cased, footnote-free headers.
 PROJECTION_COLUMNS = {
     "code": r"matrix code|occupation code|soc code|^code$",
@@ -456,6 +469,10 @@ def load_outlook(db: sqlite3.Connection, csv_path: Path) -> int:
     meta = dict(BLS_SOURCE)
     meta["bls_version"] = f"{years[-1]} wages" if years else "undated"
     total = rows.get(ALL_OCCUPATIONS)
+    if total and SAMPLE_MARKER in total.title:
+        # The demo fixture: say plainly that these are not BLS's figures.
+        meta.update(SAMPLE_SOURCE)
+        meta["bls_version"] = "sample values"
     db.execute("DELETE FROM meta WHERE key LIKE 'bls_%'")
     if total and total.median:
         meta["bls_all_median"] = str(total.median)

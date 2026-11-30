@@ -1,0 +1,49 @@
+O*NET-SOC Code,Title,Related O*NET-SOC Code,Related Title,Relatedness Tier,Index
+15-2051.00,Data Scientists,13-1111.00,Management Analysts,Primary-Short,1
+15-2051.00,Data Scientists,13-1161.00,Market Research Analysts and Marketing Specialists,Primary-Short,2
+15-2051.00,Data Scientists,13-2011.00,Accountants and Auditors,Primary-Long,3
+15-2051.00,Data Scientists,25-2021.00,"Elementary School Teachers, Except Special Education",Supplemental,4
+29-1141.00,Registered Nurses,29-2061.00,Licensed Practical and Licensed Vocational Nurses,Primary-Short,1
+29-1141.00,Registered Nurses,31-9092.00,Medical Assistants,Primary-Short,2
+29-1141.00,Registered Nurses,29-1071.00,Physician Assistants,Primary-Long,3
+29-1141.00,Registered Nurses,29-1216.00,General Internal Medicine Physicians,Supplemental,4
+29-1141.00,Registered Nurses,25-2021.00,"Elementary School Teachers, Except Special Education",Supplemental,5
+47-2111.00,Electricians,47-2152.00,"Plumbers, Pipefitters, and Steamfitters",Primary-Short,1
+47-2111.00,Electricians,47-2061.00,Construction Laborers,Primary-Short,2
+47-2111.00,Electricians,49-9021.00,"Heating, Air Conditioning, and Refrigeration Mechanics and Installers",Primary-Long,3
+29-1216.00,General Internal Medicine Physicians,29-1071.00,Physician Assistants,Primary-Short,1
+29-1216.00,General Internal Medicine Physicians,29-1141.00,Registered Nurses,Primary-Short,2
+29-1216.00,General Internal Medicine Physicians,15-2051.00,Data Scientists,Supplemental,3
+13-1111.00,Management Analysts,13-1161.00,Market Research Analysts and Marketing Specialists,Primary-Short,1
+13-1111.00,Management Analysts,13-2011.00,Accountants and Auditors,Primary-Short,2
+13-1111.00,Management Analysts,15-2051.00,Data Scientists,Primary-Long,3
+13-1111.00,Management Analysts,43-3031.00,"Bookkeeping, Accounting, and Auditing Clerks",Supplemental,4
+13-2011.00,Accountants and Auditors,43-3031.00,"Bookkeeping, Accounting, and Auditing Clerks",Primary-Short,1
+13-2011.00,Accountants and Auditors,13-1111.00,Management Analysts,Primary-Short,2
+13-2011.00,Accountants and Auditors,13-1161.00,Market Research Analysts and Marketing Specialists,Primary-Long,3
+13-2011.00,Accountants and Auditors,15-2051.00,Data Scientists,Supplemental,4
+25-2021.00,"Elementary School Teachers, Except Special Education",25-9045.00,"Teaching Assistants, Except Postsecondary",Primary-Short,1
+25-2021.00,"Elementary School Teachers, Except Special Education",21-1021.00,"Child, Family, and School Social Workers",Primary-Short,2
+25-2021.00,"Elementary School Teachers, Except Special Education",29-1141.00,Registered Nurses,Supplemental,3
+29-2061.00,Licensed Practical and Licensed Vocational Nurses,29-1141.00,Registered Nurses,Primary-Short,1
+29-2061.00,Licensed Practical and Licensed Vocational Nurses,31-9092.00,Medical Assistants,Primary-Short,2
+31-9092.00,Medical Assistants,29-2061.00,Licensed Practical and Licensed Vocational Nurses,Primary-Short,1
+31-9092.00,Medical Assistants,29-1141.00,Registered Nurses,Primary-Long,2
+29-1071.00,Physician Assistants,29-1141.00,Registered Nurses,Primary-Short,1
+29-1071.00,Physician Assistants,29-1216.00,General Internal Medicine Physicians,Primary-Short,2
+29-1071.00,Physician Assistants,29-2061.00,Licensed Practical and Licensed Vocational Nurses,Supplemental,3
+13-1161.00,Market Research Analysts and Marketing Specialists,13-1111.00,Management Analysts,Primary-Short,1
+13-1161.00,Market Research Analysts and Marketing Specialists,15-2051.00,Data Scientists,Primary-Short,2
+13-1161.00,Market Research Analysts and Marketing Specialists,13-2011.00,Accountants and Auditors,Supplemental,3
+43-3031.00,"Bookkeeping, Accounting, and Auditing Clerks",13-2011.00,Accountants and Auditors,Primary-Short,1
+25-9045.00,"Teaching Assistants, Except Postsecondary",25-2021.00,"Elementary School Teachers, Except Special Education",Primary-Short,1
+21-1021.00,"Child, Family, and School Social Workers",25-2021.00,"Elementary School Teachers, Except Special Education",Primary-Short,1
+21-1021.00,"Child, Family, and School Social Workers",25-9045.00,"Teaching Assistants, Except Postsecondary",Primary-Long,2
+47-2152.00,"Plumbers, Pipefitters, and Steamfitters",47-2111.00,Electricians,Primary-Short,1
+47-2152.00,"Plumbers, Pipefitters, and Steamfitters",49-9021.00,"Heating, Air Conditioning, and Refrigeration Mechanics and Installers",Primary-Short,2
+47-2152.00,"Plumbers, Pipefitters, and Steamfitters",47-2061.00,Construction Laborers,Primary-Long,3
+47-2061.00,Construction Laborers,47-2111.00,Electricians,Primary-Long,1
+47-2061.00,Construction Laborers,47-2152.00,"Plumbers, Pipefitters, and Steamfitters",Primary-Short,2
+49-9021.00,"Heating, Air Conditioning, and Refrigeration Mechanics and Installers",47-2111.00,Electricians,Primary-Short,1
+49-9021.00,"Heating, Air Conditioning, and Refrigeration Mechanics and Installers",47-2152.00,"Plumbers, Pipefitters, and Steamfitters",Primary-Short,2
+49-9021.00,"Heating, Air Conditioning, and Refrigeration Mechanics and Installers",47-2061.00,Construction Laborers,Primary-Long,3
