@@ -11,7 +11,7 @@ def submission(value=3, **overrides):
     return SurveySubmission(
         version=CATALOG["version"],
         answers={
-            **{f"q{i:02}": value for i in range(1, 31)},
+            **{f"q{i:02}": value for i in range(1, 35)},
             **overrides,
         },
     )
@@ -21,9 +21,34 @@ def submission(value=3, **overrides):
 def test_flat_responses_never_pick_arbitrary_winner(value):
     result = score_survey(submission(value))
     assert not result.has_direction
-    assert len(result.careers) == 7
-    assert [c.category for c in result.careers] == sorted(c["id"] for c in CATALOG["careers"])
-    assert result.answered_count + result.not_sure_count == 30
+    assert len(result.careers) == 11
+    # It says it cannot tell yet, and the fields keep the catalog's order: not a ranking,
+    # and not the alphabet standing in for one.
+    assert result.note.startswith("We cannot tell yet")
+    order = [c.category for c in result.careers]
+    assert order == [c["id"] for c in CATALOG["careers"]] and order != sorted(order)
+    assert result.answered_count + result.not_sure_count == 34
+
+
+@pytest.mark.parametrize("field", [c["id"] for c in CATALOG["careers"]])
+def test_every_field_can_come_out_on_top(field):
+    answers = {q["id"]: 5 if q["weights"].get(field, 0) >= 2 else 2
+               for q in CATALOG["questions"] if q["weights"]}
+    result = score_survey(submission(3, **answers))
+    assert result.has_direction and result.careers[0].category == field
+    assert field in result.note and result.note.startswith("Your answers lean most toward")
+
+
+def test_ranked_fields_are_in_score_order_and_ties_follow_the_catalog():
+    result = score_survey(submission(3, q31=5, q34=5, q13=1, q19=1))
+    assert result.has_direction and result.careers[0].category in result.note
+    scores = [c.score for c in result.careers]
+    assert scores == sorted(scores, reverse=True)
+    # Fields with the same score and the same agreement keep the catalog's order.
+    catalog = [c["id"] for c in CATALOG["careers"]]
+    for first, second in zip(result.careers, result.careers[1:]):
+        if first.score == second.score and first.reasons == second.reasons:
+            assert catalog.index(first.category) < catalog.index(second.category)
 
 
 @pytest.mark.parametrize("bad", [0, 6, True, "3", 2.5])
@@ -45,7 +70,7 @@ def test_exact_question_set_required():
 def test_preferences_never_change_career_signals():
     first = submission(q13=5, q05=5, q17=4, q12=1, q16=1, q19=1)
     second = first.model_copy(deep=True)
-    for i in range(21, 31):
+    for i in range(21, 31):  # the learning and location statements
         second.answers[f"q{i:02}"] = 5
     assert score_survey(first).careers == score_survey(second).careers
     assert score_survey(first).location != score_survey(second).location
@@ -64,14 +89,19 @@ def test_healthcare_signal_is_explained_and_repeatable():
 def test_sparse_responses_and_unknowns_are_not_neutral():
     result = score_survey(submission(None, q13=5))
     assert not result.has_direction
-    assert result.not_sure_count == 29
+    assert result.not_sure_count == 33
     assert all(c.score is None for c in result.careers)
+    assert "too many statements were left" in result.note
 
 
 def test_catalog_coverage():
-    assert len(CATALOG["questions"]) == 30
-    for section in CATALOG["sections"]:
-        assert sum(q["section"] == section["id"] for q in CATALOG["questions"]) == 5
+    assert len(CATALOG["questions"]) == 34 and CATALOG["version"] == "careerquest-survey-1.1"
+    sizes = {section["id"]: sum(q["section"] == section["id"] for q in CATALOG["questions"])
+             for section in CATALOG["sections"]}
+    assert sizes == {"people": 5, "self": 5, "technical": 8, "personality": 6, "learning": 5,
+                     "location": 5}
+    assert [c["id"] for c in CATALOG["careers"]][-4:] == ["Technology", "Engineering",
+                                                          "Science", "Arts"]
     for career in CATALOG["careers"]:
         assert sum(career["id"] in q["weights"] for q in CATALOG["questions"]) >= 3
 

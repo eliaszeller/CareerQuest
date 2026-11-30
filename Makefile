@@ -23,3 +23,4 @@ check:
 	cd backend && python scripts/export_career_contract.py --check
 	cd backend && python scripts/export_survey_contract.py --check
 	cd backend && python scripts/export_pathways_contract.py --check
+	cd backend && python scripts/check_guidance.py --check

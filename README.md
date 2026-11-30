@@ -11,11 +11,12 @@ Numbers come from data: O\*NET, the Bureau of Labor Statistics and published col
 What works today:
 
 - **Character builder:** manual entry or PDF/DOCX/TXT résumé upload. Every extracted item can be edited, removed and approved. Résumé text is never stored.
-- **Career survey:** 30 statements scored across 7 broad career fields, which feed the destination ranking.
+- **Career survey:** 34 statements scored across 11 broad career fields (Technology, Engineering, Science and Arts were added), which feed the destination ranking. Answers that point nowhere get "we cannot tell yet", not a ranked list.
 - **Destination:** search for a job, browse 11 fields, or let your profile and survey rank careers. Search matches whole words in job titles and alternate titles ("RN" finds Registered Nurses, never Electricians). Each card shows entry education and the reasons it ranked, and pay and outlook once the BLS file is added (see the next list). A job you searched for that needs more schooling than the limit you set is still shown, marked. With nothing to go on, it shows a general list and says so.
 - **Trail map:** up to three trails to the chosen career (green, blue, black) with stages, years until the first paid work in the field (and until full pay where a residency or apprenticeship comes first), and tuition and living costs under four "where you study" options. A rating means pace and competitiveness only. The names, the "what is left" line, the workload and the comparisons between trails are computed from the numbers, so they stay true when you have college years behind you. 36 occupations have hand-written routes or licence steps (14 written out, such as nurses, electricians, teachers, lawyers and physicians; 18 specialties that share the physician or teacher route; 4 with licence steps added to the typical route). The rest are labelled as typical routes. The API also prices a trail for living at home and at your own school's tuition (`living`, `custom_tuition`).
 - **Semester check-in:** paste the classes on offer (or upload a screenshot, beta), tick the ones your program requires, and get a verdict per course, a schedule at your usual load with every skipped course explained, and questions for your school advisor. Lists without course codes (a high-school timetable) are accepted.
 - **Advisor's take and course advice:** every sentence is assembled by the backend from the data. When a model is connected it only chooses among those sentences (and gives each course a verdict); otherwise a built-in rule chooses. The page says which.
+- **What a counsellor adds (backend, v2 Part 2):** every trail returns ordered milestones with stable ids (always including "try it first" and "name a backup"), `credits_total` and `credits_per_term`; `/trails` returns `about` (O\*NET tasks, majors, two fallback jobs); course advice follows the life stage and names who to ask; `POST /pathways/chat` answers six questions from the plan's facts by code, refuses admission-chance, school-choice, aid, visa and essay questions with the right office, and runs a crisis check first. Majors, milestone wording and referrals are general guidance written by the team (`backend/app/data/majors.v1.json`, `milestones.v1.json`, `referrals.v1.json`), not yet reviewed by a counsellor.
 - **Career data:** O\*NET 31.0 supplies skills, knowledge and tools for about 1,000 occupations. College Board supplies 2025-26 sticker prices.
 - **Roadmap:** a 12-action, 90-day plan that targets your real skill gaps.
 - **Sources page:** dataset credits and licenses (footer link).
@@ -147,6 +148,8 @@ python scripts/check_models.py
 
 With the model on, it makes one text call and one image call and prints `PASS` or `FAIL` with the reason for each. With the model off it prints that the model is off and stops, which is not an error. This check has never been run against the class server, so run it before any demo. See [Privacy and data](#privacy-and-data) for what is sent to that server.
 
+**Turn on the class model (three lines).** In `.env`: set `TEXT_MODEL_URL`, `TEXT_MODEL_NAME` and `TEXT_MODEL_API_KEY` as above; run `python scripts/check_models.py`; restart the backend. `python scripts/eval_prompts.py` then measures every prompt against it.
+
 To run a model on your own computer instead, install [Ollama](https://ollama.com), run `ollama pull qwen3:8b`, and set `TEXT_MODEL_URL=http://127.0.0.1:11434` and `TEXT_MODEL_NAME=qwen3:8b` with the key left empty. A text-only model handles the advisor's take and course advice; reading screenshots needs a model that accepts images. To switch the model off again, set `TEXT_MODEL_URL=` (empty).
 
 ### Optional extras
@@ -240,6 +243,7 @@ python scripts/export_character_contract.py --check  # the frontend's character 
 python scripts/export_career_contract.py --check     # same check for the career data types
 python scripts/export_survey_contract.py --check     # same check for the survey catalog and types
 python scripts/export_pathways_contract.py --check   # same check for the destination, trail and check-in types
+python scripts/check_guidance.py --check             # hand-written guidance holds no money, digits, dates or school names
 ```
 
 Frontend:
@@ -258,7 +262,7 @@ npm run test:e2e                                     # clicks through the app in
 
 - **Run in CI.** GitHub Actions has run on this branch. The backend job passed: ruff, the full pytest suite including the API route tests in `tests/test_pathways_api.py`, and the career and pathways contract checks. In the frontend job the unit tests ran with 71 of 72 passing. That step failed, so the next one, `npm run build`, has not run yet.
 - **Changed since that run.** The backend fixes for [the first stress test](docs/testing/stress-test-1.md) (trail text computed from the numbers, whole-word search, the new course reader, model replies that hold ids only) were written afterwards on a machine without FastAPI or `node_modules`. There the 262 service-layer tests that can run without FastAPI pass, including a sweep of every trail combination and a replay of every model reply that had got past the old checks. The route tests were updated for the new fields and checked line by line against the service layer, but FastAPI has not executed them since the change: the next CI run is their first. CI now also runs the character and survey contract checks, which it did not before.
-- **Needs a regenerated frontend contract.** The v2 response fields (`effort_rank`, `years_to_full_pay`, `living_counted`, `over_limit`, `schedule.skipped`, `dropped`, the `application` stage and the `my_school` cost row) are in the backend schemas. `export_pathways_contract.py --check` fails until `frontend/src/features/pathways/contract.ts` is regenerated and committed with them.
+- **Second backend pass.** Written on a machine without FastAPI. The service tests pass there, and the route tests in `tests/test_pathways_api.py` and `tests/test_survey.py` were executed against a small stand-in for FastAPI, not FastAPI itself: the next CI run is their first real run. The frontend's generated contracts must be regenerated for the new fields (`python scripts/export_pathways_contract.py` and `python scripts/export_survey_contract.py` from `backend`).
 - **Never run.** The Playwright specs in `frontend/e2e/`; `scripts/build_bls.py` on the real BLS spreadsheets; `scripts/check_models.py` or any other call against a real model server, so how often a real model's reply is rejected is unknown; the embedder download in step 9; the install commands above on Windows.
 
 ## Privacy and data

@@ -1,5 +1,5 @@
 {
-  "version": "careerquest-survey-1.0",
+  "version": "careerquest-survey-1.1",
   "title": "Find your direction",
   "sections": [
     {
@@ -59,7 +59,8 @@
         "Education": 3,
         "Business": 1,
         "Law": 1,
-        "Military": 1
+        "Military": 1,
+        "Arts": 1
       }
     },
     {
@@ -105,7 +106,11 @@
         "Business": 1,
         "Education": 1,
         "Trades": 1,
-        "Political": 1
+        "Political": 1,
+        "Technology": 1,
+        "Engineering": 1,
+        "Science": 1,
+        "Arts": 1
       }
     },
     {
@@ -130,7 +135,11 @@
         "Business": 1,
         "Education": 1,
         "Trades": 1,
-        "Political": 1
+        "Political": 1,
+        "Technology": 1,
+        "Engineering": 1,
+        "Science": 1,
+        "Arts": 1
       }
     },
     {
@@ -141,7 +150,9 @@
         "Business": 2,
         "Military": 2,
         "Trades": 1,
-        "Political": 1
+        "Political": 1,
+        "Engineering": 1,
+        "Technology": 1
       }
     },
     {
@@ -152,7 +163,10 @@
         "Law": 2,
         "Healthcare": 2,
         "Trades": 2,
-        "Business": 1
+        "Business": 1,
+        "Science": 2,
+        "Technology": 2,
+        "Engineering": 1
       }
     },
     {
@@ -162,7 +176,10 @@
       "weights": {
         "Business": 3,
         "Healthcare": 1,
-        "Political": 1
+        "Political": 1,
+        "Technology": 2,
+        "Science": 2,
+        "Engineering": 1
       }
     },
     {
@@ -172,7 +189,9 @@
       "weights": {
         "Trades": 3,
         "Military": 2,
-        "Healthcare": 1
+        "Healthcare": 1,
+        "Engineering": 3,
+        "Technology": 1
       }
     },
     {
@@ -180,7 +199,8 @@
       "section": "technical",
       "text": "I am interested in understanding the human body and how to support health.",
       "weights": {
-        "Healthcare": 4
+        "Healthcare": 4,
+        "Science": 1
       }
     },
     {
@@ -191,7 +211,8 @@
         "Law": 3,
         "Political": 2,
         "Education": 1,
-        "Business": 1
+        "Business": 1,
+        "Science": 1
       }
     },
     {
@@ -201,7 +222,34 @@
       "weights": {
         "Education": 4,
         "Business": 1,
-        "Military": 1
+        "Military": 1,
+        "Arts": 1
+      }
+    },
+    {
+      "id": "q31",
+      "section": "technical",
+      "text": "I enjoy figuring out how software, apps, or computer systems work, or making my own.",
+      "weights": {
+        "Technology": 4
+      }
+    },
+    {
+      "id": "q32",
+      "section": "technical",
+      "text": "I enjoy designing or building things and working out how to make them work better.",
+      "weights": {
+        "Engineering": 4,
+        "Trades": 1
+      }
+    },
+    {
+      "id": "q33",
+      "section": "technical",
+      "text": "I am curious about how the natural world works and enjoy experiments or research.",
+      "weights": {
+        "Science": 4,
+        "Healthcare": 1
       }
     },
     {
@@ -232,7 +280,10 @@
         "Business": 2,
         "Education": 2,
         "Trades": 1,
-        "Political": 1
+        "Political": 1,
+        "Arts": 2,
+        "Technology": 1,
+        "Engineering": 1
       }
     },
     {
@@ -252,7 +303,17 @@
       "weights": {
         "Trades": 3,
         "Healthcare": 1,
-        "Military": 1
+        "Military": 1,
+        "Engineering": 1,
+        "Arts": 1
+      }
+    },
+    {
+      "id": "q34",
+      "section": "personality",
+      "text": "I enjoy expressing ideas through writing, art, design, music, or performance.",
+      "weights": {
+        "Arts": 4
       }
     },
     {
@@ -386,6 +447,46 @@
         "Community organizing"
       ],
       "next_step": "Attend or watch a local public meeting and identify one issue you would like to understand."
+    },
+    {
+      "id": "Technology",
+      "description": "Build and run the software, data, and systems that people and organizations rely on.",
+      "examples": [
+        "Software development",
+        "Data analysis",
+        "IT support and security"
+      ],
+      "next_step": "Build something small, such as a script, a web page, or a data chart, and show it to someone who works in technology."
+    },
+    {
+      "id": "Engineering",
+      "description": "Design, test, and improve structures, machines, and products so that they work safely.",
+      "examples": [
+        "Civil engineering",
+        "Mechanical engineering",
+        "Drafting and design"
+      ],
+      "next_step": "Join a robotics, engineering, or build team, or ask an engineer what a normal project looks like."
+    },
+    {
+      "id": "Science",
+      "description": "Investigate how the natural and social world works through observation, experiments, and data.",
+      "examples": [
+        "Laboratory research",
+        "Environmental science",
+        "Psychology"
+      ],
+      "next_step": "Run a small investigation of your own, or ask a science teacher about research or lab opportunities."
+    },
+    {
+      "id": "Arts",
+      "description": "Create, design, perform, or communicate through words, images, sound, and media.",
+      "examples": [
+        "Graphic design",
+        "Writing and journalism",
+        "Music and performance"
+      ],
+      "next_step": "Make one piece of work you can show, and ask someone in the field for feedback on it."
     }
   ]
 }

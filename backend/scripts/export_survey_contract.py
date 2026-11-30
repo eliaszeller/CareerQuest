@@ -10,13 +10,17 @@ from export_character_contract import ts_type  # noqa: E402
 from app.schemas.survey import SurveyResult  # noqa: E402
 
 root = Path(__file__).resolve().parents[2]
+# --out DIR writes contract.ts and catalog.json there instead of into the frontend, for
+# example to hand a regenerated contract to whoever owns the frontend.
+target = (Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv
+          else root / "frontend/src/features/survey")
 schema = SurveyResult.model_json_schema(mode="serialization")
 defs = schema.pop("$defs", {})
 defs["SurveyResult"] = schema
 files = {
-    root / "frontend/src/features/survey/contract.ts": "// Generated from Pydantic. Do not edit.\n"
+    target / "contract.ts": "// Generated from Pydantic. Do not edit.\n"
     + "\n".join(f"export type {k} = {ts_type(v)};\n" for k, v in defs.items()),
-    root / "frontend/src/features/survey/catalog.json": (
+    target / "catalog.json": (
         root / "backend/app/data/survey.v1.json"
     ).read_text(encoding="utf-8"),
 }
@@ -25,6 +29,7 @@ for path, content in files.items():
         if not path.exists() or path.read_text(encoding="utf-8") != content:
             raise SystemExit(f"Stale survey contract: {path.name}")
     else:
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
 print("Survey contract and catalog match the backend." if "--check" in sys.argv
       else "Survey contract and catalog generated.")
