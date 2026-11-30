@@ -24,6 +24,7 @@ dev = [
 ]
 career = [
   "joblib==1.5.2",
+  "openpyxl==3.1.5",
   "scikit-learn==1.7.2",
 ]
 # Optional: use the fine-tuned embedder for resume matching (pulls in PyTorch).

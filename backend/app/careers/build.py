@@ -17,6 +17,8 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
+from app.careers.outlook import load_outlook
+
 ONET_VERSION = "31.0"
 SOURCE_NAME = f"O*NET {ONET_VERSION} Database"
 LICENSE_NAME = "CC BY 4.0"
@@ -161,8 +163,12 @@ def _number(value: str) -> float | None:
         return None
 
 
-def build_career_db(source: Path, target: Path) -> dict[str, int]:
-    """Build ``target`` atomically from ``source``. Returns row counts per table."""
+def build_career_db(source: Path, target: Path, bls_csv: Path | None = None) -> dict[str, int]:
+    """Build ``target`` atomically from ``source``. Returns row counts per table.
+
+    When ``bls_csv`` (the file written by scripts/build_bls.py) is given and exists, BLS pay
+    and outlook are loaded into ``occupation_outlook`` in the same build.
+    """
     openers = _index_source(source)
     target.parent.mkdir(parents=True, exist_ok=True)
     handle, temp_name = tempfile.mkstemp(suffix=".db", dir=target.parent)
@@ -173,6 +179,8 @@ def build_career_db(source: Path, target: Path) -> dict[str, int]:
         with closing(sqlite3.connect(temp)) as db:
             db.executescript(SCHEMA)
             counts = _load(db, openers)
+            if bls_csv is not None and bls_csv.is_file():
+                counts["occupation_outlook"] = load_outlook(db, bls_csv)
             db.commit()
         os.replace(temp, target)
         return counts

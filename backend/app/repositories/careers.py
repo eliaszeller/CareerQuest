@@ -5,9 +5,11 @@ from __future__ import annotations
 import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 
-from app.careers.families import CATEGORY_SOC_PREFIXES
+from app.careers.families import CATEGORY_SOC_PREFIXES, FIELD_SOC_PREFIXES
+from app.careers.outlook import OutlookRow
 from app.schemas.career import (
     REQUIRED_IMPORTANCE,
     DataSource,
@@ -36,6 +38,19 @@ def _posting(row: sqlite3.Row, score: float | None = None) -> PostingSummary:
 
 class CareerDataUnavailable(RuntimeError):
     """The career database has not been built yet."""
+
+
+@dataclass(frozen=True)
+class OccupationFacts:
+    """What a destination card needs for one occupation, in one query."""
+
+    soc: str
+    title: str
+    description: str
+    job_zone: int | None = None
+    outlook: OutlookRow | None = None
+    # (p25, median, p75) of posted salaries, when postings are built and at least 3 list pay.
+    postings_pay: tuple[float, float, float] | None = None
 
 
 def _like_escape(value: str) -> str:
@@ -267,3 +282,153 @@ class CareerRepository:
                     "HAVING MAX(hot) = 1 OR COUNT(DISTINCT soc) >= 3 ORDER BY name"
                 )
             ]
+
+    # --- Pathways: BLS outlook, field browse and related occupations with pay ---
+
+    @staticmethod
+    def _has_table(db: sqlite3.Connection, name: str) -> bool:
+        return db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)
+        ).fetchone() is not None
+
+    def has_outlook(self) -> bool:
+        with self._connect() as db:
+            return self._has_table(db, "occupation_outlook")
+
+    def outlook_source(self) -> DataSource | None:
+        with self._connect() as db:
+            meta = dict(db.execute("SELECT key, value FROM meta").fetchall())
+        if "bls_source" not in meta:
+            return None
+        return DataSource(
+            name=meta["bls_source"], version=meta.get("bls_version", ""),
+            license=meta["bls_license"], license_url=meta["bls_license_url"],
+            attribution=meta["bls_attribution"],
+        )
+
+    def all_occupations(self) -> tuple[int | None, float | None]:
+        """(median pay, projected growth %) for all occupations together, when BLS gave them."""
+        with self._connect() as db:
+            meta = dict(db.execute(
+                "SELECT key, value FROM meta WHERE key IN ('bls_all_median', 'bls_all_growth')"
+            ).fetchall())
+        median = int(meta["bls_all_median"]) if "bls_all_median" in meta else None
+        growth = float(meta["bls_all_growth"]) if "bls_all_growth" in meta else None
+        return median, growth
+
+    def facts(self, socs: list[str]) -> dict[str, OccupationFacts]:
+        """Title, description, job zone, BLS outlook and posted pay for each known code."""
+        if not socs:
+            return {}
+        marks = ",".join("?" for _ in socs)
+        with self._connect() as db:
+            result = {
+                r["soc"]: OccupationFacts(soc=r["soc"], title=r["title"],
+                                          description=r["description"], job_zone=r["job_zone"])
+                for r in db.execute(
+                    f"SELECT soc, title, description, job_zone FROM occupations "
+                    f"WHERE soc IN ({marks})", socs)
+            }
+            outlook: dict[str, OutlookRow] = {}
+            if self._has_table(db, "occupation_outlook"):
+                for r in db.execute(
+                        f"SELECT * FROM occupation_outlook WHERE soc IN ({marks})", socs):
+                    outlook[r["soc"]] = OutlookRow(
+                        soc6=r["soc6"], title=result[r["soc"]].title,
+                        employment=r["employment"], growth_pct=r["growth_pct"],
+                        annual_openings=r["annual_openings"], median=r["median"], p10=r["p10"],
+                        p25=r["p25"], p75=r["p75"], p90=r["p90"],
+                        top_coded=bool(r["top_coded"]), education=r["education"],
+                        experience=r["experience"], training=r["training"],
+                        wage_year=r["wage_year"],
+                    )
+            posted: dict[str, tuple[float, float, float]] = {}
+            if self._has_table(db, "occupation_market"):
+                for r in db.execute(
+                        f"SELECT soc, salary_p25, salary_median, salary_p75 FROM "
+                        f"occupation_market WHERE salary_median IS NOT NULL AND soc IN ({marks})",
+                        socs):
+                    posted[r["soc"]] = (r["salary_p25"], r["salary_median"], r["salary_p75"])
+        return {
+            soc: OccupationFacts(soc=soc, title=fact.title, description=fact.description,
+                                 job_zone=fact.job_zone, outlook=outlook.get(soc),
+                                 postings_pay=posted.get(soc))
+            for soc, fact in result.items()
+        }
+
+    def field_socs(self, field: str, limit: int = 60) -> list[str]:
+        """A browse field's occupations, biggest median pay x openings first.
+
+        Without BLS data there is nothing to rank by, so the order falls back to job zone
+        and title, as in ``explore``.
+        """
+        prefixes = FIELD_SOC_PREFIXES[field]
+        clause = " OR ".join("o.soc LIKE ?" for _ in prefixes)
+        params = [f"{prefix}%" for prefix in prefixes] + [limit]
+        with self._connect() as db:
+            if self._has_table(db, "occupation_outlook"):
+                rows = db.execute(
+                    f"SELECT o.soc FROM occupations o LEFT JOIN occupation_outlook k "
+                    f"ON k.soc = o.soc WHERE {clause} "
+                    "ORDER BY (k.median * k.annual_openings) IS NULL, "
+                    "k.median * k.annual_openings DESC, o.title LIMIT ?", params).fetchall()
+            else:
+                rows = db.execute(
+                    f"SELECT o.soc FROM occupations o WHERE {clause} "
+                    "ORDER BY o.job_zone IS NULL, o.job_zone, o.title LIMIT ?", params
+                ).fetchall()
+        return [r[0] for r in rows]
+
+    def general_socs(self, limit: int = 200) -> list[str]:
+        """Occupations paying above the all-occupation median, most openings first.
+
+        Uses BLS's own all-occupations median when the CSV has it, otherwise the middle
+        of the occupation medians we hold. Empty when BLS data is not loaded.
+        """
+        with self._connect() as db:
+            if not self._has_table(db, "occupation_outlook"):
+                return []
+            floor = db.execute("SELECT value FROM meta WHERE key = 'bls_all_median'").fetchone()
+            if floor is not None:
+                threshold = float(floor[0])
+            else:
+                medians = [r[0] for r in db.execute(
+                    "SELECT median FROM occupation_outlook WHERE median IS NOT NULL "
+                    "ORDER BY median")]
+                if not medians:
+                    return []
+                threshold = float(medians[len(medians) // 2])
+            rows = db.execute(
+                "SELECT k.soc FROM occupation_outlook k JOIN occupations o ON o.soc = k.soc "
+                "WHERE k.median > ? AND k.annual_openings IS NOT NULL "
+                "ORDER BY k.annual_openings DESC, o.title LIMIT ?", (threshold, limit)
+            ).fetchall()
+        return [r[0] for r in rows]
+
+    def by_job_zone(self, max_zone: int, limit: int) -> list[str]:
+        """Fallback list when there is no BLS data: occupations up to a job zone, by title."""
+        with self._connect() as db:
+            rows = db.execute(
+                "SELECT soc FROM occupations WHERE job_zone IS NOT NULL AND job_zone <= ? "
+                "ORDER BY title LIMIT ?", (max_zone, limit)).fetchall()
+        return [r[0] for r in rows]
+
+    def related_socs(self, soc: str, limit: int = 20) -> list[str]:
+        """O*NET related occupations, closest first."""
+        with self._connect() as db:
+            rows = db.execute(
+                "SELECT r.related_soc FROM related r JOIN occupations o ON o.soc = r.related_soc "
+                "WHERE r.soc = ? ORDER BY r.rank LIMIT ?", (soc, limit)).fetchall()
+        return [r[0] for r in rows]
+
+    def related_with_pay(self, soc: str, min_median: int, limit: int = 3) -> list[str]:
+        """Related occupations whose BLS median pay is at least ``min_median``."""
+        with self._connect() as db:
+            if not self._has_table(db, "occupation_outlook"):
+                return []
+            rows = db.execute(
+                "SELECT r.related_soc FROM related r "
+                "JOIN occupation_outlook k ON k.soc = r.related_soc "
+                "WHERE r.soc = ? AND k.median >= ? ORDER BY r.rank LIMIT ?",
+                (soc, min_median, limit)).fetchall()
+        return [r[0] for r in rows]

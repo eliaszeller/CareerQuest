@@ -11,4 +11,4 @@ test:
 	cd frontend && npm run test:unit
 
 career-data:
-	cd backend && python scripts/download_onet.py && python scripts/build_career_db.py
+	cd backend && python scripts/setup_data.py

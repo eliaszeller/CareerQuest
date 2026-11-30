@@ -1,0 +1,5 @@
+soc6,title,employment,growth_pct,annual_openings,median,p10,p25,p75,p90,top_coded,education,experience,training,wage_year
+00-0000,"Total, all occupations (TEST VALUES ONLY)",1000000,4.0,100000,50000,30000,38000,70000,100000,0,,,,2024
+15-2051,Data Scientists (TEST VALUES ONLY),200000,30.0,20000,110000,60000,80000,140000,180000,0,Bachelor's degree,None,None,2024
+29-1141,Registered Nurses (TEST VALUES ONLY),3000000,6.0,190000,90000,65000,75000,105000,130000,0,Bachelor's degree,None,None,2024
+47-2111,Electricians (TEST VALUES ONLY),800000,11.0,80000,62000,40000,48000,80000,105000,0,High school diploma or equivalent,None,Apprenticeship,2024
