@@ -10,6 +10,22 @@ const SOURCES = [
     credit: "This page includes information from the O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Used under the CC BY 4.0 license. O*NET® is a trademark of USDOL/ETA. CareerQuest has modified all or some of this information. USDOL/ETA has not approved, endorsed, or tested these modifications.",
   },
   {
+    name: "BLS Employment Projections and Occupational Employment and Wage Statistics",
+    by: "U.S. Bureau of Labor Statistics (BLS)",
+    url: "https://www.bls.gov/emp/tables.htm",
+    license: "Public domain", licenseUrl: "https://www.bls.gov/bls/linksite.htm",
+    use: "National pay percentiles, projected growth, yearly openings, and the typical education, experience and training needed to enter each occupation.",
+    credit: "Pay, outlook and entry-education figures come from the U.S. Bureau of Labor Statistics: Employment Projections Table 1.2 and the national Occupational Employment and Wage Statistics file. BLS data is in the public domain. BLS does not publish wages above a cap, so the highest figures are shown as “at least”.",
+  },
+  {
+    name: "Trends in College Pricing and Student Aid 2025",
+    by: "College Board",
+    url: "https://research.collegeboard.org/trends/college-pricing",
+    license: "Cited figures", licenseUrl: "",
+    use: "Published 2025–26 yearly tuition and fees by type of college, and room and board, used to price each trail.",
+    credit: "College cost figures are cited from College Board, Trends in College Pricing and Student Aid 2025. They are average published (sticker) prices before financial aid, not what any one student pays. Graduate, professional and certificate costs have no single published average and are shown as estimated ranges.",
+  },
+  {
     name: "LinkedIn Job Postings (2023 - 2024)",
     by: "arshkon, on Kaggle",
     url: "https://www.kaggle.com/datasets/arshkon/linkedin-job-postings",
@@ -39,13 +55,13 @@ export function Sources({ onBack }: { onBack: () => void }) {
   return <main id="main" className="cq-sources">
     <button className="back-button" type="button" onClick={onBack}>← Back</button>
     <h1>Data sources and credits</h1>
-    <p>CareerQuest grounds its career facts in the public data below. Explanations are written by a model running on this computer from those facts only, and each point links to the facts it uses. Your résumé text is never stored.</p>
+    <p>CareerQuest grounds its career facts in the public data below. Explanations are written from those facts only, either by a language model or by a standard template, and each one says which. Each point links to the facts it uses. When the class model server is used, the app tells you what is sent before the first request. Your résumé text is never stored.</p>
     {SOURCES.map((source) => <section key={source.name} aria-labelledby={`src-${source.name}`}>
       <h2 id={`src-${source.name}`}><a href={source.url} target="_blank" rel="noreferrer">{source.name}</a></h2>
       <p className="cq-sources-meta">{source.by} · {source.licenseUrl ? <a href={source.licenseUrl} target="_blank" rel="noreferrer">{source.license}</a> : source.license}</p>
       <p><strong>Used for:</strong> {source.use}</p>
       <blockquote>{source.credit}</blockquote>
     </section>)}
-    <p className="cq-market-note">Educational guidance, not a guarantee of career outcomes. Pay figures describe posted salaries, not offers.</p>
+    <p className="cq-market-note">Educational guidance, not a guarantee of career outcomes. Pay figures describe national wages or posted salaries, not offers.</p>
   </main>;
 }

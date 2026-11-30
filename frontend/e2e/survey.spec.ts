@@ -45,6 +45,7 @@ test("survey preserves responses, shows seven directions, and supports review", 
   await page.getByRole("checkbox", { name: /reviewed my character/ }).check();
   await page.getByRole("button", { name: /Confirm my character/ }).click();
   await page.getByRole("button", { name: /Use this character/ }).click();
-  await expect(page.getByRole("heading", { name: "Choose your quest." })).toBeVisible();
-  await expect(page.getByText("Instructional Designer", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Choose your destination." })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Education", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { name: "Education careers" })).toBeVisible();
 });

@@ -11,4 +11,13 @@ describe("Sources", () => {
     expect(screen.getByText(/USDOL\/ETA has not approved, endorsed, or tested/)).toBeInTheDocument();
     expect(screen.getByText(/not redistributed/)).toBeInTheDocument();
   });
+
+  it("credits BLS and College Board with their terms", () => {
+    render(<Sources onBack={vi.fn()} />);
+    expect(screen.getByRole("link", { name: /BLS Employment Projections/ })).toHaveAttribute("href", "https://www.bls.gov/emp/tables.htm");
+    expect(screen.getByRole("link", { name: "Public domain" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Trends in College Pricing and Student Aid 2025" })).toBeInTheDocument();
+    expect(screen.getByText(/Cited figures/)).toBeInTheDocument();
+    expect(screen.getByText(/sticker\) prices before financial aid/)).toBeInTheDocument();
+  });
 });
