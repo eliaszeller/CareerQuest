@@ -90,13 +90,37 @@ export function formatStart(years: Years): string {
   return `In about ${formatYears(years)}`;
 }
 
-/** Accepts "80000", "80,000", "$80k". Returns undefined for anything that is not a positive amount. */
+/** The yearly pay range the API accepts a target in, narrowed to amounts that make sense as a salary. */
+export const SALARY_MIN = 1_000;
+export const SALARY_MAX = 2_000_000;
+
+/** The amount typed, whatever its size ("80k", "$80,000", "80000", "-5"), or null when it is not a number. */
+function readAmount(text: string): number | null {
+  const cleaned = text.normalize("NFKC").trim().toLowerCase().replace(/[$,\s]/g, "");
+  const match = /^(-?)(\d+(?:\.\d+)?)(k?)$/.exec(cleaned);
+  if (!match) return null;
+  const value = Number(match[2]) * (match[3] ? 1000 : 1) * (match[1] ? -1 : 1);
+  return Number.isFinite(value) ? Math.round(value) : null;
+}
+
+/** A yearly pay target we can send, or undefined for anything else. See salaryProblem for the reason. */
 export function parseSalary(text: string): number | undefined {
-  const cleaned = text.trim().toLowerCase().replace(/[$,\s]/g, "");
-  const match = /^(\d+(?:\.\d+)?)(k)?$/.exec(cleaned);
-  if (!match) return undefined;
-  const value = Math.round(Number(match[1]) * (match[2] ? 1000 : 1));
-  return value >= 1000 && value <= 2_000_000 ? value : undefined;
+  const value = readAmount(text);
+  return value !== null && value >= SALARY_MIN && value <= SALARY_MAX ? value : undefined;
+}
+
+/** Why the typed pay target will not be used, in words for the student. Null when it is blank or fine. */
+export function salaryProblem(text: string): string | null {
+  if (!text.trim()) return null;
+  const value = readAmount(text);
+  if (value === null) return "Use numbers only, like 80,000 or 80k.";
+  if (value < 0) return "A pay goal can’t be negative. Enter a yearly amount, like 80,000.";
+  if (value === 0) return "Enter an amount above zero, like 80,000, or leave this blank.";
+  if (value > SALARY_MAX) return `We can check goals up to ${formatMoney(SALARY_MAX)} a year.`;
+  if (value >= SALARY_MIN) return null;
+  return value <= 200
+    ? `This is a yearly amount. ${formatMoney(value)} an hour, full time, is about ${formatMoney(value * 2080)} a year.`
+    : `That’s under ${formatMoney(SALARY_MIN)} a year. Enter a yearly amount, like 80,000.`;
 }
 
 export function formatSalaryInput(text: string): string {
@@ -307,20 +331,59 @@ export function nextCourseId(courses: Course[]): string {
   return `C${Math.max(0, ...used) + 1}`;
 }
 
-function courseKey(course: Course): string {
-  return `${(course.code ?? "").trim().toLowerCase()}|${course.title.trim().toLowerCase()}`;
+export const MAX_COURSES = 40;
+
+function codeKey(course: Course): string {
+  return (course.code ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+function titleKey(course: Course): string {
+  return course.title.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-/** Add newly read courses to the list, skipping repeats and keeping ids unique. */
-export function mergeCourses(current: Course[], incoming: Course[]): Course[] {
+export type CourseMerge = {
+  courses: Course[];
+  added: number;
+  /** Already on the list (same course code, or same title when there is no code): left as it was. */
+  repeated: number;
+  /** Did not fit in the MAX_COURSES rows a list can hold. */
+  overLimit: number;
+};
+
+/**
+ * Add newly read courses to the list. A course that is already there keeps the row the student
+ * has (with any corrections and the "required" tick), so reading the same list twice adds nothing.
+ */
+export function addCourses(current: Course[], incoming: Course[]): CourseMerge {
   const merged = [...current];
-  const seen = new Set(current.map(courseKey));
+  const codes = new Set(current.map(codeKey).filter(Boolean));
+  const titles = new Set(current.map(titleKey));
+  let repeated = 0;
+  let overLimit = 0;
   for (const course of incoming) {
-    if (!course.title.trim() || seen.has(courseKey(course)) || merged.length >= 40) continue;
-    seen.add(courseKey(course));
+    if (!course.title.trim()) continue;
+    const code = codeKey(course);
+    if (code ? codes.has(code) : titles.has(titleKey(course))) { repeated += 1; continue; }
+    if (merged.length >= MAX_COURSES) { overLimit += 1; continue; }
+    if (code) codes.add(code);
+    titles.add(titleKey(course));
     merged.push({ ...course, id: merged.some((item) => item.id === course.id) ? nextCourseId(merged) : course.id });
   }
-  return merged;
+  return { courses: merged, added: merged.length - current.length, repeated, overLimit };
+}
+
+export function mergeCourses(current: Course[], incoming: Course[]): Course[] {
+  return addCourses(current, incoming).courses;
+}
+
+/**
+ * The part of a pasted list that fits in one request, cut at the end of a line so no course is
+ * split in half, with how much was left out. Nothing is ever cut without the screen saying so.
+ */
+export function fitCourseText(text: string, limit: number): { text: string; cutCharacters: number; cutLines: number } {
+  if (text.length <= limit) return { text, cutCharacters: 0, cutLines: 0 };
+  const lineEnd = text.lastIndexOf("\n", limit);
+  const end = lineEnd > 0 ? lineEnd : limit;
+  return { text: text.slice(0, end), cutCharacters: text.length - end, cutLines: text.slice(end).split("\n").filter((line) => line.trim()).length };
 }
 
 /** Rows ready to send: blank titles dropped, text trimmed, impossible credits removed. */
@@ -357,7 +420,7 @@ export function toSavedCheckin(term: string, loadCredits: number, courses: Cours
     if (title) picks.push({ title, verdict: pick.verdict });
   }
   const schedule = advice.schedule.ids.map(name).filter((title): title is string => title !== null);
-  return { term: term.trim(), saved_at: now.toISOString(), load_credits: loadCredits, picks, schedule };
+  return { term: term.trim().replace(/\s+/g, " "), saved_at: now.toISOString(), load_credits: loadCredits, picks, schedule };
 }
 
 /** A sensible guess at the term a student is planning for, given today's date. */

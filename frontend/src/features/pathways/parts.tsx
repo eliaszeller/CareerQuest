@@ -1,6 +1,9 @@
 // Small pieces shared by the pathways screens.
-import { RATINGS, VERDICTS } from "./model";
+import { useEffect, useRef, type ReactNode } from "react";
+import type { PathwaysError } from "./api";
 import type { Rating, Verdict } from "./contract";
+import { useSlow, type Action, type Load } from "./hooks";
+import { RATINGS, VERDICTS } from "./model";
 
 const STEPS = [
   { id: "character", label: "Character" },
@@ -53,10 +56,67 @@ export function WrittenBy({ generatedBy, model }: { generatedBy: "model" | "temp
   </p>;
 }
 
-export function DataNotBuilt() {
-  return <div className="pw-state pw-state-warning" role="alert">
-    <h2>Career data isn’t built on this computer yet.</h2>
-    <p>CareerQuest needs its occupation data before it can list careers or trails. From the <code>backend</code> folder, run <code>python scripts/setup_data.py</code>, restart the backend, then reload this page.</p>
-    <p>If the backend isn’t running at all, start it first. Your character is still here.</p>
+/** What went wrong with a request, in words for the student. `doing` reads like "looking up careers". */
+export function problemText(error: PathwaysError, doing: string): { title: string; detail: string } {
+  switch (error.kind) {
+    case "network":
+      return { title: "We can’t reach the CareerQuest server.", detail: "Check that you’re online. If you run CareerQuest on your own computer, check that the backend is started. Nothing you’ve entered is lost." };
+    case "timeout":
+      return { title: "We can’t reach the CareerQuest server.", detail: "It didn’t answer within 20 seconds, so we stopped waiting. Nothing you’ve entered is lost." };
+    case "not_built":
+      return { title: "Career data isn’t built on this computer yet.", detail: "CareerQuest needs its occupation data before it can answer. Ask whoever set it up to build the data, then try again." };
+    case "not_found":
+      return { title: "We can’t find this career in the career data.", detail: "It may have been renamed or removed when the data was updated. Pick another destination to carry on." };
+    case "cancelled":
+      return { title: "Stopped.", detail: `We stopped ${doing}. Nothing was changed.` };
+    default:
+      return { title: `Something went wrong while ${doing}.`, detail: "The server’s answer wasn’t one we could use. Trying again often fixes it." };
+  }
+}
+
+/** A failed load, with the way out: try again, or pick another career when this one is gone. */
+export function Problem({ error, doing, onRetry, onPickAnother }: { error: PathwaysError; doing: string; onRetry: () => void; onPickAnother?: () => void }) {
+  const { title, detail } = problemText(error, doing);
+  const retry = useRef<HTMLButtonElement>(null);
+  // If focus was on a control that has just gone (Cancel, usually), pick it up here instead of losing it.
+  useEffect(() => { if (document.activeElement === document.body) retry.current?.focus({ preventScroll: true }); }, []);
+  return <div className={error.kind === "cancelled" ? "pw-state" : "pw-state pw-state-warning"} role="alert">
+    <h2>{title}</h2>
+    {error.kind === "not_built"
+      ? <p>CareerQuest needs its occupation data before it can list careers or trails. From the <code>backend</code> folder, run <code>python scripts/setup_data.py</code>, restart the backend, then try again. Nothing you’ve entered is lost.</p>
+      : <p>{detail}</p>}
+    <div className="pw-inline-actions">
+      {error.kind === "not_found" && onPickAnother && <button type="button" className="primary-button" onClick={onPickAnother}>Pick another destination</button>}
+      <button ref={retry} type="button" className="text-button" onClick={onRetry}>Try again</button>
+    </div>
   </div>;
+}
+
+/** The line shown while a load is in flight. Cancel appears once the wait is long enough to notice. */
+export function Waiting({ load, children }: { load: Pick<Load<unknown>, "status" | "cancel">; children: ReactNode }) {
+  const slow = useSlow(load.status === "loading");
+  return <div className="pw-state pw-waiting">
+    <p role="status">{children}</p>
+    {slow && <button type="button" className="text-button" onClick={load.cancel}>Cancel</button>}
+  </div>;
+}
+
+/**
+ * A primary button that starts a request. While it runs the button stays focusable (so keyboard
+ * focus is not dropped) but ignores clicks, and Cancel appears beside it after a moment.
+ */
+export function ActionButton({ action, busyLabel, disabled = false, onClick, children }: { action: Pick<Action, "busy" | "cancel">; busyLabel: string; disabled?: boolean; onClick: () => void; children: ReactNode }) {
+  const button = useRef<HTMLButtonElement>(null);
+  const wasBusy = useRef(false);
+  const slow = useSlow(action.busy);
+  useEffect(() => {
+    // Focus sat on Cancel, which has just gone: hand it back to the button it belonged to.
+    if (wasBusy.current && !action.busy && document.activeElement === document.body) button.current?.focus({ preventScroll: true });
+    wasBusy.current = action.busy;
+  }, [action.busy]);
+  return <>
+    <button ref={button} type="button" className="primary-button" disabled={disabled && !action.busy} aria-disabled={action.busy || undefined}
+      onClick={() => { if (!action.busy) onClick(); }}>{action.busy ? busyLabel : children}</button>
+    {slow && <button type="button" className="text-button" onClick={action.cancel}>Cancel</button>}
+  </>;
 }

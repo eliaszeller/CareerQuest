@@ -165,14 +165,14 @@ export function CharacterBuilder({ profile, step, resumeFirst, onChange, onStep,
     finally { if (!controller.signal.aborted) setBusy(false); }
   };
   return <main id="main" className="cq-builder">
-    <div className="cq-topline"><button className="back-button" type="button" disabled={busy || !!editing.length} onClick={onBack}>← Back to options</button><span className="cq-session"><i /> Private draft · this page only</span></div>
+    <div className="cq-topline"><button className="back-button" type="button" disabled={busy || !!editing.length} onClick={onBack}>← Back to options</button><span className="cq-session"><i /> Private draft · this tab only</span></div>
     <div className="cq-layout">
       <aside className="cq-sidebar">
         <p className="kicker">Character creation</p><h2>A little about you.<br /><em>A world to explore.</em></h2>
         <p>You don’t need a perfect résumé—or a plan. Start with what makes you, you.</p>
         <ol className="cq-steps" aria-label="Character building steps">{steps.map((label, index) => <li key={label}><button type="button" disabled={busy || !!editing.length} aria-current={step === index ? "step" : undefined} className={step === index ? "active" : ""} onClick={() => go(index)}><span>{String(index + 1).padStart(2, "0")}</span><strong>{label}</strong>{index < step && <i aria-hidden="true">✓</i>}</button></li>)}</ol>
         <div className="cq-passport"><div className="cq-passport-top"><span>YOUR PATHFINDER</span><span aria-hidden="true">✦</span></div><div className="cq-monogram" aria-hidden="true">{profile.name.trim().slice(0, 1).toUpperCase() || "?"}</div><h3>{profile.name.trim() || "Your story starts here"}</h3><p>{profile.life_stage ? stages[profile.life_stage] : "Every starting point belongs"}</p><div className="cq-passport-stats"><span><b>{profile.entries.length}</b> story pieces</span><span><b>{touched}</b> areas explored</span></div><small>This is a snapshot, not a score.</small></div>
-        <p className="cq-privacy-note">Your draft stays in memory while you navigate. Refreshing or closing this page clears it. You can download your confirmed profile at the end.</p>
+        <p className="cq-privacy-note">Your draft is kept in this browser tab, so a refresh won’t lose it. Closing the tab clears it. You can download your confirmed profile at the end.</p>
       </aside>
       <div className="cq-workspace">
         <div className="cq-heading"><p className="kicker">Step {step + 1} of 4 <span>· {step === 0 ? "Start anywhere" : step === 3 ? "You’re in control" : "All sections optional"}</span></p><h1 ref={heading} tabIndex={-1}>{["Meet your next chapter.", "More than a résumé.", "Follow your curiosity.", "Make it yours."][step]}</h1><p>{[

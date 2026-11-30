@@ -2,6 +2,7 @@ import type { Page, Route } from "@playwright/test";
 
 // Contract-shaped answers for /api/v1/pathways/** (see docs/pathways-design.md), so these specs
 // do not depend on careers.db or a model server. Everything else still hits the real backend.
+// Every field the real API sends is here, nulls included: the app checks the shape of each reply.
 const source = { name: "BLS Employment Projections and OEWS", version: "2024", license: "Public domain", license_url: "", attribution: "Pay and outlook: U.S. Bureau of Labor Statistics (public domain)." };
 const money = (low: number, high = low) => ({ low, high });
 const years = (low: number, high = low) => ({ low, high });
@@ -16,43 +17,43 @@ export const nurse = {
 export const physician = {
   soc: "29-1216.00", title: "General Internal Medicine Physicians", summary: "Diagnose and treat adults' illnesses.",
   education: { level: "doctoral_professional", label: "Doctoral or professional degree", source: "bls" },
-  pay: { p10: 82120, p25: 133680, median: 239200, top_coded: true, source: "bls", year: 2024 },
+  pay: { p10: 82120, p25: 133680, median: 239200, p75: null, p90: null, top_coded: true, source: "bls", year: 2024 },
   outlook: null, fit: { score: 55, reasons: [] }, salary_check: null,
 };
 const stateNote = "Rules vary by state: confirm with your state board.";
 const fourYear = [
-  { study: "community_college_start", label: "Start at a community college", tuition: money(32200), living: money(27800), estimate: false },
-  { study: "public_in_state", label: "In-state public", tuition: money(47800), living: money(55600), estimate: false },
-  { study: "public_out_of_state", label: "Out-of-state public", tuition: money(127520), living: money(55600), estimate: false },
-  { study: "private_nonprofit", label: "Private", tuition: money(180000), living: money(55600), estimate: false },
+  { study: "community_college_start", label: "Start at a community college", tuition: money(32200), living: money(27800), estimate: false, note: null },
+  { study: "public_in_state", label: "In-state public", tuition: money(47800), living: money(55600), estimate: false, note: null },
+  { study: "public_out_of_state", label: "Out-of-state public", tuition: money(127520), living: money(55600), estimate: false, note: null },
+  { study: "private_nonprofit", label: "Private", tuition: money(180000), living: money(55600), estimate: false, note: null },
 ];
 export const trails = [
   { id: "green", rating: "green", name: "Associate degree first, then bridge", tagline: "Become an RN with a two-year degree, then finish the bachelor's while working.", generic: false,
     stages: [
-      { kind: "school", label: "Associate degree in nursing", years: years(2.5, 3), paid: false },
+      { kind: "school", label: "Associate degree in nursing", years: years(2.5, 3), paid: false, note: null },
       { kind: "exam", label: "NCLEX-RN exam", years: years(0), paid: false, note: stateNote },
-      { kind: "work", label: "Work as an RN while finishing the bachelor's", years: years(1.5, 2), paid: true },
+      { kind: "work", label: "Work as an RN while finishing the bachelor's", years: years(1.5, 2), paid: true, note: null },
     ],
     years_to_start: years(2.5, 3), workload: "About 12 credits a term.", pros: ["Paid nursing work sooner"], cons: ["More total years in school"], best_for: "Students who need to earn while they study.",
-    costs: [{ study: "public_in_state", label: "In-state public", tuition: money(21000, 30000), living: money(0), estimate: true }] },
+    costs: [{ study: "public_in_state", label: "In-state public", tuition: money(21000, 30000), living: money(0), estimate: true, note: null }] },
   { id: "blue", rating: "blue", name: "Four-year nursing degree (BSN)", tagline: "The standard full-time route.", generic: false,
     stages: [
-      { kind: "school", label: "Bachelor of Science in Nursing", years: years(4), paid: false },
+      { kind: "school", label: "Bachelor of Science in Nursing", years: years(4), paid: false, note: null },
       { kind: "exam", label: "NCLEX-RN exam", years: years(0), paid: false, note: stateNote },
       { kind: "licence", label: "State RN licence", years: years(0), paid: false, note: stateNote },
     ],
     years_to_start: years(4), workload: "About 15 credits a term.", pros: ["Meets every employer's degree requirement"], cons: ["Four years before nursing pay"], best_for: "Students who can study full time.", costs: fourYear },
   { id: "black", rating: "black", name: "Accelerated BSN", tagline: "A compressed, competitive program.", generic: true,
-    stages: [{ kind: "school", label: "Accelerated nursing degree", years: years(3, 3.5), paid: false }],
+    stages: [{ kind: "school", label: "Accelerated nursing degree", years: years(3, 3.5), paid: false, note: null }],
     years_to_start: years(3, 3.5), workload: "18 or more credits a term, including summers.", pros: ["Fastest way to nursing pay"], cons: ["Little slack if a term goes badly"], best_for: "Students with strong grades.", costs: fourYear },
 ];
 const courses = [
-  { id: "C1", code: "BIOL 201", title: "Human Anatomy", credits: 4, required: false },
-  { id: "C2", code: "ENGL 102", title: "College Writing II", credits: 3, required: false },
-  { id: "C3", code: "HIST 210", title: "World History", credits: 3, required: false },
+  { id: "C1", code: "BIOL 201", title: "Human Anatomy", credits: 4, details: null, required: false },
+  { id: "C2", code: "ENGL 102", title: "College Writing II", credits: 3, details: null, required: false },
+  { id: "C3", code: "HIST 210", title: "World History", credits: 3, details: null, required: false },
 ];
 
-type AdviseBody = { courses: Array<{ id: string; title: string; credits?: number; required: boolean }>; load_credits: number };
+type AdviseBody = { courses: Array<{ id: string; title: string; credits: number | null; required: boolean }>; load_credits: number };
 
 export async function mockPathways(page: Page) {
   await page.route("**/api/v1/pathways/**", async (route: Route) => {

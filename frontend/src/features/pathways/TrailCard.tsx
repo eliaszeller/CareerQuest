@@ -44,8 +44,8 @@ export function TrailCard({ trail, study, selected, onSelect }: { trail: Trail; 
     <h4>Stages</h4>
     <StageList trail={trail} />
     <div className="pw-proscons">
-      <div><h4>What helps</h4><ul>{trail.pros.map((item) => <li key={item}>{item}</li>)}</ul></div>
-      <div><h4>What it costs you</h4><ul>{trail.cons.map((item) => <li key={item}>{item}</li>)}</ul></div>
+      <div><h4>What helps</h4><ul>{trail.pros.map((item, index) => <li key={index}>{item}</li>)}</ul></div>
+      <div><h4>What it costs you</h4><ul>{trail.cons.map((item, index) => <li key={index}>{item}</li>)}</ul></div>
     </div>
     <p className="pw-best"><strong>Best for:</strong> {trail.best_for}</p>
     <button type="button" className="pw-choose" aria-pressed={selected} onClick={onSelect}>

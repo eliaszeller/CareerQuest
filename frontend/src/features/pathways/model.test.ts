@@ -3,8 +3,8 @@ import { emptyProfile, type CharacterProfile } from "../character/model";
 import type { Course, Pay } from "./contract";
 import {
   availableStudy, buildProfileText, cleanCourses, costFor, costView, creditTotal, formatK, formatMoneyRange, formatSalaryInput, formatStart, formatYears, medianPay,
-  mergeCourses, nextCourseId, parseCompleted, parseSalary, payLadder, profileSkills, sinceLastCheckin, suggestTerm, surveyScores, toPathChoice,
-  toQuestPlan, toSavedCheckin, totalCost,
+  addCourses, fitCourseText, MAX_COURSES, mergeCourses, nextCourseId, parseCompleted, parseSalary, payLadder, profileSkills, SALARY_MAX, SALARY_MIN, salaryProblem,
+  sinceLastCheckin, suggestTerm, surveyScores, toPathChoice, toQuestPlan, toSavedCheckin, totalCost,
 } from "./model";
 import { blueTrail, courseAdvice, courseList, greenTrail, nurseCard, physicianCard } from "./testData";
 
@@ -35,6 +35,31 @@ describe("money, time and salary input", () => {
     expect(parseSalary("12")).toBeUndefined();
     expect(formatSalaryInput("80000")).toBe("80,000");
     expect(formatSalaryInput("lots")).toBe("lots");
+  });
+
+  it("accepts a pay target however it is written", () => {
+    for (const text of ["80k", "80K", "$80,000", "80000", " 80 000 ", "$80k", "80,000.00", "８００００"]) {
+      expect(parseSalary(text)).toBe(80000);
+      expect(salaryProblem(text)).toBeNull();
+    }
+    expect(parseSalary("1000")).toBe(SALARY_MIN);
+    expect(parseSalary("2,000,000")).toBe(SALARY_MAX);
+    expect(parseSalary("2000k")).toBe(SALARY_MAX);
+    expect(salaryProblem("")).toBeNull();
+    expect(salaryProblem("   ")).toBeNull();
+  });
+
+  it("rejects and explains amounts it will not send", () => {
+    const rejected: Array<[string, RegExp]> = [
+      ["0", /above zero/], ["0.00", /above zero/], ["-5", /can’t be negative/], ["-80,000", /can’t be negative/],
+      ["lots", /numbers only/], ["80K/yr", /numbers only/], ["1e9", /numbers only/], ["1.5m", /numbers only/], ["eighty thousand", /numbers only/], ["80,000 dollars", /numbers only/],
+      ["2000001", /up to \$2,000,000/], ["9999999999", /up to \$2,000,000/], ["2001k", /up to \$2,000,000/],
+      ["999", /under \$1,000 a year/], ["25", /\$25 an hour, full time, is about \$52,000 a year/],
+    ];
+    for (const [text, reason] of rejected) {
+      expect(parseSalary(text)).toBeUndefined();
+      expect(reason.test(salaryProblem(text) ?? "")).toBe(true);
+    }
   });
 });
 
@@ -146,6 +171,39 @@ describe("courses and check-ins", () => {
     expect(merged[2].title).toBe("General Chemistry");
     expect(nextCourseId([])).toBe("C1");
     expect(nextCourseId([{ id: "C7", code: null, title: "x", credits: null, details: null, required: false }, { id: "manual", code: null, title: "y", credits: null, details: null, required: false }])).toBe("C8");
+  });
+
+  it("adds nothing when the same list is read twice, and keeps the student's corrections", () => {
+    const edited = [{ ...courses[0], title: "Human Anatomy I", required: true }, courses[1]];
+    const again = addCourses(edited, courseList.courses);
+    expect(again).toMatchObject({ added: 0, repeated: 2, overLimit: 0 });
+    expect(again.courses).toEqual(edited);
+    const spaced = addCourses(edited, [{ ...courses[0], id: "C7", code: "biol-201", title: "Anatomy" }, { id: "C8", code: null, title: " college  writing ii ", credits: null, details: null, required: false }]);
+    expect(spaced).toMatchObject({ added: 0, repeated: 2 });
+    const more = addCourses(edited, [{ id: "C1", code: "CHEM 110", title: "General Chemistry", credits: 4, details: null, required: false }, { id: "C2", code: null, title: "   ", credits: null, details: null, required: false }]);
+    expect(more).toMatchObject({ added: 1, repeated: 0, overLimit: 0 });
+    expect(more.courses[2]).toMatchObject({ id: "C3", code: "CHEM 110" });
+  });
+
+  it("says how many courses did not fit in the list", () => {
+    const many = Array.from({ length: MAX_COURSES + 5 }, (_, index) => ({ id: `C${index + 1}`, code: `HIST ${100 + index}`, title: `History ${index}`, credits: 3, details: null, required: false }));
+    const full = addCourses([], many);
+    expect(full.courses).toHaveLength(MAX_COURSES);
+    expect(full).toMatchObject({ added: MAX_COURSES, repeated: 0, overLimit: 5 });
+    expect(addCourses(full.courses, many)).toMatchObject({ added: 0, repeated: MAX_COURSES, overLimit: 5 });
+  });
+
+  it("cuts an over-long paste at a line end and counts what was left out", () => {
+    expect(fitCourseText("BIOL 201\nENGL 102", 100)).toEqual({ text: "BIOL 201\nENGL 102", cutCharacters: 0, cutLines: 0 });
+    const lines = Array.from({ length: 10 }, (_, index) => `HIST ${100 + index} History ${index}`);
+    const text = lines.join("\n");
+    const fit = fitCourseText(text, 60);
+    expect(fit.text).toBe(lines.slice(0, 3).join("\n"));
+    expect(fit.cutLines).toBe(7);
+    expect(fit.cutCharacters).toBe(text.length - fit.text.length);
+    expect(fit.text.length).toBe(56);
+    expect(fitCourseText("x".repeat(50), 20)).toEqual({ text: "x".repeat(20), cutCharacters: 30, cutLines: 1 });
+    expect(fitCourseText(`${"x".repeat(20)}\n\n  \nlast`, 20)).toMatchObject({ text: "x".repeat(20), cutLines: 1 });
   });
 
   it("cleans rows before sending them", () => {

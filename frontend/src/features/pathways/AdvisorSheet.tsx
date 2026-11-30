@@ -1,26 +1,21 @@
-import type { CheckinSession } from "./CheckInScreen";
-import type { LifeStage, Rating, StudyOption, TrailsRequest, TrailsResponse } from "./contract";
-import { useTrails } from "./hooks";
+import type { StudyOption, Trail, TrailsResponse } from "./contract";
+import type { CheckinSession } from "./drafts";
 import {
   clampLoad, costView, courseName, creditTotal, educationNote, formatK, formatSavedDate, formatStart, payLadder, paySource,
   RATINGS, STUDY_OPTIONS, VERDICTS,
 } from "./model";
-import { DataNotBuilt, RatingBadge } from "./parts";
+import { RatingBadge } from "./parts";
 import type { SavedCheckin } from "./storage";
 import { GENERIC_LABEL, StageList } from "./TrailCard";
 import "./pathways.css";
 
 type Props = {
-  soc: string;
-  title: string;
+  /** The destination and the chosen trail, already loaded for this plan. */
+  data: TrailsResponse;
+  trail: Trail;
   studentName: string;
-  lifeStage: LifeStage;
-  yearsCompleted: number;
   targetSalary?: number;
   study: StudyOption;
-  trailId: Rating;
-  cached: TrailsResponse | null;
-  onLoaded: (data: TrailsResponse) => void;
   session: CheckinSession;
   /** The most recent saved check-in, used when nothing has been run in this visit. */
   lastSaved: SavedCheckin | null;
@@ -54,15 +49,10 @@ function termView(session: CheckinSession, lastSaved: SavedCheckin | null): Term
 }
 
 /** One printable page to take to a school advisor. */
-export function AdvisorSheet({ soc, title, studentName, lifeStage, yearsCompleted, targetSalary, study, trailId, cached, onLoaded, session, lastSaved, onBack }: Props) {
-  const request: TrailsRequest = { soc, life_stage: lifeStage, college_years_completed: yearsCompleted };
-  if (targetSalary !== undefined) request.target_salary = targetSalary;
-  const state = useTrails(request, cached, onLoaded);
-  const data = state.data;
-  const trail = data ? data.trails.find((item) => item.id === trailId) ?? data.trails[0] ?? null : null;
-  const cost = trail ? costView(trail, study) : null;
+export function AdvisorSheet({ data, trail, studentName, targetSalary, study, session, lastSaved, onBack }: Props) {
+  const cost = costView(trail, study);
   const studyLabel = STUDY_OPTIONS.find((option) => option.id === study)?.label ?? "";
-  const ladder = payLadder(data ? data.occupation.pay : null, targetSalary);
+  const ladder = payLadder(data.occupation.pay, targetSalary);
   const term = termView(session, lastSaved);
   const today = formatSavedDate(new Date().toISOString());
 
@@ -74,33 +64,29 @@ export function AdvisorSheet({ soc, title, studentName, lifeStage, yearsComplete
     <article className="pw-sheet">
       <header>
         <p className="kicker">CareerQuest · Advisor sheet</p>
-        <h1>Take this to your advisor.</h1>
+        <h1 tabIndex={-1}>Take this to your advisor.</h1>
         <p>{studentName ? `${studentName} · ` : ""}{today}. A starting point for the conversation, not a decision. Numbers are national figures and published sticker prices.</p>
       </header>
 
-      {state.status === "unavailable" && <DataNotBuilt />}
-      {state.status === "error" && <p className="pw-state" role="alert">We couldn’t load the trail details. Your check-in below is still complete.</p>}
-      {state.status === "loading" && !data && <p className="pw-state" role="status">Loading your trail…</p>}
-
       <section aria-labelledby="pw-sheet-destination">
         <h2 id="pw-sheet-destination">Destination</h2>
-        <p className="pw-sheet-lead">{data ? data.occupation.title : title}</p>
-        {data && <dl className="pw-sheet-facts">
+        <p className="pw-sheet-lead">{data.occupation.title}</p>
+        <dl className="pw-sheet-facts">
           <div><dt>Typical entry</dt><dd>{educationNote(data.occupation)}</dd></div>
           <div><dt>Outlook</dt><dd>{data.occupation.outlook ? data.occupation.outlook.label : "Not available"}</dd></div>
           {targetSalary !== undefined && <div><dt>My pay target</dt><dd>{data.occupation.salary_check ? data.occupation.salary_check.note : formatK(targetSalary)}</dd></div>}
-        </dl>}
+        </dl>
       </section>
 
-      {trail && <section aria-labelledby="pw-sheet-trail">
+      <section aria-labelledby="pw-sheet-trail">
         <h2 id="pw-sheet-trail">My trail</h2>
         <p className="pw-sheet-lead"><RatingBadge rating={trail.rating} /> {trail.name}</p>
         <p>{trail.generic ? `${RATINGS[trail.rating].pace} ` : ""}First paycheck in the field: {formatStart(trail.years_to_start).toLowerCase()}. {trail.workload}</p>
         {trail.generic && <p className="pw-generic">{GENERIC_LABEL}</p>}
         <StageList trail={trail} />
-      </section>}
+      </section>
 
-      {trail && <section aria-labelledby="pw-sheet-cost">
+      <section aria-labelledby="pw-sheet-cost">
         <h2 id="pw-sheet-cost">Cost</h2>
         {cost ? <>
           <dl className="pw-sheet-facts">
@@ -112,9 +98,9 @@ export function AdvisorSheet({ soc, title, studentName, lifeStage, yearsComplete
           {cost.note && <p className="pw-note">{cost.note}</p>}
         </> : <p>No published price for this study option.</p>}
         <p className="pw-note">Source: College Board, Trends in College Pricing and Student Aid 2025 (2025–26 sticker prices, before financial aid). Ask about the school’s net price calculator.</p>
-      </section>}
+      </section>
 
-      {ladder.points.length > 0 && data && <section aria-labelledby="pw-sheet-pay">
+      {ladder.points.length > 0 && <section aria-labelledby="pw-sheet-pay">
         <h2 id="pw-sheet-pay">Pay</h2>
         <dl className="pw-sheet-facts pw-sheet-pay">
           {ladder.points.map((point) => <div key={point.key}><dt>{point.label}</dt><dd>{point.text}</dd></div>)}
@@ -128,20 +114,20 @@ export function AdvisorSheet({ soc, title, studentName, lifeStage, yearsComplete
         {term && <>
           {term.schedule.length > 0 && <>
             <h3>Suggested schedule ({term.credits === null ? `usual load ${term.load} credits` : `${term.credits} of ${term.load} credits`})</h3>
-            <ol>{term.schedule.map((item) => <li key={item}>{item}</li>)}</ol>
+            <ol>{term.schedule.map((item, index) => <li key={index}>{item}</li>)}</ol>
           </>}
           {term.picks.length > 0 && <table className="pw-sheet-table">
             <thead><tr><th scope="col">Course</th><th scope="col">Our read</th><th scope="col">Why</th></tr></thead>
-            <tbody>{term.picks.map((pick) => <tr key={pick.title}><th scope="row">{pick.title}</th><td>{pick.verdict}</td><td>{pick.reason || "—"}</td></tr>)}</tbody>
+            <tbody>{term.picks.map((pick, index) => <tr key={index}><th scope="row">{pick.title}</th><td>{pick.verdict}</td><td>{pick.reason || "—"}</td></tr>)}</tbody>
           </table>}
-          {term.cautions.length > 0 && <ul>{term.cautions.map((item) => <li key={item}>{item}</li>)}</ul>}
+          {term.cautions.length > 0 && <ul>{term.cautions.map((item, index) => <li key={index}>{item}</li>)}</ul>}
         </>}
       </section>
 
       <section aria-labelledby="pw-sheet-questions">
         <h2 id="pw-sheet-questions">Questions to ask</h2>
         {term && term.questions.length > 0
-          ? <ol className="pw-questions">{term.questions.map((question) => <li key={question}>{question}</li>)}</ol>
+          ? <ol className="pw-questions">{term.questions.map((question, index) => <li key={index}>{question}</li>)}</ol>
           : <ol className="pw-questions">
             <li>Which of these courses does my program require, and in what order?</li>
             <li>Do any of them have prerequisites I haven’t met?</li>
@@ -152,7 +138,7 @@ export function AdvisorSheet({ soc, title, studentName, lifeStage, yearsComplete
 
       <div className="pw-sheet-foot">
         <p>CareerQuest is educational guidance, not a guarantee of career outcomes. It cannot see your school’s degree requirements: your advisor’s word comes first.</p>
-        {data && data.sources.map((source) => <p key={source.name}>{source.attribution}</p>)}
+        {data.sources.map((source, index) => <p key={index}>{source.attribution}</p>)}
       </div>
     </article>
   </main>;

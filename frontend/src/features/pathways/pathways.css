@@ -201,6 +201,7 @@
 .pw-recommend { margin: 0 0 .5rem; }
 .pw-recommend > span:first-child { margin-right: .3rem; font-size: .7rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
 .pw-advice ul { margin: .4rem 0 .7rem; padding-left: 1.15rem; font-size: .92rem; line-height: 1.6; }
+.pw-advice .cq-cite { min-width: 24px; min-height: 24px; line-height: 24px; text-align: center; vertical-align: baseline; }
 .pw-advice details { margin-top: .7rem; font-size: .82rem; }
 .pw-advice summary { cursor: pointer; font-weight: 700; }
 .pw-assumptions { font-size: .82rem; color: #3d4d62; }
@@ -219,7 +220,7 @@
 
 /* semester check-in */
 .pw-checkin-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 330px); gap: 1.2rem; align-items: start; }
-.pw-checkin-main, .pw-checkin-side { display: grid; gap: 1.1rem; min-width: 0; }
+.pw-checkin-main, .pw-checkin-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; min-width: 0; }
 .pw-checkin-main > .pw-panel > p { margin: .3rem 0 .7rem; }
 .pw-term-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: .6rem; }
 .pw-term-row .pw-block { margin-bottom: 0; }
@@ -300,6 +301,46 @@
 .pw-sheet-notes i { display: block; height: 1.7rem; border-bottom: 1px solid #23344e88; }
 .pw-sheet-foot { margin-top: 1.3rem; padding-top: .6rem; border-top: 1px solid #23344e66; }
 .pw-sheet-foot p { font-size: .7rem; line-height: 1.45; color: #4b5b6e; }
+
+/* waiting, problems and confirmations */
+.pw-page .primary-button[aria-disabled="true"], .pw-welcome .primary-button[aria-disabled="true"] { opacity: .6; cursor: progress; }
+.pw-state h2 { margin: 0 0 .3rem; font-size: 1.15rem; line-height: 1.25; }
+.pw-waiting { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.pw-waiting p { margin: 0; }
+.pw-inline-actions > p[role="status"] { margin: 0; }
+.pw-block small.pw-field-problem, .pw-field-problem { padding-left: .55rem; border-left: 4px solid #8f2419; color: #6d170e; font-weight: 700; }
+.pw-redirect { margin: 0; padding: .7rem clamp(1rem, 4vw, 4rem); border-bottom: 3px solid #23344e; background: #fff3c9; color: #4a3800; font-size: .92rem; font-weight: 700; line-height: 1.45; }
+.pw-redirect::before { content: "ⓘ "; font-weight: 900; }
+.pw-confirm, .pw-other-plans { grid-column: 1 / -1; }
+.pw-confirm { padding: .8rem 1rem; border: 2px dashed #8f2419; border-radius: 8px; background: #fde9e4; color: #4d130c; }
+.pw-confirm p { font-size: .9rem; }
+.pw-confirm .text-button { padding: .65rem 1rem; background: #fff; border: 2px solid #23344e; }
+.pw-danger { min-height: 44px; padding: .65rem 1rem; border: 2px solid #8f2419; border-radius: 6px; background: #8f2419; color: #fff; font-weight: 800; }
+.pw-danger:focus-visible { outline: 3px solid #285aaf; outline-offset: 3px; }
+.pw-other-plans { padding-top: .8rem; border-top: 2px solid #23344e; }
+.pw-other-plans h3 { margin: 0 0 .3rem; font-size: .74rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; font-family: inherit !important; }
+.pw-other-plans ul { margin: 0; padding: 0; list-style: none; }
+.pw-other-plans li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .55rem 0; border-top: 1px solid #23344e33; }
+.pw-other-plans li:first-child { border-top: 0; }
+.pw-other-plans li > div { min-width: 0; }
+.pw-other-plans li span { display: block; margin-top: .15rem; font-size: .82rem; color: #4b5b6e; }
+.pw-other-plans li span .pw-rating { display: inline-flex; }
+.pw-other-plans .text-button { padding: .6rem .9rem; background: #fff; border: 2px solid #23344e; font-size: .86rem; }
+.pw-storage-notes { max-width: 1020px; margin: 0 auto 1.4rem; padding: .7rem 1rem; border: 2px dashed #7a5b00; border-radius: 8px; background: #fff3c9; color: #4a3800; font-size: .88rem; line-height: 1.5; text-align: left; }
+.pw-storage-notes p { margin: .2rem 0; }
+.pw-storage-notes .pw-link { color: #4a3800; }
+.pw-crash { max-width: 720px; margin: 0 auto; padding: 3rem 1.25rem 4rem; color: #23344e; }
+.pw-crash h1 { margin: .3rem 0 .8rem; max-width: none; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.05; }
+.pw-crash p { line-height: 1.6; }
+.pw-crash-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.4rem 0; }
+.pw-crash-actions .text-button { background: #fffdf6; border: 2px solid #23344e; }
+.pw-crash-fresh { font-size: .86rem; color: #4b5b6e; }
+.pw-crash button:focus-visible { outline: 3px solid #285aaf; outline-offset: 3px; }
+
+/* Long names, job titles and course titles wrap instead of pushing the page wider. */
+.pw-page h1, .pw-page h2, .pw-page h3, .pw-page strong, .pw-page li, .pw-page dd, .pw-page p,
+.pw-welcome, .pw-sheet, .pw-redirect, .pw-crash { overflow-wrap: anywhere; }
+.pw-rating, .pw-verdict { overflow-wrap: normal; }
 
 @media (max-width: 1100px) {
   .pw-trails-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }

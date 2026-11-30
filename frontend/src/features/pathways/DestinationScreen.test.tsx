@@ -6,15 +6,15 @@ import type { DestinationCard, DestinationsRequest } from "./contract";
 import { defaultPrefs, DestinationScreen, type DestinationPrefs } from "./DestinationScreen";
 import { blsSource, destinationsResponse, fakeFetch, nurseCard } from "./testData";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 const profile: CharacterProfile = { ...emptyProfile(), name: "Maya", life_stage: "college", goal: "I want to help people.", approval_status: "approved", entries: [
   { id: "1", category: "skills", title: "Listening", details: "", source: "manual", status: "confirmed", evidence: null },
   { id: "2", category: "experience", title: "Hospital volunteer", details: "Greeted patients.", source: "manual", status: "confirmed", evidence: null },
 ] };
 
-function Harness({ onContinue, who = profile }: { onContinue: (card: DestinationCard) => void; who?: CharacterProfile }) {
-  const [prefs, setPrefs] = useState<DestinationPrefs>(defaultPrefs());
+function Harness({ onContinue, who = profile, start = defaultPrefs() }: { onContinue: (card: DestinationCard) => void; who?: CharacterProfile; start?: DestinationPrefs }) {
+  const [prefs, setPrefs] = useState<DestinationPrefs>(start);
   const [remember, setRemember] = useState(false);
   return <DestinationScreen profile={who} survey={null} prefs={prefs} onPrefs={setPrefs} selectedSoc={null} remember={remember} onRemember={setRemember}
     backLabel="← Back to character" onBack={vi.fn()} onOpenSurvey={vi.fn()} onContinue={onContinue} />;
@@ -79,15 +79,71 @@ describe("DestinationScreen", () => {
     expect(requests().some((request) => request.query === "nur")).toBe(false);
   });
 
-  it("limits priorities to three", async () => {
+  it("preselects no priorities and limits the student's own picks to three", async () => {
     vi.stubGlobal("fetch", vi.fn(fakeFetch({ "/destinations": destinationsResponse })));
     render(<Harness onContinue={vi.fn()} />);
     await screen.findByRole("heading", { name: "Registered Nurses" });
-    fireEvent.click(screen.getByRole("button", { name: "Stability" }));
-    fireEvent.click(screen.getByRole("button", { name: "Learning" }));
-    expect(screen.getByRole("button", { name: "Stability" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "Learning" })).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getByText("3 of 3")).toBeInTheDocument();
+    expect(defaultPrefs().priorities).toEqual([]);
+    expect(screen.getByText("Optional · 0 of 3")).toBeInTheDocument();
+    const fieldset = screen.getByRole("group", { name: /What matters most/ });
+    expect(within(fieldset).queryByRole("button", { pressed: true })).not.toBeInTheDocument();
+    for (const name of ["Stability", "Learning", "Income", "Creativity"]) fireEvent.click(screen.getByRole("button", { name }));
+    expect(screen.getByRole("button", { name: "Income" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Creativity" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByText("Optional · 3 of 3")).toBeInTheDocument();
+    expect(screen.getByText("That’s three. Unselect one to pick another.")).toBeInTheDocument();
+  });
+
+  it("explains a pay target it cannot use and does not send it", async () => {
+    vi.stubGlobal("fetch", vi.fn(fakeFetch({ "/destinations": destinationsResponse })));
+    render(<Harness onContinue={vi.fn()} />);
+    await screen.findByRole("heading", { name: "Registered Nurses" });
+    const pay = screen.getByLabelText(/Pay I’m aiming for/);
+    for (const [typed, reason] of [["0", /above zero/], ["-5", /can’t be negative/], ["lots", /numbers only/], ["3000000", /up to \$2,000,000 a year/]] as const) {
+      fireEvent.change(pay, { target: { value: typed } });
+      expect(await screen.findByText(reason, undefined, { timeout: 3000 })).toHaveTextContent("We haven’t used this amount.");
+      expect(pay).toHaveAttribute("aria-invalid", "true");
+    }
+    expect(requests().some((request) => "target_salary" in request)).toBe(false);
+    fireEvent.change(pay, { target: { value: "$80,000" } });
+    await waitFor(() => expect(requests().at(-1)).toMatchObject({ target_salary: 80000 }));
+    expect(pay).not.toHaveAttribute("aria-invalid");
+    fireEvent.blur(pay);
+    expect(pay).toHaveValue("80,000");
+  });
+
+  it("does not search on a single letter", async () => {
+    vi.stubGlobal("fetch", vi.fn(fakeFetch({ "/destinations": destinationsResponse })));
+    render(<Harness onContinue={vi.fn()} />);
+    await screen.findByRole("heading", { name: "Registered Nurses" });
+    fireEvent.change(screen.getByLabelText("Search for a job"), { target: { value: "n" } });
+    expect(await screen.findByText("Type at least two letters to search.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Careers to consider" })).toBeInTheDocument();
+    expect(requests().some((request) => "query" in request)).toBe(false);
+  });
+
+  it("remembers which card was picked through its prefs", async () => {
+    vi.stubGlobal("fetch", vi.fn(fakeFetch({ "/destinations": destinationsResponse })));
+    const onContinue = vi.fn();
+    render(<Harness onContinue={onContinue} start={{ ...defaultPrefs(), picked: "29-1216.00" }} />);
+    expect(await screen.findByRole("button", { name: "✓ Chosen: General Internal Medicine Physicians" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /See the trails to General Internal Medicine Physicians/ }));
+    expect(onContinue).toHaveBeenCalledWith(destinationsResponse.results[1]);
+  });
+
+  it("tells an unreachable server from a broken reply, and tries again", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("Failed to fetch"); }));
+    render(<Harness onContinue={vi.fn()} />);
+    expect(await screen.findByRole("heading", { name: "We can’t reach the CareerQuest server." })).toBeInTheDocument();
+    expect(screen.queryByText(/Career data isn’t built/)).not.toBeInTheDocument();
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubGlobal("fetch", vi.fn(fakeFetch({ "/destinations": {} })));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { name: "Something went wrong while looking up careers." })).toBeInTheDocument();
+    vi.stubGlobal("fetch", vi.fn(fakeFetch({ "/destinations": destinationsResponse })));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { name: "Registered Nurses" })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("explains empty results and data that is not built", async () => {
@@ -99,5 +155,7 @@ describe("DestinationScreen", () => {
     render(<Harness onContinue={vi.fn()} />);
     expect(await screen.findByText(/Career data isn’t built on this computer yet/)).toBeInTheDocument();
     expect(screen.getByText("python scripts/setup_data.py")).toBeInTheDocument();
+    expect(screen.queryByText(/can’t reach the CareerQuest server/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
   });
 });

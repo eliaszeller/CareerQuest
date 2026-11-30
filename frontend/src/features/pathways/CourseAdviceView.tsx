@@ -20,7 +20,7 @@ export function CourseAdviceView({ advice, courses, term, loadCredits }: { advic
           return course ? <li key={pick.id} className={`pw-pick pw-pick-${pick.verdict}`}>
             <div className="pw-pick-top"><VerdictBadge verdict={pick.verdict} /><strong>{courseName(course)}</strong>{typeof course.credits === "number" && <span>{course.credits} cr</span>}</div>
             <p>{pick.reason}</p>
-            {pick.builds.length > 0 && <p className="pw-builds"><span>Builds</span>{pick.builds.map((item) => <i key={item}>{item}</i>)}</p>}
+            {pick.builds.length > 0 && <p className="pw-builds"><span>Builds</span>{pick.builds.map((item, index) => <i key={index}>{item}</i>)}</p>}
           </li> : null;
         })}
       </ul>
@@ -34,11 +34,11 @@ export function CourseAdviceView({ advice, courses, term, loadCredits }: { advic
     </section>
     {advice.advisor_questions.length > 0 && <section aria-labelledby="pw-questions-title">
       <h3 id="pw-questions-title">Questions for your school advisor</h3>
-      <ol className="pw-questions">{advice.advisor_questions.map((question) => <li key={question}>{question}</li>)}</ol>
+      <ol className="pw-questions">{advice.advisor_questions.map((question, index) => <li key={index}>{question}</li>)}</ol>
     </section>}
     {advice.cautions.length > 0 && <section className="pw-cautions" aria-labelledby="pw-cautions-title">
       <h3 id="pw-cautions-title">Keep in mind</h3>
-      <ul>{advice.cautions.map((caution) => <li key={caution}>{caution}</li>)}</ul>
+      <ul>{advice.cautions.map((caution, index) => <li key={index}>{caution}</li>)}</ul>
     </section>}
     <WrittenBy generatedBy={advice.generated_by} model={advice.model} />
     <p className="pw-note">We can’t see your school’s degree requirements or prerequisites. Confirm this schedule with your advisor before you register.</p>

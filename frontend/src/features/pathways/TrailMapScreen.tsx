@@ -1,10 +1,10 @@
 import { useEffect } from "react";
 import { MarketPanel } from "../careers/MarketPanel";
 import { AdvisorTake } from "./AdvisorTake";
-import type { DestinationCard, LifeStage, Rating, StudyOption, Trail, TrailsRequest, TrailsResponse } from "./contract";
+import type { AdvisorPreference, DestinationCard, LifeStage, Rating, StudyOption, Trail, TrailsRequest, TrailsResponse } from "./contract";
 import { useDebounced, useTrails } from "./hooks";
 import { availableStudy, clampYears, costView, educationNote, medianPay, RATINGS, STUDY_OPTIONS } from "./model";
-import { DataNotBuilt, PathwayProgress, RatingBadge } from "./parts";
+import { PathwayProgress, Problem, RatingBadge, Waiting } from "./parts";
 import { PayLadder } from "./PayLadder";
 import { SkiHill } from "./SkiHill";
 import { TrailCard } from "./TrailCard";
@@ -21,6 +21,9 @@ type Props = {
   study: StudyOption;
   yearsCompleted: number;
   selectedTrail: Rating | null;
+  /** What the advisor's take should lean toward. Null until the student picks. */
+  preference: AdvisorPreference | null;
+  onPreference: (preference: AdvisorPreference) => void;
   cached: TrailsResponse | null;
   onLoaded: (data: TrailsResponse) => void;
   onStudy: (study: StudyOption) => void;
@@ -55,10 +58,13 @@ export function TrailMapScreen(props: Props) {
 
   return <main id="main" className="paths-page pw-page">
     <div className="paths-heading-row">
-      <div><p className="kicker">Step 3 · Trail map</p><h1>Trails to the summit.</h1>
+      <div><p className="kicker">Step 3 · Trail map</p><h1 tabIndex={-1}>Trails to the summit.</h1>
         <p>Every trail below ends at <strong>{name}</strong>. Compare the pace, the time and the cost, then choose one.</p></div>
       <PathwayProgress current="trails" />
     </div>
+
+    {state.error && <Problem error={state.error} doing="mapping the trails" onRetry={state.retry} onPickAnother={props.onBack} />}
+    {state.status === "loading" && !data && <Waiting load={state}>Mapping the trails to {title}…</Waiting>}
 
     <SkiHill title={name} ratings={trails.map((trail) => trail.rating)} selected={chosen ? chosen.rating : null} />
 
@@ -89,9 +95,6 @@ export function TrailMapScreen(props: Props) {
       </fieldset>
     </section>
 
-    {state.status === "unavailable" && <DataNotBuilt />}
-    {state.status === "error" && <div className="pw-state" role="alert"><p>We couldn’t load the trails for this career. Check that the backend is running, then go back and choose it again.</p></div>}
-    {state.status === "loading" && !data && <p className="pw-state" role="status">Mapping the trails to {title}…</p>}
 
     {data && <>
       <section className="pw-summit" aria-label="About this career">
@@ -119,7 +122,7 @@ export function TrailMapScreen(props: Props) {
         </li>)}</ul>
       </section>}
 
-      <AdvisorTake trails={trails} selected={chosen ? chosen.id : null} onRecommend={(trail) => props.onSelectTrail(trail.id)}
+      <AdvisorTake trails={trails} selected={chosen ? chosen.id : null} onRecommend={(trail) => props.onSelectTrail(trail.id)} preference={props.preference} onPreference={props.onPreference}
         request={{ soc, life_stage: lifeStage, college_years_completed: years, ...(targetSalary !== undefined ? { target_salary: targetSalary } : {}), study: activeStudy, priorities, skills }} />
     </>}
 
@@ -128,7 +131,7 @@ export function TrailMapScreen(props: Props) {
     {data && <section className="pw-assumptions" aria-labelledby="pw-assumptions-title">
       <h2 id="pw-assumptions-title">Assumptions and sources</h2>
       <ul>
-        {data.assumptions.map((item) => <li key={item}>{item}</li>)}
+        {data.assumptions.map((item, index) => <li key={index}>{item}</li>)}
         <li>Prices are sticker prices before grants, scholarships and loans. Each school’s net price calculator gives a closer figure for you.</li>
       </ul>
       {data.sources.map((source) => <p className="cq-market-source" key={source.name}>{source.attribution}</p>)}

@@ -22,6 +22,8 @@ a { color: inherit; }
 .skip-link:focus { top: 1rem; }
 .skip-link:not(:focus) { clip-path: inset(50%); width: 1px; height: 1px; padding: 0; overflow: hidden; }
 :focus-visible { outline: 3px solid #287a65; outline-offset: 4px; }
+/* Headings and <main> take focus only when a screen changes or a skip link is used: no ring needed. */
+h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, main[tabindex="-1"]:focus, p[tabindex="-1"]:focus { outline: none; }
 
 .site-shell { min-height: 100vh; overflow: hidden; }
 .topbar { height: 76px; padding: 0 clamp(1.25rem, 5vw, 5rem); display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(21,52,43,.15); }

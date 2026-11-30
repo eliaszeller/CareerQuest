@@ -1,29 +1,41 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CheckInScreen, emptySession, type CheckinSession } from "./CheckInScreen";
+import { COURSE_TEXT_LIMIT } from "./api";
+import { CheckInScreen, emptySession, type CheckinSession, type SaveResult } from "./CheckInScreen";
 import type { CourseAdviceRequest } from "./contract";
 import type { SavedCheckin } from "./storage";
 import { courseAdvice, courseList, fakeFetch } from "./testData";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 const lastTerm: SavedCheckin = { term: "Fall 2026", saved_at: "2026-09-02T12:00:00.000Z", load_credits: 15, picks: [{ title: "BIOL 101 Intro Biology", verdict: "priority" }], schedule: ["BIOL 101 Intro Biology"] };
 
-function Harness({ onSaveCheckin = vi.fn(() => true), history = [] }: { onSaveCheckin?: (checkin: SavedCheckin) => boolean; history?: SavedCheckin[] }) {
+const kept = (): SaveResult => ({ saved: true, dropped: [] });
+
+function Harness({ onSaveCheckin = vi.fn(kept), history = [] }: { onSaveCheckin?: (checkin: SavedCheckin) => SaveResult; history?: SavedCheckin[] }) {
   const [session, setSession] = useState<CheckinSession>(() => ({ ...emptySession(), term: "Spring 2027" }));
   return <CheckInScreen soc="29-1141.00" title="Registered Nurses" trailRating="blue" trailName="Four-year nursing degree" skills={["Listening"]} history={history}
     session={session} onSession={setSession} onSaveCheckin={onSaveCheckin} onBack={vi.fn()} onSheet={vi.fn()} onRoadmap={vi.fn()} />;
 }
+function calls(fragment: string) {
+  return vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith(fragment));
+}
 function body(fragment: string): unknown {
-  const call = vi.mocked(fetch).mock.calls.find(([url]) => String(url).endsWith(fragment));
-  return JSON.parse(String(call?.[1]?.body));
+  return JSON.parse(String(calls(fragment)[0]?.[1]?.body));
+}
+/** A fetch that answers `routes` only when `release()` is called, to catch what happens while waiting. */
+function slowFetch(routes: Record<string, unknown>) {
+  let release: () => void = () => {};
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  const answer = fakeFetch(routes);
+  return { fetch: vi.fn(async (url: string | URL | Request) => { await gate; return answer(url); }), release: () => release() };
 }
 
 describe("CheckInScreen", () => {
   it("goes from a pasted list to an editable list, a required tick, and advice", async () => {
     vi.stubGlobal("fetch", vi.fn(fakeFetch({ "/courses/read-text": courseList, "/courses/advise": courseAdvice })));
-    const onSaveCheckin = vi.fn(() => true);
+    const onSaveCheckin = vi.fn(kept);
     render(<Harness onSaveCheckin={onSaveCheckin} />);
     expect(screen.getByRole("button", { name: "Get advice" })).toBeDisabled();
     expect(screen.getByLabelText("Usual load, in credits")).toHaveValue(15);
@@ -33,6 +45,7 @@ describe("CheckInScreen", () => {
     expect(await screen.findByDisplayValue("Human Anatomy")).toBeInTheDocument();
     expect(body("/courses/read-text")).toEqual({ text: "BIOL 201 Human Anatomy 4 credits\nENGL 102 College Writing II 3 credits" });
     expect(screen.getByText(/Read by matching course codes/)).toBeInTheDocument();
+    expect(screen.getByText("Added 2 courses.")).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Title for course 1"), { target: { value: "Human Anatomy I" } });
     fireEvent.click(screen.getByRole("checkbox", { name: "Required for my program: College Writing II" }));
@@ -47,8 +60,8 @@ describe("CheckInScreen", () => {
     expect(sent).toEqual({
       soc: "29-1141.00", trail_rating: "blue", term: "Spring 2027", completed: ["BIOL 101 Intro Biology"], load_credits: 15, skills: ["Listening"],
       courses: [
-        { id: "C1", code: "BIOL 201", title: "Human Anatomy I", credits: 4, required: false },
-        { id: "C2", code: "ENGL 102", title: "College Writing II", credits: 3, required: true },
+        { id: "C1", code: "BIOL 201", title: "Human Anatomy I", credits: 4, details: null, required: false },
+        { id: "C2", code: "ENGL 102", title: "College Writing II", credits: 3, details: null, required: true },
       ],
     });
 
@@ -109,5 +122,106 @@ describe("CheckInScreen", () => {
     expect(screen.getByLabelText(/Completed courses/)).toHaveValue("BIOL 101 Intro Biology");
     expect(screen.getByText("1 of those is now in your completed list.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Past check-ins" })).toBeInTheDocument();
+  });
+  it("adds nothing when the same list is read again, and says so", async () => {
+    vi.stubGlobal("fetch", vi.fn(fakeFetch({ "/courses/read-text": courseList })));
+    render(<Harness />);
+    fireEvent.change(screen.getByLabelText("Paste the classes you can choose from"), { target: { value: "BIOL 201 Human Anatomy 4 credits" } });
+    fireEvent.click(screen.getByRole("button", { name: "Read my list" }));
+    await screen.findByDisplayValue("Human Anatomy");
+    fireEvent.change(screen.getByLabelText("Title for course 1"), { target: { value: "Human Anatomy (corrected)" } });
+    fireEvent.click(screen.getByRole("button", { name: "Read my list" }));
+    expect(await screen.findByText(/2 courses already on your list/)).toBeInTheDocument();
+    expect(screen.getByText("Added 0 courses.")).toBeInTheDocument();
+    expect(screen.getAllByRole("checkbox", { name: /Required for my program/ })).toHaveLength(2);
+    expect(screen.getByLabelText("Title for course 1")).toHaveValue("Human Anatomy (corrected)");
+  });
+
+  it("never cuts a long paste without saying how much", async () => {
+    vi.stubGlobal("fetch", vi.fn(fakeFetch({ "/courses/read-text": courseList })));
+    render(<Harness />);
+    const box = screen.getByLabelText("Paste the classes you can choose from");
+    expect(box).not.toHaveAttribute("maxlength");
+    expect(screen.getByText("We can read up to 20,000 characters at a time.")).toBeInTheDocument();
+    const lines = Array.from({ length: 1200 }, (_, index) => `HIST ${1000 + index} History of something ${index}`);
+    const text = lines.join("\n");
+    fireEvent.change(box, { target: { value: text } });
+    expect(box).toHaveValue(text);
+    expect(screen.getByText(/won’t be read this time\. Nothing is deleted from the box\./)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Read my list" }));
+    expect(await screen.findByText(/Only the first part was read/)).toBeInTheDocument();
+    const sent = (body("/courses/read-text") as { text: string }).text;
+    expect(sent.length).toBeLessThanOrEqual(COURSE_TEXT_LIMIT);
+    expect(text.startsWith(sent)).toBe(true);
+    expect(sent.endsWith(lines[sent.split("\n").length - 1])).toBe(true);
+  });
+
+  it("sends one request and saves one check-in however fast the button is pressed", async () => {
+    const slow = slowFetch({ "/courses/read-text": courseList, "/courses/advise": courseAdvice });
+    vi.stubGlobal("fetch", slow.fetch);
+    const onSaveCheckin = vi.fn(kept);
+    render(<Harness onSaveCheckin={onSaveCheckin} />);
+    fireEvent.change(screen.getByLabelText("Paste the classes you can choose from"), { target: { value: "BIOL 201 Human Anatomy 4 credits" } });
+    const read = screen.getByRole("button", { name: "Read my list" });
+    fireEvent.click(read);
+    fireEvent.click(read);
+    expect(read).toHaveAttribute("aria-disabled", "true");
+    expect(read).toHaveTextContent("Reading your list…");
+    expect(screen.getByLabelText("Term")).toBeEnabled();
+    slow.release();
+    await screen.findByDisplayValue("Human Anatomy");
+    expect(calls("/courses/read-text")).toHaveLength(1);
+    const advise = screen.getByRole("button", { name: "Get advice" });
+    fireEvent.click(advise);
+    fireEvent.click(advise);
+    await screen.findByRole("heading", { name: "Advice for Spring 2027" });
+    expect(calls("/courses/advise")).toHaveLength(1);
+    expect(onSaveCheckin).toHaveBeenCalledTimes(1);
+  });
+
+  it("says which term was dropped when the history is full, and when saving failed", async () => {
+    vi.stubGlobal("fetch", vi.fn(fakeFetch({ "/courses/read-text": courseList, "/courses/advise": courseAdvice })));
+    const onSaveCheckin = vi.fn((): SaveResult => ({ saved: true, dropped: ["Fall 2020"] }));
+    render(<Harness onSaveCheckin={onSaveCheckin} />);
+    fireEvent.change(screen.getByLabelText("Paste the classes you can choose from"), { target: { value: "BIOL 201 Human Anatomy" } });
+    fireEvent.click(screen.getByRole("button", { name: "Read my list" }));
+    await screen.findByDisplayValue("Human Anatomy");
+    fireEvent.click(screen.getByRole("button", { name: "Get advice" }));
+    expect(await screen.findByText(/We keep your 12 most recent check-ins, so Fall 2020 was removed to make room\./)).toBeInTheDocument();
+    onSaveCheckin.mockImplementation(() => ({ saved: false, dropped: [] }));
+    fireEvent.click(screen.getByRole("button", { name: "Get advice again" }));
+    expect(await screen.findByText(/We couldn’t save this in your browser/)).toBeInTheDocument();
+  });
+
+  it("explains each kind of failure, keeps the list, and recovers on a second try", async () => {
+    vi.stubGlobal("fetch", vi.fn(fakeFetch({ "/courses/read-text": courseList })));
+    render(<Harness />);
+    fireEvent.change(screen.getByLabelText("Paste the classes you can choose from"), { target: { value: "BIOL 201 Human Anatomy" } });
+    fireEvent.click(screen.getByRole("button", { name: "Read my list" }));
+    await screen.findByDisplayValue("Human Anatomy");
+
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("Failed to fetch"); }));
+    fireEvent.click(screen.getByRole("button", { name: "Get advice" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("We can’t reach the CareerQuest server.");
+    expect(screen.getByRole("alert")).toHaveTextContent("Your list is still here.");
+    expect(screen.getByDisplayValue("Human Anatomy")).toBeEnabled();
+
+    vi.stubGlobal("fetch", vi.fn(fakeFetch({ "/courses/advise": { detail: "careers.db is missing" } }, 503)));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Career data isn’t built on this computer yet."));
+
+    vi.stubGlobal("fetch", vi.fn(fakeFetch({ "/courses/advise": { detail: "No O*NET occupation has that code." } }, 404)));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("We can’t find this career in the career data."));
+
+    vi.stubGlobal("fetch", vi.fn(fakeFetch({ "/courses/advise": {} })));
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Something went wrong while getting advice."));
+
+    vi.stubGlobal("fetch", vi.fn(fakeFetch({ "/courses/advise": courseAdvice })));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { name: "Advice for Spring 2027" })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
