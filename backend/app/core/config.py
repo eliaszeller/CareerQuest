@@ -24,7 +24,9 @@ class Settings(BaseSettings):
 
     text_model_url: str = "http://127.0.0.1:9001"
     text_model_name: str = "Qwen3.6-35B-A3B"
-    # Career explanations ask the text model first and fall back to a template.
+    # Sent as "Authorization: Bearer ..." when set. Lives in .env only; never commit it.
+    text_model_api_key: str = ""
+    # Read timeout. Every model feature asks the text model first and falls back to a template.
     text_model_timeout_seconds: float = Field(default=30, gt=0, le=300)
     image_model_url: str = "http://127.0.0.1:9006"
     image_model_name: str = "FLUX.2-klein-4B"
