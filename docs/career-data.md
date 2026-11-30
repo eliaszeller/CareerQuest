@@ -104,3 +104,92 @@ postings before and after. Put the result in `backend/models/embedder/` and inst
 TF-IDF. `notebooks/lora_skill_extractor.ipynb` is a stretch experiment that LoRA-tunes
 Qwen2.5-0.5B-Instruct to list the tools a posting asks for.
 
+
+## Pathways: destinations, trails and the semester check-in
+
+The design and the API contract are in [pathways-design.md](pathways-design.md). This section
+records how the backend implements it. The logic is in `backend/app/pathways/` and does not
+import FastAPI; `app/api/pathways.py` only opens the database and passes requests along.
+
+### Routes
+
+All under `/api/v1/pathways`. Schemas are in `app/schemas/pathways.py`.
+
+| Route | Returns |
+| --- | --- |
+| `POST /destinations` | Ranked career cards (pay, entry education, outlook, reasons in words). With no search, field, profile or survey it returns a general list and `generic: true` |
+| `POST /trails` | The occupation card, one to three trails (green, blue, black), each priced under the four "where you study" options, plus `higher_runs`, assumptions and sources |
+| `POST /advisor` | A recommended trail with 3 to 5 points that cite numbered facts; `generated_by` says whether the model or the template wrote it |
+| `POST /courses/read-text` | Courses found in pasted text (`method`: `pattern` or `text_model`) |
+| `POST /courses/read-image` | Courses read from a PNG, JPG or WebP screenshot of at most 5 MB (`method`: `vision_model`) |
+| `POST /courses/advise` | A verdict for every course, a schedule within the credit target, questions for the school advisor and cautions |
+
+The routes that read `careers.db` return 503 with build instructions when it is missing. The
+two reader routes do not need the database. An unknown occupation code returns 404.
+
+### Data
+
+| File | What it holds |
+| --- | --- |
+| `backend/app/data/bls_occupations.csv` | BLS pay percentiles, growth, openings, entry education, experience and training per six-digit SOC. Written by `scripts/build_bls.py`; commit it (not in the repo yet: see the README, step 5). Loaded into the `occupation_outlook` table of `careers.db` |
+| `backend/app/data/education_costs.v1.json` | 2025-26 sticker prices per year by school type (College Board), room and board, and wide planning ranges for certificate, master's, professional and doctoral study marked `"estimate": true` |
+| `backend/app/data/route_overrides.v1.json` | Hand-written routes for about 35 six-digit SOC codes where the generic template would be wrong (nurses, electricians, plumbers, teachers, lawyers, physicians and others). Stage fields are documented at the top of `app/pathways/trails.py` |
+| `backend/app/data/course_keywords.v1.json` | Course-title words and department codes mapped to O\*NET skill and knowledge names, for the template course advice |
+
+BLS codes have six digits; O\*NET codes add a suffix. Each O\*NET occupation takes the BLS
+row for its first seven characters (`15-2051.00` → `15-2051`), or failing that its broad
+group (`13-1021.00` → `13-1020`), because a few BLS line items are broad groups. BLS prints
+"at least" for very high wages: the CSV stores the cap with `top_coded = 1`, the API returns
+`top_coded: true`, and the salary check never calls a target "beyond" a capped figure.
+
+### Trails
+
+`app/pathways/trails.py` is deterministic. A rating describes pace and competitiveness only;
+cost never decides the colour. Tuition is counted by credits and living costs by calendar
+years, so a lighter load shows the same tuition, more living costs and a later first
+paycheck. College years already completed shorten undergraduate stages; a stage that is
+fully covered is dropped; identical trails are merged (the blue one is kept); there is always
+at least one trail with at least one stage. Trails built only from the generic table carry
+`generic: true`. `years_to_start` adds up every stage before the first paycheck in the
+field, so a physician's residency counts even though it is paid.
+
+Two cost choices to know about. Associate and certificate stages are priced at the
+community college rate under every study option, with a note saying so. Under "start at a
+community college" the first two undergraduate years use the community college price and
+their living costs are left out (shown as "not counted", not as free).
+
+### Fallbacks
+
+| Missing | What happens |
+| --- | --- |
+| `bls_occupations.csv` | Entry education comes from the O\*NET job zone (1-2 high school, 3 associate, 4 bachelor's, 5 graduate), pay from job postings if those are built, otherwise `pay: null`. `outlook` is null. The general destination list is ordered by title and says pay is not built |
+| Job postings | Nothing changes for pathways when BLS is loaded |
+| Model server off, unreachable, or its answer fails the checks | The advisor's take and course advice come from templates built on the same facts (`generated_by: "template"`). Pasted course lists use the pattern parser only. Screenshot reading returns an empty list with a warning that says to paste text |
+| scikit-learn | Profile-text matching is skipped; search, fields and the survey still rank |
+
+### What the model may and may not do
+
+The three prompts and the reason for each rule are in `app/pathways/prompts.py`. Code checks
+every answer again:
+
+- **Advisor's take:** the trail must be one of the given ids; each point must cite known
+  fact ids, quote only numbers found in the facts it cites (number words such as "three
+  years" count), and must not promise an outcome. Fewer than two surviving points means the
+  template answers.
+- **Course reader:** titles under 120 characters, credits from 0 to 12 or dropped, at most
+  40 courses, duplicates removed. For pasted text, a course is kept only if its title or
+  code appears in the text.
+- **Course advice:** courses the student ticked as required never reach the model; they are
+  returned as `required` and scheduled first. For the rest, every id must be one we sent,
+  reasons that talk about requirements or quote unknown numbers are discarded, `builds` must
+  name real O\*NET skills, knowledge areas or tools, and the schedule is rebuilt in code to
+  fit the credit target. If fewer than half of the courses keep a valid model verdict, the
+  whole answer comes from the template.
+
+### Tests
+
+Service tests (`tests/test_pathways_*.py` except `_api`, `tests/test_bls_outlook.py`,
+`tests/test_text_model.py`) do not import FastAPI and use a fake model function. Route tests
+are in `tests/test_pathways_api.py`. `tests/fixtures/bls_mini.csv` holds test-only BLS values
+for the three sample occupations. After changing `app/schemas/pathways.py`, run
+`python scripts/export_pathways_contract.py`.

@@ -29,7 +29,8 @@ appointment, and is ours at least as specific and as honest?*
 3. **Trail map** (new, replaces Paths). The career is the summit of a ski hill; trails lead
    to it. **A rating means pace and competitiveness only. Cost and time are shown as their
    own columns and never decide the colour.**
-   - ● **Green**: lighter load. Easier to combine with a job or a rough semester. Takes longer.
+   - ● **Green**: the gentlest way in: a lighter load or a smaller first step (for example an
+     associate degree before a bachelor's). Easier to combine with a job. Usually takes longer.
    - ■ **Blue**: the standard full-time route.
    - ◆ **Black**: accelerated or competitive entry. Faster or required for some careers; less slack.
 
