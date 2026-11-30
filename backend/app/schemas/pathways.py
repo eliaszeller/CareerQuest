@@ -1,6 +1,8 @@
-"""Request and response shapes for /api/v1/pathways. The contract is docs/pathways-design.md.
+"""Request and response shapes for /api/v1/pathways.
 
-Optional response fields serialize as JSON null, like the rest of the API.
+The contract is docs/pathways-design.md plus the "Part 1" additions in docs/pathways-v2.md.
+Optional response fields serialize as JSON null, like the rest of the API. Every request
+field added in v2 is optional with a default, so a v1 client keeps working.
 """
 
 from __future__ import annotations
@@ -19,9 +21,13 @@ EducationLevel = Literal[
     "doctoral_professional",
 ]
 Rating = Literal["green", "blue", "black"]
+# "my_school" is only ever a cost row in a response: it appears when the student gave their
+# own school's yearly tuition (custom_tuition). As the advisor's ``study`` it needs that figure.
 StudyOption = Literal[
-    "community_college_start", "public_in_state", "public_out_of_state", "private_nonprofit"
+    "community_college_start", "public_in_state", "public_out_of_state", "private_nonprofit",
+    "my_school",
 ]
+Living = Literal["campus", "home"]
 # The seven survey categories plus Technology, Engineering, Science and Arts (SOC 15, 17, 19, 27).
 Field = Literal[
     "Healthcare", "Business", "Education", "Military", "Law", "Trades", "Political",
@@ -31,6 +37,7 @@ Preference = Literal["easiest", "cheapest", "fastest", "balanced"]
 Verdict = Literal["required", "priority", "good", "optional"]
 
 MAX_SALARY = 2_000_000
+MAX_TUITION = 200_000
 MAX_COURSES = 40
 MAX_COURSE_TEXT = 20_000
 
@@ -93,6 +100,9 @@ class DestinationCard(StrictModel):
     outlook: Optional[Outlook] = None
     fit: Fit
     salary_check: Optional[SalaryCheck] = None
+    # True when the student searched for this job but it needs more schooling than the limit
+    # they set. It is shown, flagged, instead of "no matches".
+    over_limit: bool = False
 
 
 class DestinationsRequest(StrictModel):
@@ -114,7 +124,7 @@ class DestinationsResponse(StrictModel):
 
 
 class Stage(StrictModel):
-    kind: Literal["school", "training", "work", "exam", "licence"]
+    kind: Literal["school", "training", "work", "exam", "licence", "application"]
     label: str
     years: Years
     paid: bool
@@ -126,6 +136,10 @@ class TrailCost(StrictModel):
     label: str
     tuition: Money
     living: Money
+    # False when living costs are left out of ``living`` (the student lives at home, would be
+    # working during the school stages, or the trail has no school stage). ``living`` is then
+    # 0/0 and must be shown as "not counted", never as $0.
+    living_counted: bool
     estimate: bool
     note: Optional[str] = None
 
@@ -137,7 +151,14 @@ class Trail(StrictModel):
     tagline: str
     generic: bool
     stages: list[Stage] = PydanticField(min_length=1)
+    # Years until the first paid work in the field (a paid residency or apprenticeship counts).
     years_to_start: Years
+    # Years until full pay for the job, given only when that is later than years_to_start
+    # (after residency, after an apprenticeship). Null when they are the same.
+    years_to_full_pay: Optional[Years] = None
+    # 1 = the least demanding of the trails returned together. Trails that ask the same of
+    # the student share a rank.
+    effort_rank: int = PydanticField(ge=1)
     workload: str
     pros: list[str]
     cons: list[str]
@@ -150,6 +171,10 @@ class TrailsRequest(StrictModel):
     life_stage: LifeStage
     college_years_completed: Optional[int] = PydanticField(default=None, ge=0, le=8)
     target_salary: Salary = PydanticField(default=None, ge=1, le=MAX_SALARY)
+    # "home": living costs are not counted on any school stage.
+    living: Living = "campus"
+    # The student's own school's yearly tuition. Adds a "my_school" cost row to every trail.
+    custom_tuition: Optional[int] = PydanticField(default=None, ge=0, le=MAX_TUITION)
 
 
 class TrailsResponse(StrictModel):
@@ -169,6 +194,14 @@ class AdvisorRequest(StrictModel):
     preference: Preference
     priorities: list[str] = PydanticField(default_factory=list, max_length=20)
     skills: list[str] = PydanticField(default_factory=list, max_length=200)
+    living: Living = "campus"
+    custom_tuition: Optional[int] = PydanticField(default=None, ge=0, le=MAX_TUITION)
+
+    @model_validator(mode="after")
+    def my_school_needs_a_figure(self):
+        if self.study == "my_school" and self.custom_tuition is None:
+            raise ValueError("Give custom_tuition to price the plan at your own school.")
+        return self
 
 
 class AdvisorPoint(StrictModel):
@@ -202,6 +235,9 @@ class CourseList(StrictModel):
     courses: list[Course]
     method: Literal["vision_model", "text_model", "pattern"]
     warnings: list[str]
+    # Courses found but left out because the list was longer than MAX_COURSES. Never silent:
+    # a warning says so too.
+    dropped: int = PydanticField(default=0, ge=0)
 
 
 class ReadTextRequest(StrictModel):
@@ -232,10 +268,18 @@ class CoursePick(StrictModel):
     builds: list[str]
 
 
+class SkippedCourse(StrictModel):
+    id: str
+    why: str
+
+
 class CourseSchedule(StrictModel):
     ids: list[str]
     credits: Optional[float] = None
     note: str
+    # Courses that ranked at least as high as something scheduled, or that would have been
+    # scheduled had they fitted, with the reason each was left out.
+    skipped: list[SkippedCourse] = PydanticField(default_factory=list)
 
 
 class CourseAdvice(StrictModel):

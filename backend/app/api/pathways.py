@@ -1,7 +1,8 @@
 """Destinations, trails, the advisor's take and the semester check-in.
 
-The contract is docs/pathways-design.md. The logic lives in app/pathways; these routes only
-open the career database, check that the occupation exists and pass things along.
+The contract is docs/pathways-design.md with the Part 1 additions in docs/pathways-v2.md. The
+logic lives in app/pathways; these routes only open the career database, check that the
+occupation exists and pass things along.
 """
 
 from pathlib import Path as FilePath
@@ -63,7 +64,8 @@ def trails(
     request: TrailsRequest, repo: CareerRepository = Depends(get_repository)
 ) -> TrailsResponse:
     plan = trail_plan(repo, request.soc, request.life_stage.value,
-                      request.college_years_completed, request.target_salary)
+                      request.college_years_completed, request.target_salary,
+                      request.living, request.custom_tuition)
     if plan is None:
         raise HTTPException(404, detail=UNKNOWN_OCCUPATION)
     return plan
@@ -76,7 +78,8 @@ def advisor(
     settings: Settings = Depends(get_settings),
 ) -> AdvisorResponse:
     plan = trail_plan(repo, request.soc, request.life_stage.value,
-                      request.college_years_completed, request.target_salary)
+                      request.college_years_completed, request.target_salary,
+                      request.living, request.custom_tuition)
     if plan is None:
         raise HTTPException(404, detail=UNKNOWN_OCCUPATION)
     return advise(settings, plan, request)

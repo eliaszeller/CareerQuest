@@ -24,9 +24,14 @@ def _higher_runs(repo: CareerRepository, card: DestinationCard, target: int | No
 
 
 def trail_plan(repo: CareerRepository, soc: str, life_stage: str,
-               college_years_completed: int | None = None, target_salary: int | None = None
+               college_years_completed: int | None = None, target_salary: int | None = None,
+               living: str = "campus", custom_tuition: int | None = None
                ) -> TrailsResponse | None:
-    """Everything the trail map shows for ``soc``, or None when the code is unknown."""
+    """Everything the trail map shows for ``soc``, or None when the code is unknown.
+
+    ``living`` ("campus" or "home") and ``custom_tuition`` (the student's own school's yearly
+    tuition) only change how the trails are priced.
+    """
     facts = repo.facts([soc]).get(soc)
     if facts is None:
         return None
@@ -35,8 +40,9 @@ def trail_plan(repo: CareerRepository, soc: str, life_stage: str,
     override = override_for(soc)
     training = facts.outlook.training if facts.outlook else ""
     trails = build_trails(card.education.level, training, life_stage, college_years_completed,
-                          override)
-    notes = assumptions(life_stage, college_years_completed, trails, override)
+                          override, living, custom_tuition)
+    notes = assumptions(life_stage, college_years_completed, trails, override, living,
+                        custom_tuition)
     if card.education.source == "job_zone":
         notes.insert(0, "BLS lists no entry education for this job, so the trails use its "
                         "O*NET job zone. Treat them as a rough guide.")

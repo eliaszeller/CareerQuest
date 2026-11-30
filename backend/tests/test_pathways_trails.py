@@ -10,6 +10,7 @@ from app.pathways.plan import trail_plan
 from app.pathways.trails import (
     STATE_RULE,
     STUDY_OPTIONS,
+    assumptions,
     build_trails,
     generic_specs,
     load_costs,
@@ -117,15 +118,62 @@ def test_bachelors_paces_and_prices() -> None:
     # Two years at community college prices, then two at the in-state public price.
     start = cost(blue, "community_college_start")
     assert start.tuition.low == 2 * 4150 + 2 * 11950
-    assert start.living.low == 2 * board  # community college years are not counted
-    assert "not counted" in start.note
+    # Living costs follow the living switch, not where you study (stress test M8).
+    assert start.living.low == 4 * board and start.living_counted
     # A lighter load costs the same tuition but a year more of living costs.
     green = cost(trails["green"], "public_in_state")
     assert green.tuition == cost(blue, "public_in_state").tuition
     assert green.living.low == 5 * board > cost(blue, "public_in_state").living.low
-    assert any("living costs" in con for con in trails["green"].cons)
     assert not cost(blue, "public_in_state").estimate
     assert "before financial aid" in cost(blue, "public_in_state").note
+    # Names, comparisons and effort come from the numbers.
+    assert [trails[i].name for i in ("green", "blue", "black")] == [
+        "Lighter load, about 5 years", "Full-time, about 4 years",
+        "Accelerated, about 3 to 3.5 years"]
+    assert [trails[i].effort_rank for i in ("green", "blue", "black")] == [1, 2, 3]
+    assert any(con.startswith("The latest first paycheck") for con in trails["green"].cons)
+    assert any(pro.startswith("The soonest first paycheck") for pro in trails["black"].pros)
+    assert not any("soonest" in line or "latest" in line for line in blue.pros + blue.cons)
+    assert all(trail.years_to_full_pay is None for trail in trails.values())
+
+
+def test_names_and_taglines_say_what_is_left() -> None:
+    """Stress test M3: "Full-time, 4 years" beside "2 years" for a student two years in."""
+    trails = by_id(build_trails("bachelors", "", "college", 2))
+    assert trails["blue"].name == "About 2 more years, full-time"
+    assert trails["green"].name == "About 2.5 more years, at a lighter load"
+    assert trails["black"].name == "About 1.5 to 1.75 more years, accelerated"
+    assert trails["blue"].tagline == ("Left for you: Bachelor's degree, full-time, the part you "
+                                      "have left. About 2 more years of school.")
+    one = by_id(build_trails("associate", "", "college", 1))
+    assert one["blue"].name == "About 1 more year, full-time"
+    assert one["black"].name == "About 9 more months, accelerated"
+    # A teacher with a bachelor's degree is not offered "a lighter load, about 5 years".
+    teacher = golden("25-2021.00", "bachelors", completed=4)
+    assert set(teacher) == {"blue", "black"}
+    assert teacher["blue"].stages[0].label.startswith("Teacher preparation program")
+    assert "1 to 2 more years of school" in teacher["blue"].tagline
+
+
+def test_living_at_home_and_your_own_tuition() -> None:
+    campus = by_id(build_trails("bachelors", "", "college", 0))["blue"]
+    home = by_id(build_trails("bachelors", "", "college", 0, living="home"))["blue"]
+    assert all(row.living_counted and row.living.low > 0 for row in campus.costs)
+    for row in home.costs:
+        assert not row.living_counted and row.living.high == 0
+        assert "Living at home: living costs are not counted" in row.note
+    assert [row.tuition for row in home.costs] == [row.tuition for row in campus.costs]
+
+    mine = by_id(build_trails("bachelors", "", "college", 1, custom_tuition=9000))["blue"]
+    assert [row.study for row in mine.costs] == [*STUDY_OPTIONS, "my_school"]
+    row = cost(mine, "my_school")
+    assert row.tuition.low == row.tuition.high == 3 * 9000
+    assert "you entered" in row.label and "you entered" in row.note
+    assert [r.study for r in campus.costs] == list(STUDY_OPTIONS)  # no figure, no extra row
+    # A part-time route while working counts no living costs, and says why.
+    part_time = by_id(build_trails("certificate"))["green"]
+    assert not cost(part_time, "public_in_state").living_counted
+    assert "working during the school stages" in cost(part_time, "public_in_state").note
 
 
 def test_completed_years_are_subtracted_from_undergraduate_stages() -> None:
@@ -157,8 +205,10 @@ def test_graduate_stage_student_on_a_bachelors_job_still_gets_a_trail() -> None:
 def test_masters_for_a_bachelors_holder_skips_the_bachelors_and_the_combined_program() -> None:
     trails = by_id(build_trails("masters", "", "graduate_or_professional"))
     assert set(trails) == {"green", "blue"}  # 4+1 cannot be joined after the degree
-    assert [stage.kind for stage in trails["blue"].stages] == ["school"]
-    assert (trails["blue"].years_to_start.low, trails["blue"].years_to_start.high) == (1, 2)
+    assert [stage.kind for stage in trails["blue"].stages] == ["application", "school"]
+    # A year or two of school, plus up to a year if they have not applied yet.
+    assert (trails["blue"].years_to_start.low, trails["blue"].years_to_start.high) == (1, 3)
+    assert "already applied" in trails["blue"].stages[0].note
     row = cost(trails["blue"], "public_in_state")
     assert row.estimate and row.tuition.low < row.tuition.high
     assert "not published averages" in row.note
@@ -185,7 +235,10 @@ def test_registered_nurse_routes() -> None:
     trails = golden("29-1141.00", "bachelors")
     assert set(trails) == {"green", "blue"}  # accelerated BSN needs a prior degree
     assert "Associate degree in nursing (ADN) program" in labels(trails["green"], "school")
-    assert labels(trails["blue"], "school") == ["Bachelor of Science in Nursing (BSN)"]
+    assert labels(trails["blue"], "school") == [
+        "Pre-nursing college courses (prerequisites and general courses)",
+        "Nursing program: the clinical years of the BSN"]
+    assert all(labels(trail, "application") for trail in trails.values())
     for trail in trails.values():
         assert labels(trail, "exam") == ["NCLEX-RN licensing exam"]
         assert labels(trail, "licence") == ["State registered nurse licence"]
@@ -197,12 +250,59 @@ def test_registered_nurse_routes() -> None:
     # Priced at the community college rate, not as a university degree.
     assert cost(trails["green"], "public_in_state").tuition.high == round(3 * 4150, -1)
 
+    # At the start the ADN really is the sooner and cheaper trail, and says so.
+    assert any(pro.startswith("The soonest first paycheck") for pro in trails["green"].pros)
+    assert any(pro.startswith("The lowest tuition") for pro in trails["green"].pros)
+    assert any(con.startswith("The latest first paycheck") for con in trails["blue"].cons)
+    assert "About 4 years of school" in trails["blue"].tagline
+
     holder = golden("29-1141.00", "bachelors", completed=4)
     assert set(holder) == {"green", "blue", "black"}
-    assert holder["black"].stages[0].label == "Accelerated BSN program"
-    assert holder["blue"].stages[0].years.low == 2  # clinical years remain
+    assert labels(holder["black"], "school") == ["Accelerated BSN program"]
+    assert labels(holder["blue"], "school") == ["Nursing program: the clinical years of the BSN"]
+    clinical = next(s for s in holder["blue"].stages if s.kind == "school")
+    assert clinical.years.low == 2  # clinical years remain
     # The nursing program itself is never shortened by general college credit.
-    assert holder["green"].stages[1].years.low == 2
+    program = next(s for s in holder["green"].stages if "ADN" in s.label)
+    assert program.years.low == 2
+    assert holder["black"].effort_rank > holder["blue"].effort_rank
+
+
+def test_nursing_sophomore_reads_sensibly() -> None:
+    """Stress test M1 and M2, persona 2: two college years done, wants to be a nurse.
+
+    Before: the ADN card said "a first nursing paycheck sooner" beside 2.5 to 3.25 years,
+    the BSN card said "more years before the first nursing paycheck" beside 2 to 2.25, and
+    the BSN was still "a four-year nursing degree".
+    """
+    override = override_for("29-1141.00")
+    trails = by_id(build_trails("associate", "", "college", 2, override))
+    green, blue = trails["green"], trails["blue"]
+    assert (green.years_to_start.low, green.years_to_start.high) == (2, 3.25)
+    assert (blue.years_to_start.low, blue.years_to_start.high) == (2, 3.25)
+    words = " ".join([green.name, green.tagline, *green.pros, *green.cons, blue.name,
+                      blue.tagline, *blue.pros, *blue.cons]).casefold()
+    # Neither is faster for this student, so neither says it is.
+    for claim in ("sooner", "soonest", "latest", "more years before", "four-year"):
+        assert claim not in words, claim
+    assert blue.tagline == ("Left for you: Nursing program: the clinical years of the BSN. "
+                            "About 2 more years of school.")
+    assert "About 2 to 3 more years of school" in green.tagline
+    # What still differs is the price, and that is stated with its figures.
+    assert "The lowest tuition of these trails ($8,300 to $12,450 at in-state public prices)" \
+        in green.pros
+    assert "The highest tuition of these trails ($23,900 at in-state public prices)" in blue.cons
+    assert green.effort_rank == blue.effort_rank == 1  # neither is a lighter load
+    # The assumption behind "2 years" is said out loud.
+    application = next(s for s in blue.stages if s.kind == "application")
+    assert (application.years.low, application.years.high) == (0, 1)
+    assert "If not, allow up to 1 year" in application.note
+    notes = " ".join(assumptions("college", 2, list(trails.values()), override))
+    assert "include the courses nursing programs ask for" in notes
+    # Living at home is a switch of its own, and applies to the ADN like any other trail.
+    home = by_id(build_trails("associate", "", "college", 2, override, living="home"))
+    assert all(not row.living_counted for trail in home.values() for row in trail.costs)
+    assert cost(green, "community_college_start").living == cost(green, "public_in_state").living
 
 
 def test_electrician_apprenticeship_is_the_paid_blue_route() -> None:
@@ -260,14 +360,55 @@ def test_physician_residency_years_are_counted(soc: str, residency: tuple[int, i
     stage = next(s for s in blue.stages if s.label == "Residency")
     assert (stage.years.low, stage.years.high) == residency
     assert stage.paid and "below" in stage.note
-    # 4 years of college + 4 of medical school + residency, all before full pay.
-    assert (blue.years_to_start.low, blue.years_to_start.high) == (8 + residency[0],
-                                                                  8 + residency[1])
+    # 4 years of college + 4 of medical school until the first paycheck, which is the
+    # residency's (stress test M4); full pay comes when residency ends.
+    assert (blue.years_to_start.low, blue.years_to_start.high) == (8, 8)
+    assert (blue.years_to_full_pay.low, blue.years_to_full_pay.high) == (
+        8 + residency[0], 8 + residency[1])
+    assert labels(blue, "application") == ["Apply to medical schools"]
     assert "MCAT (medical school admission test)" in labels(blue, "exam")
     assert "Medical licensing exams (USMLE or COMLEX)" in labels(blue, "exam")
     assert labels(blue, "licence") == ["State medical licence"]
     assert trails["green"].years_to_start.low == blue.years_to_start.low + 1
     assert set(trails) == {"green", "blue", "black"}
+
+
+def test_physician_from_a_senior_counts_the_application_year_and_prices_the_school() -> None:
+    """Stress test M4, M5 and M6, persona 3: four college years done."""
+    override = override_for("29-1216.00")
+    trails = by_id(build_trails("doctoral_professional", "Internship/residency", "college", 4,
+                                override))
+    blue = trails["blue"]
+    assert [s.kind for s in blue.stages] == ["exam", "application", "school", "exam",
+                                             "training", "licence"]
+    application = blue.stages[1]
+    assert (application.years.low, application.years.high) == (0, 1)
+    # Medical school, plus the application year if it is still ahead; residency is paid.
+    assert (blue.years_to_start.low, blue.years_to_start.high) == (4, 5)
+    assert (blue.years_to_full_pay.low, blue.years_to_full_pay.high) == (7, 8)
+    assert "credits a term" not in blue.workload
+    assert blue.workload == ("Medical school: full-time, and heavier than a standard college "
+                             "load. Residency: full-time paid training with long hours.")
+    row = cost(blue, "private_nonprofit")
+    assert row.estimate and (row.tuition.low, row.tuition.high) == (100000, 280000)
+    assert row.tuition == cost(blue, "public_in_state").tuition
+    assert "where you study does not change this total" in row.note
+    # The gap-year trail overlaps its application with the gap, so that adds nothing.
+    gap = next(s for s in trails["green"].stages if s.kind == "application")
+    assert gap.years.high == 0 and "adds no time" in gap.note
+    # From the start the application overlaps the last year of college.
+    fresh = by_id(build_trails("doctoral_professional", "", "college", 0, override))["blue"]
+    assert next(s for s in fresh.stages if s.kind == "application").years.high == 0
+
+
+def test_generic_professional_programs_are_never_priced_from_zero() -> None:
+    """Stress test M7: dentists, vets and optometrists were priced "$0 to $35,000 a year"."""
+    for completed in (0, 4):
+        for trail in build_trails("doctoral_professional", "", "college", completed):
+            for row in trail.costs:
+                assert row.estimate and row.tuition.low >= 3 * 10000
+                assert "rough ranges" in row.note
+            assert any(stage.kind == "application" for stage in trail.stages)
 
 
 def test_software_developer_has_no_licence_and_is_not_generic() -> None:

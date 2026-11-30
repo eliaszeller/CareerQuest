@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "note": "Hand-written routes for occupations where the generic template would be wrong. Keyed by six-digit SOC. Facts are limited to widely published general rules; anything a state decides carries the state-board line (state_rules). No costs, pass rates or school names. An entry also covers O*NET's detailed codes under it (29-1229.04) unless it says exact: true. Stage fields are documented in app/pathways/trails.py.",
+  "version": 2,
+  "note": "Hand-written routes for occupations where the generic template would be wrong. Keyed by six-digit SOC. Facts are limited to widely published general rules; anything a state decides carries the state-board line (state_rules). No costs, pass rates or school names. No durations and no comparisons between trails in names, taglines, pros, cons or best_for: the trail engine writes those from the numbers, so they stay true when completed college years shorten a route. An entry also covers O*NET's detailed codes under it (29-1229.04) unless it says exact: true. Stage fields are documented in app/pathways/trails.py.",
   "occupations": {
     "13-2011": {
       "title": "Accountants and Auditors",
@@ -145,7 +145,6 @@
           "rating": "green",
           "name": "Part-time law school",
           "tagline": "A bachelor's degree, then an evening or part-time law program.",
-          "workload": "Full-time college, then law classes around a job for about four years.",
           "stages": [
             {
               "kind": "school",
@@ -170,6 +169,17 @@
               "note": "An admission test, usually taken near the end of college. Some law schools accept other tests: check each school."
             },
             {
+              "kind": "application",
+              "label": "Apply to law schools",
+              "years": [
+                1,
+                1
+              ],
+              "paid": false,
+              "note": "Applications usually go in the autumn before you start, with your LSAT score. Each school sets its own deadlines.",
+              "overlaps": true
+            },
+            {
               "kind": "school",
               "label": "Law school (Juris Doctor), part-time or evening",
               "years": [
@@ -184,7 +194,8 @@
                 3
               ],
               "living": false,
-              "note": "Offered by some law schools."
+              "note": "Offered by some law schools.",
+              "load": "law classes around a job"
             },
             {
               "kind": "exam",
@@ -213,7 +224,6 @@
             "You can keep earning during law school"
           ],
           "cons": [
-            "A year longer than the full-time program",
             "Study on top of a job is tiring",
             "Fewer schools offer it"
           ],
@@ -222,8 +232,7 @@
         {
           "rating": "blue",
           "name": "Straight through",
-          "tagline": "A bachelor's degree, then three years of law school.",
-          "workload": "About 15 credits a term: the standard full-time load.",
+          "tagline": "A bachelor's degree, then full-time law school.",
           "stages": [
             {
               "kind": "school",
@@ -246,6 +255,17 @@
               "paid": false,
               "state_rules": false,
               "note": "An admission test, usually taken near the end of college. Some law schools accept other tests: check each school."
+            },
+            {
+              "kind": "application",
+              "label": "Apply to law schools",
+              "years": [
+                1,
+                1
+              ],
+              "paid": false,
+              "note": "Applications usually go in the autumn before you start, with your LSAT score. Each school sets its own deadlines.",
+              "overlaps": true
             },
             {
               "kind": "school",
@@ -285,7 +305,7 @@
             "The standard route"
           ],
           "cons": [
-            "Seven years of school in a row",
+            "Many years of school in a row",
             "Law school admission is selective"
           ],
           "best_for": "Anyone sure of the goal and ready to keep studying."
@@ -293,9 +313,18 @@
         {
           "rating": "black",
           "name": "3+3 program, where offered",
-          "tagline": "Three years of college, then law school at the same university.",
-          "workload": "A heavy load from the first year.",
+          "tagline": "A compressed bachelor's stage, then law school at the same university.",
           "stages": [
+            {
+              "kind": "application",
+              "label": "Apply to a 3+3 program",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "note": "You commit early: usually when you apply to college or during your first year."
+            },
             {
               "kind": "school",
               "label": "Bachelor's stage of a 3+3 program",
@@ -307,7 +336,9 @@
               "paid": false,
               "prior": true,
               "transfer": false,
-              "note": "Offered by some universities that have their own law school. You commit early."
+              "note": "Offered by some universities that have their own law school. You commit early.",
+              "intensity": 3,
+              "load": "a heavy load from the first year"
             },
             {
               "kind": "exam",
@@ -355,8 +386,7 @@
             }
           ],
           "pros": [
-            "A year faster",
-            "A year less of college costs"
+            "Both stages are at one university"
           ],
           "cons": [
             "Competitive",
@@ -364,7 +394,8 @@
             "Little room to change plans"
           ],
           "best_for": "Strong students who are certain about law early.",
-          "max_completed": 2
+          "max_completed": 2,
+          "competitive": true
         }
       ]
     },
@@ -373,9 +404,8 @@
       "trails": [
         {
           "rating": "green",
-          "name": "Lighter load, about 5 years",
+          "name": "Teaching degree at a lighter load",
           "tagline": "A teaching degree with breathing room.",
-          "workload": "About 12 credits a term: a lighter load that leaves room for a job.",
           "stages": [
             {
               "kind": "school",
@@ -395,7 +425,8 @@
                 1,
                 2
               ],
-              "note": "Includes student teaching, usually a full-time unpaid term near the end."
+              "note": "Includes student teaching, usually a full-time unpaid term near the end.",
+              "floor_label": "Teacher preparation program with student teaching (what is left after the college years you have done)"
             },
             {
               "kind": "exam",
@@ -425,8 +456,6 @@
             "A hard semester does less damage"
           ],
           "cons": [
-            "More years of living costs",
-            "A later first paycheck",
             "Student teaching is still a full-time term"
           ],
           "best_for": "Anyone balancing school with a job or family."
@@ -435,7 +464,6 @@
           "rating": "blue",
           "name": "Bachelor's degree with teacher preparation",
           "tagline": "The standard route into public school teaching.",
-          "workload": "About 15 credits a term: the standard full-time load.",
           "stages": [
             {
               "kind": "school",
@@ -451,7 +479,8 @@
                 1,
                 2
               ],
-              "note": "Includes student teaching, usually a full-time unpaid term near the end."
+              "note": "Includes student teaching, usually a full-time unpaid term near the end.",
+              "floor_label": "Teacher preparation program with student teaching (what is left after the college years you have done)"
             },
             {
               "kind": "exam",
@@ -487,8 +516,7 @@
         {
           "rating": "black",
           "name": "Alternative certification (for bachelor's holders)",
-          "tagline": "A shorter program for people who already hold a bachelor's degree.",
-          "workload": "Intensive: often teaching or student teaching alongside coursework.",
+          "tagline": "A certification program for people who already hold a bachelor's degree.",
           "stages": [
             {
               "kind": "school",
@@ -500,7 +528,9 @@
               "cost": "certificate",
               "paid": false,
               "prior": false,
-              "note": "Offered in many states. Some programs let you teach, and be paid, while you finish: check what your state allows."
+              "note": "Offered in many states. Some programs let you teach, and be paid, while you finish: check what your state allows.",
+              "load": "intensive: often teaching or student teaching alongside coursework",
+              "intensity": 3
             },
             {
               "kind": "exam",
@@ -526,7 +556,7 @@
             }
           ],
           "pros": [
-            "The fastest route for someone who already has a degree"
+            "Built for people who already hold a bachelor's degree"
           ],
           "cons": [
             "A heavy load",
@@ -551,8 +581,7 @@
         {
           "rating": "blue",
           "name": "College courses, then the PharmD",
-          "tagline": "Pre-pharmacy courses, then a four-year pharmacy program.",
-          "workload": "About 15 credits a term: the standard full-time load.",
+          "tagline": "Pre-pharmacy college courses, then the PharmD program.",
           "stages": [
             {
               "kind": "school",
@@ -568,7 +597,19 @@
                 0,
                 1
               ],
-              "note": "Most PharmD programs ask for at least two years of specific college courses; some ask for a bachelor's degree."
+              "note": "Most PharmD programs ask for at least two years of specific college courses; some ask for a bachelor's degree.",
+              "floor_label": "Any pre-pharmacy courses you still need"
+            },
+            {
+              "kind": "application",
+              "label": "Apply to PharmD programs",
+              "years": [
+                1,
+                1
+              ],
+              "paid": false,
+              "note": "Each PharmD program sets its own deadlines and course list. Most use a shared application service: ask the programs you are considering.",
+              "overlaps": true
             },
             {
               "kind": "school",
@@ -608,16 +649,25 @@
             "You can apply from any college"
           ],
           "cons": [
-            "Six to eight years of school"
+            "Many years of school in a row"
           ],
           "best_for": "Anyone deciding on pharmacy during college."
         },
         {
           "rating": "black",
           "name": "Direct-entry PharmD, where offered",
-          "tagline": "Admitted from high school into a six-year program.",
-          "workload": "A heavy science load from the first year.",
+          "tagline": "Admitted from high school into a program that runs straight through to the PharmD.",
           "stages": [
+            {
+              "kind": "application",
+              "label": "Apply to a direct-entry PharmD program",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "note": "You apply during your last year of high school."
+            },
             {
               "kind": "school",
               "label": "Pre-professional years of a direct-entry program",
@@ -629,7 +679,9 @@
               "paid": false,
               "prior": true,
               "transfer": false,
-              "note": "You must keep a set grade average to stay in the program."
+              "note": "You must keep a set grade average to stay in the program.",
+              "load": "a heavy science load from the first year",
+              "intensity": 3
             },
             {
               "kind": "school",
@@ -665,7 +717,6 @@
             }
           ],
           "pros": [
-            "The shortest route",
             "A pharmacy school place is settled early"
           ],
           "cons": [
@@ -674,7 +725,8 @@
             "Little room to change plans"
           ],
           "best_for": "Students certain about pharmacy in high school.",
-          "max_completed": 1
+          "max_completed": 1,
+          "competitive": true
         }
       ],
       "assumptions": [
@@ -687,8 +739,7 @@
         {
           "rating": "green",
           "name": "Patient-care work first",
-          "tagline": "A bachelor's degree, a few years in patient care, then the program.",
-          "workload": "Full-time study with a working stretch in the middle.",
+          "tagline": "A bachelor's degree, time working in patient care, then the program.",
           "stages": [
             {
               "kind": "school",
@@ -713,6 +764,17 @@
               "note": "Most programs require patient-care hours. The number varies by program."
             },
             {
+              "kind": "application",
+              "label": "Apply to physician assistant programs",
+              "years": [
+                1,
+                1
+              ],
+              "paid": false,
+              "note": "Programs ask for patient-care hours and specific courses, and set their own deadlines. Admission is selective.",
+              "overlaps": true
+            },
+            {
               "kind": "school",
               "label": "Physician assistant master's program",
               "years": [
@@ -722,7 +784,8 @@
               "cost": "masters",
               "paid": false,
               "prior": false,
-              "note": "Full-time. Programs usually advise against working."
+              "note": "Full-time. Programs usually advise against working.",
+              "load": "full-time; programs usually advise against working"
             },
             {
               "kind": "exam",
@@ -750,7 +813,7 @@
             "Time to save"
           ],
           "cons": [
-            "The longest route"
+            "A gap between college and the program"
           ],
           "best_for": "Anyone who still needs patient-care hours or savings."
         },
@@ -758,7 +821,6 @@
           "rating": "blue",
           "name": "Straight through",
           "tagline": "A bachelor's degree, then a PA program.",
-          "workload": "About 15 credits a term: the standard full-time load.",
           "stages": [
             {
               "kind": "school",
@@ -773,6 +835,17 @@
               "note": "Any major with the science courses PA programs ask for."
             },
             {
+              "kind": "application",
+              "label": "Apply to physician assistant programs",
+              "years": [
+                1,
+                1
+              ],
+              "paid": false,
+              "note": "Programs ask for patient-care hours and specific courses, and set their own deadlines. Admission is selective.",
+              "overlaps": true
+            },
+            {
               "kind": "school",
               "label": "Physician assistant master's program",
               "years": [
@@ -782,7 +855,8 @@
               "cost": "masters",
               "paid": false,
               "prior": false,
-              "note": "Full-time. Programs usually advise against working."
+              "note": "Full-time. Programs usually advise against working.",
+              "load": "full-time; programs usually advise against working"
             },
             {
               "kind": "exam",
@@ -826,7 +900,6 @@
           "rating": "green",
           "name": "Work first, then the DPT",
           "tagline": "A bachelor's degree, time working in a clinic, then the program.",
-          "workload": "Full-time study with a break for work in the middle.",
           "stages": [
             {
               "kind": "school",
@@ -848,6 +921,17 @@
                 2
               ],
               "paid": true
+            },
+            {
+              "kind": "application",
+              "label": "Apply to DPT programs",
+              "years": [
+                1,
+                1
+              ],
+              "paid": false,
+              "note": "Programs ask for specific science courses and observation hours, and set their own deadlines. Admission is selective.",
+              "overlaps": true
             },
             {
               "kind": "school",
@@ -886,15 +970,14 @@
             "Clinic experience can strengthen an application"
           ],
           "cons": [
-            "The longest route"
+            "A gap between college and the program"
           ],
-          "best_for": "Anyone who wants experience or savings before a three-year program."
+          "best_for": "Anyone who wants experience or savings before the DPT program."
         },
         {
           "rating": "blue",
           "name": "Straight through",
-          "tagline": "A bachelor's degree, then a three-year DPT program.",
-          "workload": "About 15 credits a term: the standard full-time load.",
+          "tagline": "A bachelor's degree, then the DPT program.",
           "stages": [
             {
               "kind": "school",
@@ -907,6 +990,17 @@
               "paid": false,
               "prior": true,
               "note": "Any major with the science courses DPT programs ask for."
+            },
+            {
+              "kind": "application",
+              "label": "Apply to DPT programs",
+              "years": [
+                1,
+                1
+              ],
+              "paid": false,
+              "note": "Programs ask for specific science courses and observation hours, and set their own deadlines. Admission is selective.",
+              "overlaps": true
             },
             {
               "kind": "school",
@@ -944,7 +1038,7 @@
             "The standard route"
           ],
           "cons": [
-            "Seven years of school in a row",
+            "Many years of school in a row",
             "DPT admission is selective"
           ],
           "best_for": "Anyone sure of the goal and ready to keep studying."
@@ -952,9 +1046,18 @@
         {
           "rating": "black",
           "name": "3+3 program, where offered",
-          "tagline": "Three years of college, then the DPT at the same university.",
-          "workload": "A heavy load from the first year.",
+          "tagline": "A compressed bachelor's stage, then the DPT at the same university.",
           "stages": [
+            {
+              "kind": "application",
+              "label": "Apply to a 3+3 program",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "note": "You commit early: usually when you apply to college or during your first year."
+            },
             {
               "kind": "school",
               "label": "Bachelor's stage of a 3+3 program",
@@ -966,7 +1069,9 @@
               "paid": false,
               "prior": true,
               "transfer": false,
-              "note": "Offered by some universities. You commit early."
+              "note": "Offered by some universities. You commit early.",
+              "intensity": 3,
+              "load": "a heavy load from the first year"
             },
             {
               "kind": "school",
@@ -1001,15 +1106,15 @@
             }
           ],
           "pros": [
-            "A year faster",
-            "A year less of college costs"
+            "Both stages are at one university"
           ],
           "cons": [
             "Competitive",
             "Offered by some universities only"
           ],
           "best_for": "Strong students who are certain about physical therapy early.",
-          "max_completed": 2
+          "max_completed": 2,
+          "competitive": true
         }
       ],
       "assumptions": [
@@ -1027,8 +1132,7 @@
         {
           "rating": "green",
           "name": "Associate degree route (ADN)",
-          "tagline": "The shorter nursing program, usually at a community college. Many nurses finish a bachelor's degree later while working.",
-          "workload": "Full-time and demanding during the nursing program. It is the green trail because it is a smaller first step, not because the classes are easier.",
+          "tagline": "The associate degree nursing program, usually at a community college. Many nurses finish a bachelor's degree afterwards while working.",
           "stages": [
             {
               "kind": "school",
@@ -1040,7 +1144,19 @@
               "cost": "two_year",
               "paid": false,
               "prior": false,
-              "note": "Each program sets its own prerequisite list and grade cut-offs. Ask which of your earlier courses count."
+              "note": "Each program sets its own prerequisite list and grade cut-offs.",
+              "may_be_done": true
+            },
+            {
+              "kind": "application",
+              "label": "Apply to an associate degree nursing program",
+              "years": [
+                1,
+                1
+              ],
+              "paid": false,
+              "note": "Entry is competitive: many programs rank applicants or keep waiting lists, and most admit once or twice a year. Ask each program which of your earlier courses count as its prerequisites.",
+              "overlaps": true
             },
             {
               "kind": "school",
@@ -1052,7 +1168,7 @@
               "cost": "two_year",
               "paid": false,
               "prior": false,
-              "note": "Entry is competitive: many programs rank applicants or keep waiting lists."
+              "load": "full-time and demanding (it is the green trail because it is a smaller first step, not because the classes are easier)"
             },
             {
               "kind": "exam",
@@ -1089,36 +1205,54 @@
             }
           ],
           "pros": [
-            "A first nursing paycheck sooner",
-            "Usually the lowest tuition"
+            "Usually taught at community colleges",
+            "RN-to-BSN programs let working nurses finish a bachelor's degree"
           ],
           "cons": [
             "Some hospitals prefer or require a bachelor's degree",
             "Program entry is competitive"
           ],
-          "best_for": "Anyone who wants to start working as a nurse sooner and finish a bachelor's degree later."
+          "best_for": "Anyone who wants to qualify through the associate degree and finish a bachelor's degree afterwards while working."
         },
         {
           "rating": "blue",
           "name": "Bachelor's degree route (BSN)",
-          "tagline": "A four-year nursing degree.",
-          "workload": "About 15 credits a term: the standard full-time load.",
+          "tagline": "A bachelor's degree in nursing.",
           "stages": [
             {
               "kind": "school",
-              "label": "Bachelor of Science in Nursing (BSN)",
+              "label": "Pre-nursing college courses (prerequisites and general courses)",
               "years": [
-                4,
-                4
+                2,
+                2
               ],
               "cost": "undergrad",
               "paid": false,
               "prior": true,
-              "min_years": [
+              "note": "Usually the first two years of the degree. Each program sets its own prerequisite list and grade cut-offs."
+            },
+            {
+              "kind": "application",
+              "label": "Apply to the nursing program (the clinical years)",
+              "years": [
+                1,
+                1
+              ],
+              "paid": false,
+              "note": "Entry is competitive: many programs rank applicants or keep waiting lists, and most admit once or twice a year. Ask each program which of your earlier courses count as its prerequisites.",
+              "overlaps": true
+            },
+            {
+              "kind": "school",
+              "label": "Nursing program: the clinical years of the BSN",
+              "years": [
                 2,
                 2
               ],
-              "note": "The first years are prerequisites and general courses. Entry to the clinical years is competitive."
+              "cost": "undergrad",
+              "paid": false,
+              "prior": false,
+              "load": "full-time classes and clinical placements"
             },
             {
               "kind": "exam",
@@ -1145,20 +1279,28 @@
           ],
           "pros": [
             "The degree many hospitals prefer",
-            "Needed later for nurse practitioner and other graduate programs"
+            "Needed for nurse practitioner and other graduate nursing programs"
           ],
           "cons": [
-            "More years before the first nursing paycheck",
             "Entry to the clinical years is competitive"
           ],
-          "best_for": "Anyone who can study full-time and may want graduate nursing later."
+          "best_for": "Anyone who can study full-time and may want graduate nursing study."
         },
         {
           "rating": "black",
           "name": "Accelerated BSN (for bachelor's holders)",
           "tagline": "A compressed nursing degree for people who already hold a bachelor's degree in another field.",
-          "workload": "Full-time and intense, often year-round. Programs usually advise against working.",
           "stages": [
+            {
+              "kind": "application",
+              "label": "Apply to an accelerated BSN program",
+              "years": [
+                0,
+                1
+              ],
+              "paid": false,
+              "note": "Entry is competitive and you may need science prerequisites first."
+            },
             {
               "kind": "school",
               "label": "Accelerated BSN program",
@@ -1169,7 +1311,9 @@
               "cost": "undergrad",
               "paid": false,
               "prior": false,
-              "note": "You may need science prerequisites first. Entry is competitive."
+              "note": "You may need science prerequisites first. Entry is competitive.",
+              "load": "full-time and intense, often year-round; programs usually advise against working",
+              "intensity": 3
             },
             {
               "kind": "exam",
@@ -1195,15 +1339,19 @@
             }
           ],
           "pros": [
-            "The fastest route for someone who already has a degree"
+            "Built for people who already hold a bachelor's degree in another field"
           ],
           "cons": [
             "Little or no time for paid work",
             "Competitive entry"
           ],
           "best_for": "Career changers who already hold a bachelor's degree.",
-          "min_completed": 4
+          "min_completed": 4,
+          "competitive": true
         }
+      ],
+      "assumptions": [
+        "The nursing trails assume your completed college years include the courses nursing programs ask for, and that you are admitted on your first application. If your earlier courses were in another subject, or a program puts you on a waiting list, add time: ask each program which of your courses count."
       ]
     },
     "29-1171": {
@@ -1213,7 +1361,6 @@
           "rating": "green",
           "name": "Graduate school part-time while nursing",
           "tagline": "Become a registered nurse, then study part-time while you work.",
-          "workload": "Full-time nursing school, then graduate classes around a nursing job.",
           "stages": [
             {
               "kind": "school",
@@ -1229,7 +1376,8 @@
                 2,
                 2
               ],
-              "note": "Entry to the clinical years is competitive."
+              "note": "Entry to the clinical years is competitive.",
+              "floor_label": "Nursing program: the clinical years of the BSN"
             },
             {
               "kind": "exam",
@@ -1264,6 +1412,17 @@
               "note": "Many graduate programs prefer or require nursing experience."
             },
             {
+              "kind": "application",
+              "label": "Apply to nurse practitioner programs",
+              "years": [
+                1,
+                1
+              ],
+              "paid": false,
+              "note": "Programs set their own deadlines; many prefer or require experience as a registered nurse.",
+              "overlaps": true
+            },
+            {
               "kind": "school",
               "label": "Graduate nurse practitioner program (master's or doctorate), part-time",
               "years": [
@@ -1277,7 +1436,8 @@
                 2,
                 4
               ],
-              "living": false
+              "living": false,
+              "load": "graduate classes around a nursing job"
             },
             {
               "kind": "exam",
@@ -1306,7 +1466,6 @@
             "Some employers help pay for the degree"
           ],
           "cons": [
-            "The longest route",
             "Study on top of nursing shifts is tiring"
           ],
           "best_for": "Working nurses who cannot stop earning."
@@ -1315,7 +1474,6 @@
           "rating": "blue",
           "name": "Full-time graduate program",
           "tagline": "Become a registered nurse, gain experience, then graduate school.",
-          "workload": "About 15 credits a term: the standard full-time load.",
           "stages": [
             {
               "kind": "school",
@@ -1331,7 +1489,8 @@
                 2,
                 2
               ],
-              "note": "Entry to the clinical years is competitive."
+              "note": "Entry to the clinical years is competitive.",
+              "floor_label": "Nursing program: the clinical years of the BSN"
             },
             {
               "kind": "exam",
@@ -1364,6 +1523,17 @@
               ],
               "paid": true,
               "note": "Many graduate programs prefer or require nursing experience."
+            },
+            {
+              "kind": "application",
+              "label": "Apply to nurse practitioner programs",
+              "years": [
+                1,
+                1
+              ],
+              "paid": false,
+              "note": "Programs set their own deadlines; many prefer or require experience as a registered nurse.",
+              "overlaps": true
             },
             {
               "kind": "school",
@@ -1399,7 +1569,7 @@
             }
           ],
           "pros": [
-            "The quickest way through the graduate program"
+            "Your full attention is on the graduate program"
           ],
           "cons": [
             "Little time for paid work during the program",
@@ -1502,8 +1672,7 @@
         {
           "rating": "green",
           "name": "Gap years before medical school",
-          "tagline": "A bachelor's degree, a year or two of work, then medical school.",
-          "workload": "Full-time study with a break for work in the middle.",
+          "tagline": "A bachelor's degree, a gap for work, then medical school and residency.",
           "stages": [
             {
               "kind": "school",
@@ -1538,6 +1707,17 @@
               "note": "An admission test. Getting into medical school is highly competitive."
             },
             {
+              "kind": "application",
+              "label": "Apply to medical schools",
+              "years": [
+                1,
+                1
+              ],
+              "paid": false,
+              "note": "The application cycle runs for about a year before you start: primary and secondary applications, then interviews. Admission is highly competitive.",
+              "overlaps": true
+            },
+            {
               "kind": "school",
               "label": "Medical school (MD or DO)",
               "years": [
@@ -1567,8 +1747,12 @@
                 7
               ],
               "paid": true,
-              "note": "Paid, but well below a full physician's pay. Length depends on the specialty.",
-              "key": "residency"
+              "note": "Paid work as a doctor in training, well below a full physician's pay. Length depends on the specialty.",
+              "key": "residency",
+              "in_field": true,
+              "reduced_pay": true,
+              "intensity": 3,
+              "load": "full-time paid training with long hours"
             },
             {
               "kind": "licence",
@@ -1587,7 +1771,7 @@
             "A break before a long program"
           ],
           "cons": [
-            "The longest route to full physician pay"
+            "A gap between college and medical school"
           ],
           "best_for": "Anyone who wants experience or a stronger application first."
         },
@@ -1595,7 +1779,6 @@
           "rating": "blue",
           "name": "Straight through",
           "tagline": "A bachelor's degree, medical school, then residency.",
-          "workload": "About 15 credits a term: the standard full-time load.",
           "stages": [
             {
               "kind": "school",
@@ -1621,6 +1804,17 @@
               "note": "An admission test. Getting into medical school is highly competitive."
             },
             {
+              "kind": "application",
+              "label": "Apply to medical schools",
+              "years": [
+                1,
+                1
+              ],
+              "paid": false,
+              "note": "The application cycle runs for about a year before you start: primary and secondary applications, then interviews. Admission is highly competitive.",
+              "overlaps": true
+            },
+            {
               "kind": "school",
               "label": "Medical school (MD or DO)",
               "years": [
@@ -1650,8 +1844,12 @@
                 7
               ],
               "paid": true,
-              "note": "Paid, but well below a full physician's pay. Length depends on the specialty.",
-              "key": "residency"
+              "note": "Paid work as a doctor in training, well below a full physician's pay. Length depends on the specialty.",
+              "key": "residency",
+              "in_field": true,
+              "reduced_pay": true,
+              "intensity": 3,
+              "load": "full-time paid training with long hours"
             },
             {
               "kind": "licence",
@@ -1678,8 +1876,17 @@
           "rating": "black",
           "name": "Combined BS/MD program, where offered",
           "tagline": "One admission covers college and medical school.",
-          "workload": "A heavy load from the first year.",
           "stages": [
+            {
+              "kind": "application",
+              "label": "Apply to a combined BS/MD program",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "note": "You usually apply during your last year of high school."
+            },
             {
               "kind": "school",
               "label": "Undergraduate stage of a combined BS/MD program",
@@ -1691,7 +1898,9 @@
               "paid": false,
               "prior": true,
               "transfer": false,
-              "note": "You usually apply from high school."
+              "note": "Some programs shorten the undergraduate stage.",
+              "intensity": 3,
+              "load": "a heavy load from the first year"
             },
             {
               "kind": "school",
@@ -1723,8 +1932,12 @@
                 7
               ],
               "paid": true,
-              "note": "Paid, but well below a full physician's pay. Length depends on the specialty.",
-              "key": "residency"
+              "note": "Paid work as a doctor in training, well below a full physician's pay. Length depends on the specialty.",
+              "key": "residency",
+              "in_field": true,
+              "reduced_pay": true,
+              "intensity": 3,
+              "load": "full-time paid training with long hours"
             },
             {
               "kind": "licence",
@@ -1739,8 +1952,7 @@
             }
           ],
           "pros": [
-            "A medical school place is settled early",
-            "Sometimes a year or two faster"
+            "A medical school place is settled early"
           ],
           "cons": [
             "Extremely competitive",
@@ -1748,12 +1960,13 @@
             "Little room to change plans"
           ],
           "best_for": "Top students who are certain about medicine in high school.",
-          "max_completed": 1
+          "max_completed": 1,
+          "competitive": true
         }
       ],
       "assumptions": [
         "If your earlier college years did not include the science courses these programs ask for, add time to take them.",
-        "Residency years are counted before the first full paycheck, because residents earn far less than practising physicians."
+        "Residency is paid work in the field, so the first paycheck is counted from the start of residency. Residents earn far less than practising physicians: the years to full pay run to the end of residency."
       ]
     },
     "29-1241": {
@@ -1779,7 +1992,6 @@
           "rating": "green",
           "name": "Prerequisites part-time, then the program",
           "tagline": "Take the entry courses around a job, then the full-time program.",
-          "workload": "A few classes a term at first; the hygiene program itself is full-time.",
           "stages": [
             {
               "kind": "school",
@@ -1796,7 +2008,19 @@
                 1
               ],
               "living": false,
-              "note": "Each program sets its own list. Ask which of your earlier courses count."
+              "note": "Each program sets its own list.",
+              "may_be_done": true
+            },
+            {
+              "kind": "application",
+              "label": "Apply to a dental hygiene program",
+              "years": [
+                1,
+                1
+              ],
+              "paid": false,
+              "note": "Entry is competitive and most programs admit once a year. Ask which of your earlier courses count as prerequisites.",
+              "overlaps": true
             },
             {
               "kind": "school",
@@ -1835,7 +2059,6 @@
             "Keep earning during the prerequisite courses"
           ],
           "cons": [
-            "A later first paycheck in the field",
             "The program itself cannot be done part-time in most schools"
           ],
           "best_for": "Anyone who needs to work while getting started."
@@ -1843,8 +2066,7 @@
         {
           "rating": "blue",
           "name": "Prerequisites, then the program",
-          "tagline": "About three years in all.",
-          "workload": "About 15 credits a term: the standard full-time load.",
+          "tagline": "Prerequisite courses, then the dental hygiene program.",
           "stages": [
             {
               "kind": "school",
@@ -1856,7 +2078,19 @@
               "cost": "two_year",
               "paid": false,
               "prior": false,
-              "note": "Each program sets its own list. Ask which of your earlier courses count."
+              "note": "Each program sets its own list.",
+              "may_be_done": true
+            },
+            {
+              "kind": "application",
+              "label": "Apply to a dental hygiene program",
+              "years": [
+                1,
+                1
+              ],
+              "paid": false,
+              "note": "Entry is competitive and most programs admit once a year. Ask which of your earlier courses count as prerequisites.",
+              "overlaps": true
             },
             {
               "kind": "school",
@@ -1909,7 +2143,6 @@
           "rating": "green",
           "name": "College first, then apply",
           "tagline": "Earn college credit or a degree, then go through hiring.",
-          "workload": "About 15 credits a term: the standard full-time load.",
           "stages": [
             {
               "kind": "school",
@@ -1924,7 +2157,7 @@
               "note": "Some agencies ask for college credit or a degree, and it can help with promotion. It also fills the years before the minimum hiring age."
             },
             {
-              "kind": "work",
+              "kind": "application",
               "label": "Hiring process: written test, fitness test, interviews and background check",
               "years": [
                 0.25,
@@ -1942,7 +2175,8 @@
               ],
               "paid": true,
               "in_field": true,
-              "note": "Usually paid when an agency hires you first and sends you. Length varies by agency and state."
+              "note": "Usually paid when an agency hires you first and sends you. Length varies by agency and state.",
+              "load": "full-time paid training"
             },
             {
               "kind": "training",
@@ -1968,10 +2202,10 @@
           ],
           "pros": [
             "Meets the college requirement some agencies set",
-            "Useful if you later change careers"
+            "Useful if you change careers"
           ],
           "cons": [
-            "Tuition and two more years before the first paycheck"
+            "Tuition before any paycheck"
           ],
           "best_for": "Anyone not yet old enough to apply, or aiming at agencies that ask for college."
         },
@@ -1979,10 +2213,9 @@
           "rating": "blue",
           "name": "Apply to an agency",
           "tagline": "Go through hiring, then the academy.",
-          "workload": "A competitive hiring process, then full-time paid training.",
           "stages": [
             {
-              "kind": "work",
+              "kind": "application",
               "label": "Hiring process: written test, fitness test, interviews and background check",
               "years": [
                 0.25,
@@ -2000,7 +2233,8 @@
               ],
               "paid": true,
               "in_field": true,
-              "note": "Usually paid when an agency hires you first and sends you. Length varies by agency and state."
+              "note": "Usually paid when an agency hires you first and sends you. Length varies by agency and state.",
+              "load": "full-time paid training"
             },
             {
               "kind": "training",
@@ -2043,7 +2277,6 @@
           "rating": "green",
           "name": "Trade school first, then apprentice",
           "tagline": "Learn the basics in a classroom, then apply for an apprenticeship.",
-          "workload": "Full-time or part-time classes first, then full-time paid work with classes.",
           "stages": [
             {
               "kind": "school",
@@ -2058,7 +2291,7 @@
               "note": "Some apprenticeships give credit for this: ask before you enrol."
             },
             {
-              "kind": "training",
+              "kind": "application",
               "label": "Apply for an electrician apprenticeship (union or non-union)",
               "years": [
                 0,
@@ -2076,7 +2309,9 @@
               ],
               "paid": true,
               "in_field": true,
-              "note": "You earn a wage that rises as you progress."
+              "note": "You earn a wage that rises as you progress.",
+              "reduced_pay": true,
+              "load": "full-time paid work plus required classes, often in the evening"
             },
             {
               "kind": "licence",
@@ -2095,19 +2330,17 @@
             "Can make you a stronger apprenticeship applicant"
           ],
           "cons": [
-            "Tuition before any paycheck",
-            "Adds time before paid work"
+            "Tuition before any paycheck"
           ],
           "best_for": "Anyone who wants training first or did not get an apprenticeship place yet."
         },
         {
           "rating": "blue",
           "name": "Apprenticeship",
-          "tagline": "The standard route: paid from the first day.",
-          "workload": "Full-time paid work plus required classes, often in the evening.",
+          "tagline": "The standard route: you are paid from the first day of the apprenticeship.",
           "stages": [
             {
-              "kind": "training",
+              "kind": "application",
               "label": "Apply for an electrician apprenticeship (union or non-union)",
               "years": [
                 0,
@@ -2125,7 +2358,9 @@
               ],
               "paid": true,
               "in_field": true,
-              "note": "You earn a wage that rises as you progress."
+              "note": "You earn a wage that rises as you progress.",
+              "reduced_pay": true,
+              "load": "full-time paid work plus required classes, often in the evening"
             },
             {
               "kind": "licence",
@@ -2158,7 +2393,6 @@
           "rating": "green",
           "name": "Trade school first, then apprentice",
           "tagline": "Learn the basics in a classroom, then apply for an apprenticeship.",
-          "workload": "Full-time or part-time classes first, then full-time paid work with classes.",
           "stages": [
             {
               "kind": "school",
@@ -2173,7 +2407,7 @@
               "note": "Some apprenticeships give credit for this: ask before you enrol."
             },
             {
-              "kind": "training",
+              "kind": "application",
               "label": "Apply for a plumbing apprenticeship (union or non-union)",
               "years": [
                 0,
@@ -2191,7 +2425,9 @@
               ],
               "paid": true,
               "in_field": true,
-              "note": "You earn a wage that rises as you progress."
+              "note": "You earn a wage that rises as you progress.",
+              "reduced_pay": true,
+              "load": "full-time paid work plus required classes, often in the evening"
             },
             {
               "kind": "licence",
@@ -2210,19 +2446,17 @@
             "Can make you a stronger apprenticeship applicant"
           ],
           "cons": [
-            "Tuition before any paycheck",
-            "Adds time before paid work"
+            "Tuition before any paycheck"
           ],
           "best_for": "Anyone who wants training first or did not get an apprenticeship place yet."
         },
         {
           "rating": "blue",
           "name": "Apprenticeship",
-          "tagline": "The standard route: paid from the first day.",
-          "workload": "Full-time paid work plus required classes, often in the evening.",
+          "tagline": "The standard route: you are paid from the first day of the apprenticeship.",
           "stages": [
             {
-              "kind": "training",
+              "kind": "application",
               "label": "Apply for a plumbing apprenticeship (union or non-union)",
               "years": [
                 0,
@@ -2240,7 +2474,9 @@
               ],
               "paid": true,
               "in_field": true,
-              "note": "You earn a wage that rises as you progress."
+              "note": "You earn a wage that rises as you progress.",
+              "reduced_pay": true,
+              "load": "full-time paid work plus required classes, often in the evening"
             },
             {
               "kind": "licence",
@@ -2273,7 +2509,6 @@
           "rating": "green",
           "name": "Start as a helper",
           "tagline": "Get hired and learn on the job.",
-          "workload": "A full-time job: you learn while you work.",
           "stages": [
             {
               "kind": "work",
@@ -2319,12 +2554,11 @@
             }
           ],
           "pros": [
-            "Paid from the first day",
+            "Paid from the first day on the job",
             "No tuition"
           ],
           "cons": [
-            "Many employers prefer applicants with formal training",
-            "Starting pay is usually the lowest"
+            "Many employers prefer applicants with formal training"
           ],
           "best_for": "Anyone who needs to earn right away."
         },
@@ -2332,7 +2566,6 @@
           "rating": "blue",
           "name": "HVACR program, then work",
           "tagline": "A certificate or associate program, then an entry-level job.",
-          "workload": "Full-time classes and shop work for six months to two years.",
           "stages": [
             {
               "kind": "school",
@@ -2343,7 +2576,8 @@
               ],
               "cost": "certificate",
               "paid": false,
-              "prior": false
+              "prior": false,
+              "load": "full-time classes and shop work"
             },
             {
               "kind": "exam",
@@ -2400,10 +2634,9 @@
           "rating": "black",
           "name": "Apprenticeship",
           "tagline": "Competitive entry, paid from the start.",
-          "workload": "Full-time paid work plus required classes.",
           "stages": [
             {
-              "kind": "training",
+              "kind": "application",
               "label": "Apply for an HVACR apprenticeship",
               "years": [
                 0,
@@ -2420,7 +2653,9 @@
                 5
               ],
               "paid": true,
-              "in_field": true
+              "in_field": true,
+              "reduced_pay": true,
+              "load": "full-time paid work plus required classes"
             },
             {
               "kind": "exam",
@@ -2453,7 +2688,8 @@
             "Places are competitive",
             "A commitment of several years"
           ],
-          "best_for": "Anyone ready to commit to the trade and compete for a place."
+          "best_for": "Anyone ready to commit to the trade and compete for a place.",
+          "competitive": true
         }
       ]
     },
@@ -2464,7 +2700,6 @@
           "rating": "green",
           "name": "Start as a helper",
           "tagline": "Get hired and learn on the job.",
-          "workload": "A full-time job: you learn while you work.",
           "stages": [
             {
               "kind": "work",
@@ -2498,7 +2733,7 @@
             }
           ],
           "pros": [
-            "Paid from the first day",
+            "Paid from the first day on the job",
             "No tuition"
           ],
           "cons": [
@@ -2510,7 +2745,6 @@
           "rating": "blue",
           "name": "Welding program, then work",
           "tagline": "Technical training, then an entry-level job.",
-          "workload": "Full-time classes and shop time for several months to two years.",
           "stages": [
             {
               "kind": "school",
@@ -2521,7 +2755,8 @@
               ],
               "cost": "certificate",
               "paid": false,
-              "prior": false
+              "prior": false,
+              "load": "full-time classes and shop time"
             },
             {
               "kind": "exam",
