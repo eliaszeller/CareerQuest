@@ -1020,27 +1020,38 @@ def _model_message(plan: Plan, question: str) -> str:
 
 
 def ask_model(settings: Settings, plan: Plan, question: str, chat: Chat = chat_json,
-              clock: Callable[[], float] = time.monotonic) -> Answer | None:
+              clock: Callable[[], float] = time.monotonic, trace: dict | None = None
+              ) -> Answer | None:
     """The model's answer after the validator and the checker, or None for any failure.
 
     Every way this can go wrong (model off or unreachable, a reply that is not the JSON we
     asked for, sentences the validator refuses, a checker that says yes or cannot be read,
     no time left for the checker) ends the same way: None, and the caller uses the answer
-    built by code.
+    built by code. ``trace``, when given, is filled with how far the reply got: it is what
+    scripts/eval_prompts.py measures.
     """
+    trace = {} if trace is None else trace
     if not settings.text_model_url:
         return None
     try:
         started = clock()
+        trace["asked"] = True
         data = chat(settings, CHAT_PROMPT, _model_message(plan, question), max_tokens=500,
                     timeout=MODEL_BUDGET_SECONDS - MIN_CHECK_SECONDS)
+        trace["json"] = True
         checked = validate_reply(data, plan.facts, question, offices(plan.life_stage))
+        trace["validated"] = checked is not None
         if checked is None:
             return None
+        trace["cannot_answer"] = checked.cannot_answer
+        trace["dropped"] = list(checked.dropped)
         left = MODEL_BUDGET_SECONDS - (clock() - started)
         if left < MIN_CHECK_SECONDS:
+            trace["checked"] = False
             return None
-        if not check_reply(settings, chat, checked.sentences, plan.facts, timeout=left):
+        trace["checked"] = check_reply(settings, chat, checked.sentences, plan.facts,
+                                       timeout=left)
+        if not trace["checked"]:
             return None
         return Answer(sentences=checked.sentences, ask=checked.ask,
                       cannot_answer=checked.cannot_answer)
@@ -1049,22 +1060,27 @@ def ask_model(settings: Settings, plan: Plan, question: str, chat: Chat = chat_j
 
 
 def respond(settings: Settings, repo: CareerRepository, request: ChatRequest,
-            chat: Chat = chat_json, clock: Callable[[], float] = time.monotonic
-            ) -> ChatResponse | None:
+            chat: Chat = chat_json, clock: Callable[[], float] = time.monotonic,
+            trace: dict | None = None) -> ChatResponse | None:
     """Answer one chat request. None only when the occupation code is unknown (a 404)."""
+    trace = {} if trace is None else trace
     crisis = crisis_reply(request)
     if crisis is not None:
+        trace["by_code"] = "crisis"
         return crisis
     plan = load_plan(repo, request)
     if plan is None:
         return None
     if request.intent is not None:
+        trace["by_code"] = request.intent
         return _response(plan, plan_answer(plan, request.intent))
     question = request.question or ""
     topic = nearest_topic(plan, question)
+    trace["topic"] = topic
     if topic in REDIRECTS:
+        trace["by_code"] = topic
         return _response(plan, plan_answer(plan, topic))
-    written = ask_model(settings, plan, question, chat, clock)
+    written = ask_model(settings, plan, question, chat, clock, trace)
     if written is not None:
         if not written.ask and written.cannot_answer:
             written.ask.append(_stage_ask(plan))

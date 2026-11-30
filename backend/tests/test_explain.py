@@ -9,8 +9,7 @@ pytest.importorskip("sklearn")
 from app.careers.postings import build_postings  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
 from app.main import app  # noqa: E402
-from app.schemas.career import ExplanationFact  # noqa: E402
-from app.services.career_explain import validate_points  # noqa: E402
+from app.services.career_explain import Candidate, validate_choice  # noqa: E402
 
 FIXTURE = Path(__file__).parent / "fixtures" / "linkedin_mini"
 client = TestClient(app)
@@ -49,19 +48,23 @@ def test_template_explanation_cites_real_facts(market_db) -> None:
     assert len(body["sources"]) == 2
 
 
-def test_model_explanation_is_used_when_grounded(market_db, monkeypatch) -> None:
+def test_model_picks_points_by_id_and_none_of_its_text_is_shown(market_db, monkeypatch) -> None:
+    template = client.post("/api/v1/careers/explain", json=REQUEST).json()
+    assert len(template["points"]) >= 2
     calls: list = []
-    _fake_model(monkeypatch, "<think>hmm</think>```json\n{\"summary\": \"A good fit to explore.\","
-                " \"points\": [{\"text\": \"You already show Python.\", \"facts\": [\"F8\"]},"
-                " {\"text\": \"Build SQL evidence next.\", \"facts\": [\"F9\", \"F99\"]},"
-                " {\"text\": \"Most roles pay $999K.\", \"facts\": [\"F5\"]}]}\n```", calls)
+    # The model's whole useful reply is ids. Everything else in it is ignored.
+    _fake_model(monkeypatch, "<think>hmm</think>```json\n{\"summary\": \"You will get rich at "
+                "Google.\", \"points\": [\"P2\", \"P1\", \"P99\", \"P2\", {\"text\": \"Most roles "
+                "pay $999K.\", \"facts\": [\"F5\"]}]}\n```", calls)
     body = client.post("/api/v1/careers/explain", json=REQUEST).json()
     assert body["generated_by"] == "model"
-    assert body["summary"] == "A good fit to explore."
-    # The unknown fact id is dropped and the invented salary point is rejected.
-    assert [p["facts"] for p in body["points"]] == [["F8"], ["F9"]]
+    assert body["summary"] == template["summary"]
+    # In the model's order, each shown once, with the server's own sentences and citations.
+    assert body["points"] == [template["points"][1], template["points"][0]]
+    assert "Google" not in str(body) and "$999K" not in str(body)
     prompt = calls[0]["messages"][1]["content"]
-    assert "Switch careers" in prompt and "F1." in prompt
+    assert "<goal>Switch careers</goal>" in prompt and "F1." in prompt and "P1 | " in prompt
+    assert calls[0]["max_tokens"] == 120
 
 
 def test_unreachable_or_ungrounded_model_falls_back(market_db, monkeypatch) -> None:
@@ -78,17 +81,17 @@ def test_unreachable_or_ungrounded_model_falls_back(market_db, monkeypatch) -> N
     assert client.post("/api/v1/careers/explain", json=REQUEST).json()["generated_by"] == "template"
 
 
-def test_validate_points_checks_numbers_against_cited_facts() -> None:
-    facts = [ExplanationFact(id="F1", text="1,234 job postings were mapped.", source="x"),
-             ExplanationFact(id="F2", text="Middle half: $110K to $155K.", source="x")]
-    points = validate_points([
+def test_validate_choice_reads_ids_only() -> None:
+    candidates = [Candidate(id="P1", text="One.", facts=("F1",)),
+                  Candidate(id="P2", text="Two.", facts=("F2",)),
+                  Candidate(id="P3", text="Three.", facts=("F3",))]
+    assert validate_choice({"points": ["P3", "P1"]}, candidates) == [candidates[2], candidates[0]]
+    assert validate_choice({"points": ["P1", "P1", "P9", 4, None]}, candidates) is None
+    assert validate_choice({"points": "P1, P2"}, candidates) is None
+    # The old reply shape (free text with citations) is no longer accepted.
+    assert validate_choice({"summary": "x", "points": [
         {"text": "About 1,234 postings matched.", "facts": ["F1"]},
-        {"text": "Pay runs $110K to $155K.", "facts": ["F1"]},  # number not in F1
-        {"text": "Pay runs $110K to $155K.", "facts": ["F2"]},
-        {"text": "No citation."},
-        "not a point",
-    ], facts)
-    assert [p.facts for p in points] == [["F1"], ["F2"]]
+        {"text": "Pay runs $110K to $155K.", "facts": ["F2"]}]}, candidates) is None
 
 
 def test_explain_unknown_occupation_and_missing_data(career_db) -> None:
