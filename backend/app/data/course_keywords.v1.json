@@ -1,0 +1,518 @@
+{
+  "version": 1,
+  "note": "Words that appear in course titles, mapped to the O*NET skill and knowledge names they build. Used only by the template course advice, to widen a plain word match. Keys are lower-case. Keys of up to four letters match a whole word; longer keys match the start of a word, so 'account' matches 'accounting'. 'departments' maps common course-code prefixes to a keyword.",
+  "keywords": {
+    "anatomy": [
+      "Medicine and Dentistry",
+      "Biology"
+    ],
+    "physiology": [
+      "Medicine and Dentistry",
+      "Biology"
+    ],
+    "pathophysiology": [
+      "Medicine and Dentistry",
+      "Biology"
+    ],
+    "pharmacology": [
+      "Medicine and Dentistry",
+      "Chemistry"
+    ],
+    "microbiology": [
+      "Biology",
+      "Medicine and Dentistry"
+    ],
+    "nursing": [
+      "Medicine and Dentistry",
+      "Therapy and Counseling",
+      "Service Orientation"
+    ],
+    "clinical": [
+      "Medicine and Dentistry"
+    ],
+    "health": [
+      "Medicine and Dentistry"
+    ],
+    "nutrition": [
+      "Medicine and Dentistry",
+      "Biology"
+    ],
+    "biology": [
+      "Biology",
+      "Science"
+    ],
+    "genetics": [
+      "Biology",
+      "Science"
+    ],
+    "ecology": [
+      "Biology",
+      "Science"
+    ],
+    "chemistry": [
+      "Chemistry",
+      "Science"
+    ],
+    "biochemistry": [
+      "Chemistry",
+      "Biology",
+      "Science"
+    ],
+    "physics": [
+      "Physics",
+      "Science"
+    ],
+    "geology": [
+      "Geography",
+      "Science"
+    ],
+    "astronomy": [
+      "Physics",
+      "Science"
+    ],
+    "lab": [
+      "Science"
+    ],
+    "calculus": [
+      "Mathematics"
+    ],
+    "algebra": [
+      "Mathematics"
+    ],
+    "trigonometry": [
+      "Mathematics"
+    ],
+    "precalculus": [
+      "Mathematics"
+    ],
+    "statistics": [
+      "Mathematics"
+    ],
+    "probability": [
+      "Mathematics"
+    ],
+    "math": [
+      "Mathematics"
+    ],
+    "quantitative": [
+      "Mathematics"
+    ],
+    "account": [
+      "Economics and Accounting"
+    ],
+    "bookkeeping": [
+      "Economics and Accounting"
+    ],
+    "finance": [
+      "Economics and Accounting",
+      "Management of Financial Resources"
+    ],
+    "econom": [
+      "Economics and Accounting"
+    ],
+    "tax": [
+      "Economics and Accounting",
+      "Law and Government"
+    ],
+    "audit": [
+      "Economics and Accounting"
+    ],
+    "management": [
+      "Administration and Management",
+      "Management of Personnel Resources"
+    ],
+    "business": [
+      "Administration and Management"
+    ],
+    "leadership": [
+      "Administration and Management",
+      "Coordination"
+    ],
+    "entrepreneur": [
+      "Administration and Management",
+      "Sales and Marketing"
+    ],
+    "marketing": [
+      "Sales and Marketing"
+    ],
+    "sales": [
+      "Sales and Marketing",
+      "Persuasion"
+    ],
+    "advertising": [
+      "Sales and Marketing",
+      "Communications and Media"
+    ],
+    "human resources": [
+      "Personnel and Human Resources"
+    ],
+    "operations": [
+      "Production and Processing",
+      "Administration and Management"
+    ],
+    "supply chain": [
+      "Production and Processing",
+      "Transportation"
+    ],
+    "logistics": [
+      "Transportation",
+      "Production and Processing"
+    ],
+    "programming": [
+      "Computers and Electronics",
+      "Programming"
+    ],
+    "computer": [
+      "Computers and Electronics"
+    ],
+    "software": [
+      "Computers and Electronics",
+      "Programming"
+    ],
+    "data structures": [
+      "Computers and Electronics",
+      "Programming"
+    ],
+    "algorithm": [
+      "Computers and Electronics",
+      "Programming",
+      "Mathematics"
+    ],
+    "database": [
+      "Computers and Electronics"
+    ],
+    "network": [
+      "Computers and Electronics",
+      "Telecommunications"
+    ],
+    "cybersecurity": [
+      "Computers and Electronics",
+      "Public Safety and Security"
+    ],
+    "web": [
+      "Computers and Electronics",
+      "Programming"
+    ],
+    "python": [
+      "Programming",
+      "Computers and Electronics"
+    ],
+    "java": [
+      "Programming",
+      "Computers and Electronics"
+    ],
+    "machine learning": [
+      "Programming",
+      "Mathematics",
+      "Computers and Electronics"
+    ],
+    "data": [
+      "Computers and Electronics",
+      "Mathematics"
+    ],
+    "information systems": [
+      "Computers and Electronics",
+      "Systems Analysis"
+    ],
+    "systems analysis": [
+      "Systems Analysis",
+      "Systems Evaluation"
+    ],
+    "engineering": [
+      "Engineering and Technology"
+    ],
+    "statics": [
+      "Engineering and Technology",
+      "Physics"
+    ],
+    "dynamics": [
+      "Engineering and Technology",
+      "Physics"
+    ],
+    "thermodynamics": [
+      "Engineering and Technology",
+      "Physics"
+    ],
+    "circuits": [
+      "Engineering and Technology",
+      "Computers and Electronics"
+    ],
+    "electrical": [
+      "Engineering and Technology",
+      "Building and Construction"
+    ],
+    "electronics": [
+      "Computers and Electronics",
+      "Engineering and Technology"
+    ],
+    "mechanics": [
+      "Mechanical",
+      "Physics"
+    ],
+    "materials": [
+      "Engineering and Technology"
+    ],
+    "cad": [
+      "Design",
+      "Engineering and Technology"
+    ],
+    "drafting": [
+      "Design"
+    ],
+    "blueprint": [
+      "Design",
+      "Building and Construction"
+    ],
+    "design": [
+      "Design"
+    ],
+    "architecture": [
+      "Design",
+      "Building and Construction"
+    ],
+    "construction": [
+      "Building and Construction"
+    ],
+    "welding": [
+      "Mechanical",
+      "Production and Processing"
+    ],
+    "hvac": [
+      "Mechanical",
+      "Building and Construction"
+    ],
+    "plumbing": [
+      "Building and Construction",
+      "Mechanical"
+    ],
+    "wiring": [
+      "Building and Construction",
+      "Mechanical"
+    ],
+    "automotive": [
+      "Mechanical"
+    ],
+    "machining": [
+      "Mechanical",
+      "Production and Processing"
+    ],
+    "manufacturing": [
+      "Production and Processing"
+    ],
+    "safety": [
+      "Public Safety and Security"
+    ],
+    "writing": [
+      "English Language",
+      "Writing"
+    ],
+    "composition": [
+      "English Language",
+      "Writing"
+    ],
+    "english": [
+      "English Language",
+      "Reading Comprehension",
+      "Writing"
+    ],
+    "literature": [
+      "English Language",
+      "Reading Comprehension"
+    ],
+    "rhetoric": [
+      "English Language",
+      "Writing",
+      "Speaking"
+    ],
+    "speech": [
+      "Speaking",
+      "Communications and Media"
+    ],
+    "public speaking": [
+      "Speaking"
+    ],
+    "communication": [
+      "Communications and Media",
+      "Speaking"
+    ],
+    "journalism": [
+      "Communications and Media",
+      "Writing"
+    ],
+    "media": [
+      "Communications and Media"
+    ],
+    "spanish": [
+      "Foreign Language"
+    ],
+    "french": [
+      "Foreign Language"
+    ],
+    "german": [
+      "Foreign Language"
+    ],
+    "chinese": [
+      "Foreign Language"
+    ],
+    "psychology": [
+      "Psychology"
+    ],
+    "counseling": [
+      "Therapy and Counseling",
+      "Psychology"
+    ],
+    "sociology": [
+      "Sociology and Anthropology"
+    ],
+    "anthropology": [
+      "Sociology and Anthropology"
+    ],
+    "social work": [
+      "Therapy and Counseling",
+      "Sociology and Anthropology"
+    ],
+    "education": [
+      "Education and Training"
+    ],
+    "teaching": [
+      "Education and Training",
+      "Instructing"
+    ],
+    "pedagogy": [
+      "Education and Training",
+      "Instructing"
+    ],
+    "child development": [
+      "Education and Training",
+      "Psychology"
+    ],
+    "law": [
+      "Law and Government"
+    ],
+    "legal": [
+      "Law and Government"
+    ],
+    "government": [
+      "Law and Government"
+    ],
+    "political": [
+      "Law and Government"
+    ],
+    "criminal justice": [
+      "Law and Government",
+      "Public Safety and Security"
+    ],
+    "criminology": [
+      "Law and Government",
+      "Public Safety and Security"
+    ],
+    "ethics": [
+      "Philosophy and Theology"
+    ],
+    "philosophy": [
+      "Philosophy and Theology"
+    ],
+    "logic": [
+      "Philosophy and Theology",
+      "Critical Thinking"
+    ],
+    "history": [
+      "History and Archeology"
+    ],
+    "geography": [
+      "Geography"
+    ],
+    "art": [
+      "Fine Arts"
+    ],
+    "music": [
+      "Fine Arts"
+    ],
+    "theater": [
+      "Fine Arts"
+    ],
+    "drawing": [
+      "Fine Arts",
+      "Design"
+    ],
+    "photography": [
+      "Fine Arts",
+      "Communications and Media"
+    ],
+    "culinary": [
+      "Food Production"
+    ],
+    "agriculture": [
+      "Food Production",
+      "Biology"
+    ],
+    "customer service": [
+      "Customer and Personal Service",
+      "Service Orientation"
+    ],
+    "hospitality": [
+      "Customer and Personal Service"
+    ],
+    "project management": [
+      "Administration and Management",
+      "Time Management"
+    ],
+    "research": [
+      "Science",
+      "Critical Thinking"
+    ],
+    "mathematic": [
+      "Mathematics"
+    ]
+  },
+  "departments": {
+    "MATH": "math",
+    "MAT": "math",
+    "MTH": "math",
+    "STAT": "statistics",
+    "STA": "statistics",
+    "BIOL": "biology",
+    "BIO": "biology",
+    "CHEM": "chemistry",
+    "CHM": "chemistry",
+    "PHYS": "physics",
+    "PHY": "physics",
+    "NURS": "nursing",
+    "NUR": "nursing",
+    "ACCT": "account",
+    "ACC": "account",
+    "ECON": "econom",
+    "ECO": "econom",
+    "FIN": "finance",
+    "MGMT": "management",
+    "MGT": "management",
+    "MKT": "marketing",
+    "MKTG": "marketing",
+    "BUS": "business",
+    "BUSI": "business",
+    "CS": "computer",
+    "CSC": "computer",
+    "CSCI": "computer",
+    "CSE": "computer",
+    "COSC": "computer",
+    "CIS": "computer",
+    "ENGL": "english",
+    "COMM": "communication",
+    "SPCH": "speech",
+    "PSYC": "psychology",
+    "PSY": "psychology",
+    "SOCI": "sociology",
+    "SOC": "sociology",
+    "HIST": "history",
+    "PHIL": "philosophy",
+    "EDUC": "education",
+    "ENGR": "engineering",
+    "SPAN": "spanish",
+    "CRIJ": "criminal justice",
+    "GOVT": "government",
+    "POLS": "political",
+    "WLDG": "welding",
+    "HVAC": "hvac",
+    "ELEC": "electrical"
+  }
+}

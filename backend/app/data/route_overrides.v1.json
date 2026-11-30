@@ -1,0 +1,2569 @@
+{
+  "version": 1,
+  "note": "Hand-written routes for occupations where the generic template would be wrong. Keyed by six-digit SOC. Facts are limited to widely published general rules; anything a state decides carries the state-board line (state_rules). No costs, pass rates or school names. An entry also covers O*NET's detailed codes under it (29-1229.04) unless it says exact: true. Stage fields are documented in app/pathways/trails.py.",
+  "occupations": {
+    "13-2011": {
+      "title": "Accountants and Auditors",
+      "append_stages": [
+        {
+          "kind": "work",
+          "label": "Start work in accounting",
+          "years": [
+            0,
+            0
+          ],
+          "paid": true,
+          "in_field": true,
+          "note": "A CPA licence is not needed for every accounting job."
+        },
+        {
+          "kind": "exam",
+          "label": "Uniform CPA Examination (only if you want to be a CPA)",
+          "years": [
+            0,
+            0
+          ],
+          "paid": false,
+          "state_rules": true,
+          "note": "Four sections, usually studied for while working."
+        },
+        {
+          "kind": "licence",
+          "label": "State CPA licence (only if you want to be a CPA)",
+          "years": [
+            0,
+            0
+          ],
+          "paid": false,
+          "state_rules": true,
+          "note": "States have long asked for 150 semester hours of college credit, more than a typical bachelor's degree, plus work experience. Many states are changing the credit-hour rule."
+        }
+      ],
+      "assumptions": [
+        "The trails show the bachelor's degree only. If your state asks for 150 credit hours for a CPA licence, plan for the extra credits: a fifth year, a master's degree or extra courses."
+      ]
+    },
+    "15-1252": {
+      "title": "Software Developers",
+      "append_stages": [
+        {
+          "kind": "work",
+          "label": "Build a portfolio: projects, internships or open-source work",
+          "years": [
+            0,
+            0
+          ],
+          "paid": false,
+          "note": "Usually done during the degree. Employers often ask to see what you have built."
+        }
+      ],
+      "assumptions": [
+        "No licence is required for software developers.",
+        "BLS lists a bachelor's degree as the typical entry. Some employers hire developers from associate degrees, bootcamps or self-teaching with a strong portfolio; we have no data on how often."
+      ]
+    },
+    "17-2051": {
+      "title": "Civil Engineers",
+      "append_stages": [
+        {
+          "kind": "exam",
+          "label": "Fundamentals of Engineering (FE) exam",
+          "years": [
+            0,
+            0
+          ],
+          "paid": false,
+          "state_rules": true,
+          "note": "The first step toward a Professional Engineer licence, often taken near graduation. Choose an ABET-accredited program if you may want the licence."
+        },
+        {
+          "kind": "work",
+          "label": "Work under a licensed engineer",
+          "years": [
+            4,
+            4
+          ],
+          "paid": true,
+          "in_field": true,
+          "note": "About four years of supervised experience is the usual requirement before the PE exam."
+        },
+        {
+          "kind": "licence",
+          "label": "Professional Engineer (PE) exam and state licence",
+          "years": [
+            0,
+            0
+          ],
+          "paid": false,
+          "state_rules": true,
+          "note": "Needed to approve plans for public projects and to offer engineering services to the public."
+        }
+      ]
+    },
+    "17-2141": {
+      "title": "Mechanical Engineers",
+      "append_stages": [
+        {
+          "kind": "exam",
+          "label": "Fundamentals of Engineering (FE) exam",
+          "years": [
+            0,
+            0
+          ],
+          "paid": false,
+          "state_rules": true,
+          "note": "The first step toward a Professional Engineer licence, often taken near graduation. Choose an ABET-accredited program if you may want the licence."
+        },
+        {
+          "kind": "work",
+          "label": "Work under a licensed engineer",
+          "years": [
+            4,
+            4
+          ],
+          "paid": true,
+          "in_field": true,
+          "note": "About four years of supervised experience is the usual requirement before the PE exam."
+        },
+        {
+          "kind": "licence",
+          "label": "Professional Engineer (PE) exam and state licence",
+          "years": [
+            0,
+            0
+          ],
+          "paid": false,
+          "state_rules": true,
+          "note": "Optional in many mechanical engineering jobs. Needed to offer engineering services directly to the public."
+        }
+      ]
+    },
+    "23-1011": {
+      "title": "Lawyers",
+      "trails": [
+        {
+          "rating": "green",
+          "name": "Part-time law school",
+          "tagline": "A bachelor's degree, then an evening or part-time law program.",
+          "workload": "Full-time college, then law classes around a job for about four years.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Bachelor's degree (any major)",
+              "years": [
+                4,
+                4
+              ],
+              "cost": "undergrad",
+              "paid": false,
+              "prior": true
+            },
+            {
+              "kind": "exam",
+              "label": "LSAT (law school admission test)",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": false,
+              "note": "An admission test, usually taken near the end of college. Some law schools accept other tests: check each school."
+            },
+            {
+              "kind": "school",
+              "label": "Law school (Juris Doctor), part-time or evening",
+              "years": [
+                4,
+                4
+              ],
+              "cost": "professional",
+              "paid": false,
+              "prior": false,
+              "fte": [
+                3,
+                3
+              ],
+              "living": false,
+              "note": "Offered by some law schools."
+            },
+            {
+              "kind": "exam",
+              "label": "Bar exam",
+              "years": [
+                0.25,
+                0.5
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Graduates usually study for it full-time after law school, and results take time."
+            },
+            {
+              "kind": "licence",
+              "label": "Admission to the state bar",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Includes a character and fitness review."
+            }
+          ],
+          "pros": [
+            "You can keep earning during law school"
+          ],
+          "cons": [
+            "A year longer than the full-time program",
+            "Study on top of a job is tiring",
+            "Fewer schools offer it"
+          ],
+          "best_for": "Anyone who needs to work during law school."
+        },
+        {
+          "rating": "blue",
+          "name": "Straight through",
+          "tagline": "A bachelor's degree, then three years of law school.",
+          "workload": "About 15 credits a term: the standard full-time load.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Bachelor's degree (any major)",
+              "years": [
+                4,
+                4
+              ],
+              "cost": "undergrad",
+              "paid": false,
+              "prior": true
+            },
+            {
+              "kind": "exam",
+              "label": "LSAT (law school admission test)",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": false,
+              "note": "An admission test, usually taken near the end of college. Some law schools accept other tests: check each school."
+            },
+            {
+              "kind": "school",
+              "label": "Law school (Juris Doctor), full-time",
+              "years": [
+                3,
+                3
+              ],
+              "cost": "professional",
+              "paid": false,
+              "prior": false
+            },
+            {
+              "kind": "exam",
+              "label": "Bar exam",
+              "years": [
+                0.25,
+                0.5
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Graduates usually study for it full-time after law school, and results take time."
+            },
+            {
+              "kind": "licence",
+              "label": "Admission to the state bar",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Includes a character and fitness review."
+            }
+          ],
+          "pros": [
+            "The standard route"
+          ],
+          "cons": [
+            "Seven years of school in a row",
+            "Law school admission is selective"
+          ],
+          "best_for": "Anyone sure of the goal and ready to keep studying."
+        },
+        {
+          "rating": "black",
+          "name": "3+3 program, where offered",
+          "tagline": "Three years of college, then law school at the same university.",
+          "workload": "A heavy load from the first year.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Bachelor's stage of a 3+3 program",
+              "years": [
+                3,
+                3
+              ],
+              "cost": "undergrad",
+              "paid": false,
+              "prior": true,
+              "transfer": false,
+              "note": "Offered by some universities that have their own law school. You commit early."
+            },
+            {
+              "kind": "exam",
+              "label": "LSAT (law school admission test)",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": false,
+              "note": "An admission test, usually taken near the end of college. Some law schools accept other tests: check each school."
+            },
+            {
+              "kind": "school",
+              "label": "Law school (Juris Doctor), full-time",
+              "years": [
+                3,
+                3
+              ],
+              "cost": "professional",
+              "paid": false,
+              "prior": false
+            },
+            {
+              "kind": "exam",
+              "label": "Bar exam",
+              "years": [
+                0.25,
+                0.5
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Graduates usually study for it full-time after law school, and results take time."
+            },
+            {
+              "kind": "licence",
+              "label": "Admission to the state bar",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Includes a character and fitness review."
+            }
+          ],
+          "pros": [
+            "A year faster",
+            "A year less of college costs"
+          ],
+          "cons": [
+            "Competitive",
+            "Offered by some universities only",
+            "Little room to change plans"
+          ],
+          "best_for": "Strong students who are certain about law early.",
+          "max_completed": 2
+        }
+      ]
+    },
+    "25-2021": {
+      "title": "Elementary School Teachers, Except Special Education",
+      "trails": [
+        {
+          "rating": "green",
+          "name": "Lighter load, about 5 years",
+          "tagline": "A teaching degree with breathing room.",
+          "workload": "About 12 credits a term: a lighter load that leaves room for a job.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Bachelor's degree with a state-approved teacher preparation program, at a lighter load",
+              "years": [
+                5,
+                5
+              ],
+              "cost": "undergrad",
+              "paid": false,
+              "prior": true,
+              "fte": [
+                4,
+                4
+              ],
+              "min_years": [
+                1,
+                2
+              ],
+              "note": "Includes student teaching, usually a full-time unpaid term near the end."
+            },
+            {
+              "kind": "exam",
+              "label": "State teacher certification exams",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Most states test teaching skills and subject knowledge."
+            },
+            {
+              "kind": "licence",
+              "label": "State teaching licence or certificate",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Required to teach in public schools. A background check is usual."
+            }
+          ],
+          "pros": [
+            "Room for a job or family commitments",
+            "A hard semester does less damage"
+          ],
+          "cons": [
+            "More years of living costs",
+            "A later first paycheck",
+            "Student teaching is still a full-time term"
+          ],
+          "best_for": "Anyone balancing school with a job or family."
+        },
+        {
+          "rating": "blue",
+          "name": "Bachelor's degree with teacher preparation",
+          "tagline": "The standard route into public school teaching.",
+          "workload": "About 15 credits a term: the standard full-time load.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Bachelor's degree with a state-approved teacher preparation program",
+              "years": [
+                4,
+                4
+              ],
+              "cost": "undergrad",
+              "paid": false,
+              "prior": true,
+              "min_years": [
+                1,
+                2
+              ],
+              "note": "Includes student teaching, usually a full-time unpaid term near the end."
+            },
+            {
+              "kind": "exam",
+              "label": "State teacher certification exams",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Most states test teaching skills and subject knowledge."
+            },
+            {
+              "kind": "licence",
+              "label": "State teaching licence or certificate",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Required to teach in public schools. A background check is usual."
+            }
+          ],
+          "pros": [
+            "The route state licences are built around"
+          ],
+          "cons": [
+            "Student teaching leaves little time for paid work"
+          ],
+          "best_for": "Anyone who can study full-time."
+        },
+        {
+          "rating": "black",
+          "name": "Alternative certification (for bachelor's holders)",
+          "tagline": "A shorter program for people who already hold a bachelor's degree.",
+          "workload": "Intensive: often teaching or student teaching alongside coursework.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Alternative or post-baccalaureate certification program",
+              "years": [
+                1,
+                2
+              ],
+              "cost": "certificate",
+              "paid": false,
+              "prior": false,
+              "note": "Offered in many states. Some programs let you teach, and be paid, while you finish: check what your state allows."
+            },
+            {
+              "kind": "exam",
+              "label": "State teacher certification exams",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Most states test teaching skills and subject knowledge."
+            },
+            {
+              "kind": "licence",
+              "label": "State teaching licence or certificate",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Required to teach in public schools. A background check is usual."
+            }
+          ],
+          "pros": [
+            "The fastest route for someone who already has a degree"
+          ],
+          "cons": [
+            "A heavy load",
+            "Not offered for every subject or in every state"
+          ],
+          "best_for": "Career changers who already hold a bachelor's degree.",
+          "min_completed": 4
+        }
+      ]
+    },
+    "25-2022": {
+      "same_as": "25-2021",
+      "title": "Middle School Teachers, Except Special and Career/Technical Education"
+    },
+    "25-2031": {
+      "same_as": "25-2021",
+      "title": "Secondary School Teachers, Except Special and Career/Technical Education"
+    },
+    "29-1051": {
+      "title": "Pharmacists",
+      "trails": [
+        {
+          "rating": "blue",
+          "name": "College courses, then the PharmD",
+          "tagline": "Pre-pharmacy courses, then a four-year pharmacy program.",
+          "workload": "About 15 credits a term: the standard full-time load.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Pre-pharmacy college courses",
+              "years": [
+                2,
+                4
+              ],
+              "cost": "undergrad",
+              "paid": false,
+              "prior": true,
+              "min_years": [
+                0,
+                1
+              ],
+              "note": "Most PharmD programs ask for at least two years of specific college courses; some ask for a bachelor's degree."
+            },
+            {
+              "kind": "school",
+              "label": "Doctor of Pharmacy (PharmD) program",
+              "years": [
+                4,
+                4
+              ],
+              "cost": "professional",
+              "paid": false,
+              "prior": false,
+              "note": "Some programs run year-round and finish in three years."
+            },
+            {
+              "kind": "exam",
+              "label": "NAPLEX and a pharmacy law exam",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false,
+              "state_rules": true
+            },
+            {
+              "kind": "licence",
+              "label": "State pharmacist licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true
+            }
+          ],
+          "pros": [
+            "The standard route",
+            "You can apply from any college"
+          ],
+          "cons": [
+            "Six to eight years of school"
+          ],
+          "best_for": "Anyone deciding on pharmacy during college."
+        },
+        {
+          "rating": "black",
+          "name": "Direct-entry PharmD, where offered",
+          "tagline": "Admitted from high school into a six-year program.",
+          "workload": "A heavy science load from the first year.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Pre-professional years of a direct-entry program",
+              "years": [
+                2,
+                2
+              ],
+              "cost": "undergrad",
+              "paid": false,
+              "prior": true,
+              "transfer": false,
+              "note": "You must keep a set grade average to stay in the program."
+            },
+            {
+              "kind": "school",
+              "label": "Doctor of Pharmacy (PharmD) program",
+              "years": [
+                4,
+                4
+              ],
+              "cost": "professional",
+              "paid": false,
+              "prior": false,
+              "note": "Some programs run year-round and finish in three years."
+            },
+            {
+              "kind": "exam",
+              "label": "NAPLEX and a pharmacy law exam",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false,
+              "state_rules": true
+            },
+            {
+              "kind": "licence",
+              "label": "State pharmacist licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true
+            }
+          ],
+          "pros": [
+            "The shortest route",
+            "A pharmacy school place is settled early"
+          ],
+          "cons": [
+            "Competitive entry",
+            "Offered by some schools only",
+            "Little room to change plans"
+          ],
+          "best_for": "Students certain about pharmacy in high school.",
+          "max_completed": 1
+        }
+      ],
+      "assumptions": [
+        "If your earlier college years did not include the science courses these programs ask for, add time to take them."
+      ]
+    },
+    "29-1071": {
+      "title": "Physician Assistants",
+      "trails": [
+        {
+          "rating": "green",
+          "name": "Patient-care work first",
+          "tagline": "A bachelor's degree, a few years in patient care, then the program.",
+          "workload": "Full-time study with a working stretch in the middle.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Bachelor's degree with PA program prerequisites",
+              "years": [
+                4,
+                4
+              ],
+              "cost": "undergrad",
+              "paid": false,
+              "prior": true,
+              "note": "Any major with the science courses PA programs ask for."
+            },
+            {
+              "kind": "work",
+              "label": "Work in patient care (for example as an EMT, medical assistant or nursing assistant)",
+              "years": [
+                1,
+                3
+              ],
+              "paid": true,
+              "note": "Most programs require patient-care hours. The number varies by program."
+            },
+            {
+              "kind": "school",
+              "label": "Physician assistant master's program",
+              "years": [
+                2,
+                3
+              ],
+              "cost": "masters",
+              "paid": false,
+              "prior": false,
+              "note": "Full-time. Programs usually advise against working."
+            },
+            {
+              "kind": "exam",
+              "label": "PANCE certification exam",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false,
+              "state_rules": true
+            },
+            {
+              "kind": "licence",
+              "label": "State physician assistant licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true
+            }
+          ],
+          "pros": [
+            "Builds the patient-care hours programs ask for",
+            "Time to save"
+          ],
+          "cons": [
+            "The longest route"
+          ],
+          "best_for": "Anyone who still needs patient-care hours or savings."
+        },
+        {
+          "rating": "blue",
+          "name": "Straight through",
+          "tagline": "A bachelor's degree, then a PA program.",
+          "workload": "About 15 credits a term: the standard full-time load.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Bachelor's degree with PA program prerequisites",
+              "years": [
+                4,
+                4
+              ],
+              "cost": "undergrad",
+              "paid": false,
+              "prior": true,
+              "note": "Any major with the science courses PA programs ask for."
+            },
+            {
+              "kind": "school",
+              "label": "Physician assistant master's program",
+              "years": [
+                2,
+                3
+              ],
+              "cost": "masters",
+              "paid": false,
+              "prior": false,
+              "note": "Full-time. Programs usually advise against working."
+            },
+            {
+              "kind": "exam",
+              "label": "PANCE certification exam",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false,
+              "state_rules": true
+            },
+            {
+              "kind": "licence",
+              "label": "State physician assistant licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true
+            }
+          ],
+          "pros": [
+            "The standard route"
+          ],
+          "cons": [
+            "You must build patient-care hours during college",
+            "PA program admission is selective"
+          ],
+          "best_for": "Anyone who can gather patient-care hours while in college."
+        }
+      ],
+      "assumptions": [
+        "If your earlier college years did not include the science courses these programs ask for, add time to take them."
+      ]
+    },
+    "29-1123": {
+      "title": "Physical Therapists",
+      "trails": [
+        {
+          "rating": "green",
+          "name": "Work first, then the DPT",
+          "tagline": "A bachelor's degree, time working in a clinic, then the program.",
+          "workload": "Full-time study with a break for work in the middle.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Bachelor's degree with physical therapy prerequisites",
+              "years": [
+                4,
+                4
+              ],
+              "cost": "undergrad",
+              "paid": false,
+              "prior": true,
+              "note": "Any major with the science courses DPT programs ask for."
+            },
+            {
+              "kind": "work",
+              "label": "Work in a clinic or build observation hours",
+              "years": [
+                1,
+                2
+              ],
+              "paid": true
+            },
+            {
+              "kind": "school",
+              "label": "Doctor of Physical Therapy (DPT) program",
+              "years": [
+                3,
+                3
+              ],
+              "cost": "professional",
+              "paid": false,
+              "prior": false
+            },
+            {
+              "kind": "exam",
+              "label": "National Physical Therapy Examination",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false,
+              "state_rules": true
+            },
+            {
+              "kind": "licence",
+              "label": "State physical therapist licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true
+            }
+          ],
+          "pros": [
+            "Time to save and to confirm the choice",
+            "Clinic experience can strengthen an application"
+          ],
+          "cons": [
+            "The longest route"
+          ],
+          "best_for": "Anyone who wants experience or savings before a three-year program."
+        },
+        {
+          "rating": "blue",
+          "name": "Straight through",
+          "tagline": "A bachelor's degree, then a three-year DPT program.",
+          "workload": "About 15 credits a term: the standard full-time load.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Bachelor's degree with physical therapy prerequisites",
+              "years": [
+                4,
+                4
+              ],
+              "cost": "undergrad",
+              "paid": false,
+              "prior": true,
+              "note": "Any major with the science courses DPT programs ask for."
+            },
+            {
+              "kind": "school",
+              "label": "Doctor of Physical Therapy (DPT) program",
+              "years": [
+                3,
+                3
+              ],
+              "cost": "professional",
+              "paid": false,
+              "prior": false
+            },
+            {
+              "kind": "exam",
+              "label": "National Physical Therapy Examination",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false,
+              "state_rules": true
+            },
+            {
+              "kind": "licence",
+              "label": "State physical therapist licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true
+            }
+          ],
+          "pros": [
+            "The standard route"
+          ],
+          "cons": [
+            "Seven years of school in a row",
+            "DPT admission is selective"
+          ],
+          "best_for": "Anyone sure of the goal and ready to keep studying."
+        },
+        {
+          "rating": "black",
+          "name": "3+3 program, where offered",
+          "tagline": "Three years of college, then the DPT at the same university.",
+          "workload": "A heavy load from the first year.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Bachelor's stage of a 3+3 program",
+              "years": [
+                3,
+                3
+              ],
+              "cost": "undergrad",
+              "paid": false,
+              "prior": true,
+              "transfer": false,
+              "note": "Offered by some universities. You commit early."
+            },
+            {
+              "kind": "school",
+              "label": "Doctor of Physical Therapy (DPT) program",
+              "years": [
+                3,
+                3
+              ],
+              "cost": "professional",
+              "paid": false,
+              "prior": false
+            },
+            {
+              "kind": "exam",
+              "label": "National Physical Therapy Examination",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false,
+              "state_rules": true
+            },
+            {
+              "kind": "licence",
+              "label": "State physical therapist licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true
+            }
+          ],
+          "pros": [
+            "A year faster",
+            "A year less of college costs"
+          ],
+          "cons": [
+            "Competitive",
+            "Offered by some universities only"
+          ],
+          "best_for": "Strong students who are certain about physical therapy early.",
+          "max_completed": 2
+        }
+      ],
+      "assumptions": [
+        "If your earlier college years did not include the science courses these programs ask for, add time to take them."
+      ]
+    },
+    "29-1141": {
+      "title": "Registered Nurses",
+      "exact": true,
+      "education": {
+        "level": "associate",
+        "label": "Associate degree in nursing (ADN) or bachelor's degree in nursing (BSN)"
+      },
+      "trails": [
+        {
+          "rating": "green",
+          "name": "Associate degree route (ADN)",
+          "tagline": "The shorter nursing program, usually at a community college. Many nurses finish a bachelor's degree later while working.",
+          "workload": "Full-time and demanding during the nursing program. It is the green trail because it is a smaller first step, not because the classes are easier.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Nursing prerequisites (such as anatomy, physiology and microbiology)",
+              "years": [
+                0.5,
+                1
+              ],
+              "cost": "two_year",
+              "paid": false,
+              "prior": false,
+              "note": "Each program sets its own prerequisite list and grade cut-offs. Ask which of your earlier courses count."
+            },
+            {
+              "kind": "school",
+              "label": "Associate degree in nursing (ADN) program",
+              "years": [
+                2,
+                2
+              ],
+              "cost": "two_year",
+              "paid": false,
+              "prior": false,
+              "note": "Entry is competitive: many programs rank applicants or keep waiting lists."
+            },
+            {
+              "kind": "exam",
+              "label": "NCLEX-RN licensing exam",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Taken after you graduate from an approved nursing program."
+            },
+            {
+              "kind": "licence",
+              "label": "State registered nurse licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Issued by your state board of nursing."
+            },
+            {
+              "kind": "work",
+              "label": "Work as a registered nurse",
+              "years": [
+                0,
+                0
+              ],
+              "paid": true,
+              "in_field": true,
+              "note": "Some hospitals prefer or require a bachelor's degree. RN-to-BSN programs let working nurses finish one later."
+            }
+          ],
+          "pros": [
+            "A first nursing paycheck sooner",
+            "Usually the lowest tuition"
+          ],
+          "cons": [
+            "Some hospitals prefer or require a bachelor's degree",
+            "Program entry is competitive"
+          ],
+          "best_for": "Anyone who wants to start working as a nurse sooner and finish a bachelor's degree later."
+        },
+        {
+          "rating": "blue",
+          "name": "Bachelor's degree route (BSN)",
+          "tagline": "A four-year nursing degree.",
+          "workload": "About 15 credits a term: the standard full-time load.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Bachelor of Science in Nursing (BSN)",
+              "years": [
+                4,
+                4
+              ],
+              "cost": "undergrad",
+              "paid": false,
+              "prior": true,
+              "min_years": [
+                2,
+                2
+              ],
+              "note": "The first years are prerequisites and general courses. Entry to the clinical years is competitive."
+            },
+            {
+              "kind": "exam",
+              "label": "NCLEX-RN licensing exam",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Taken after you graduate from an approved nursing program."
+            },
+            {
+              "kind": "licence",
+              "label": "State registered nurse licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Issued by your state board of nursing."
+            }
+          ],
+          "pros": [
+            "The degree many hospitals prefer",
+            "Needed later for nurse practitioner and other graduate programs"
+          ],
+          "cons": [
+            "More years before the first nursing paycheck",
+            "Entry to the clinical years is competitive"
+          ],
+          "best_for": "Anyone who can study full-time and may want graduate nursing later."
+        },
+        {
+          "rating": "black",
+          "name": "Accelerated BSN (for bachelor's holders)",
+          "tagline": "A compressed nursing degree for people who already hold a bachelor's degree in another field.",
+          "workload": "Full-time and intense, often year-round. Programs usually advise against working.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Accelerated BSN program",
+              "years": [
+                1,
+                1.5
+              ],
+              "cost": "undergrad",
+              "paid": false,
+              "prior": false,
+              "note": "You may need science prerequisites first. Entry is competitive."
+            },
+            {
+              "kind": "exam",
+              "label": "NCLEX-RN licensing exam",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Taken after you graduate from an approved nursing program."
+            },
+            {
+              "kind": "licence",
+              "label": "State registered nurse licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Issued by your state board of nursing."
+            }
+          ],
+          "pros": [
+            "The fastest route for someone who already has a degree"
+          ],
+          "cons": [
+            "Little or no time for paid work",
+            "Competitive entry"
+          ],
+          "best_for": "Career changers who already hold a bachelor's degree.",
+          "min_completed": 4
+        }
+      ]
+    },
+    "29-1171": {
+      "title": "Nurse Practitioners",
+      "trails": [
+        {
+          "rating": "green",
+          "name": "Graduate school part-time while nursing",
+          "tagline": "Become a registered nurse, then study part-time while you work.",
+          "workload": "Full-time nursing school, then graduate classes around a nursing job.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Bachelor of Science in Nursing (BSN)",
+              "years": [
+                4,
+                4
+              ],
+              "cost": "undergrad",
+              "paid": false,
+              "prior": true,
+              "min_years": [
+                2,
+                2
+              ],
+              "note": "Entry to the clinical years is competitive."
+            },
+            {
+              "kind": "exam",
+              "label": "NCLEX-RN licensing exam",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Taken after you graduate from an approved nursing program."
+            },
+            {
+              "kind": "licence",
+              "label": "State registered nurse licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Issued by your state board of nursing."
+            },
+            {
+              "kind": "work",
+              "label": "Work as a registered nurse",
+              "years": [
+                1,
+                2
+              ],
+              "paid": true,
+              "note": "Many graduate programs prefer or require nursing experience."
+            },
+            {
+              "kind": "school",
+              "label": "Graduate nurse practitioner program (master's or doctorate), part-time",
+              "years": [
+                3,
+                5
+              ],
+              "cost": "masters",
+              "paid": false,
+              "prior": false,
+              "fte": [
+                2,
+                4
+              ],
+              "living": false
+            },
+            {
+              "kind": "exam",
+              "label": "National nurse practitioner certification exam",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "A national exam in your specialty."
+            },
+            {
+              "kind": "licence",
+              "label": "State advanced practice nurse licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true
+            }
+          ],
+          "pros": [
+            "You earn a nurse's pay while you study",
+            "Some employers help pay for the degree"
+          ],
+          "cons": [
+            "The longest route",
+            "Study on top of nursing shifts is tiring"
+          ],
+          "best_for": "Working nurses who cannot stop earning."
+        },
+        {
+          "rating": "blue",
+          "name": "Full-time graduate program",
+          "tagline": "Become a registered nurse, gain experience, then graduate school.",
+          "workload": "About 15 credits a term: the standard full-time load.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Bachelor of Science in Nursing (BSN)",
+              "years": [
+                4,
+                4
+              ],
+              "cost": "undergrad",
+              "paid": false,
+              "prior": true,
+              "min_years": [
+                2,
+                2
+              ],
+              "note": "Entry to the clinical years is competitive."
+            },
+            {
+              "kind": "exam",
+              "label": "NCLEX-RN licensing exam",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Taken after you graduate from an approved nursing program."
+            },
+            {
+              "kind": "licence",
+              "label": "State registered nurse licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Issued by your state board of nursing."
+            },
+            {
+              "kind": "work",
+              "label": "Work as a registered nurse",
+              "years": [
+                1,
+                2
+              ],
+              "paid": true,
+              "note": "Many graduate programs prefer or require nursing experience."
+            },
+            {
+              "kind": "school",
+              "label": "Graduate nurse practitioner program (master's or doctorate), full-time",
+              "years": [
+                2,
+                4
+              ],
+              "cost": "masters",
+              "paid": false,
+              "prior": false
+            },
+            {
+              "kind": "exam",
+              "label": "National nurse practitioner certification exam",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "A national exam in your specialty."
+            },
+            {
+              "kind": "licence",
+              "label": "State advanced practice nurse licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true
+            }
+          ],
+          "pros": [
+            "The quickest way through the graduate program"
+          ],
+          "cons": [
+            "Little time for paid work during the program",
+            "Graduate tuition on top of the nursing degree"
+          ],
+          "best_for": "Nurses who can study full-time."
+        }
+      ],
+      "assumptions": [
+        "You earn a registered nurse's pay before you qualify as a nurse practitioner. The years shown run to the first nurse practitioner paycheck."
+      ]
+    },
+    "29-1211": {
+      "same_as": "29-1229",
+      "title": "Anesthesiologists",
+      "stage_years": {
+        "residency": [
+          4,
+          4
+        ]
+      }
+    },
+    "29-1212": {
+      "title": "Cardiologists",
+      "same_as": "29-1229"
+    },
+    "29-1213": {
+      "title": "Dermatologists",
+      "same_as": "29-1229"
+    },
+    "29-1214": {
+      "title": "Emergency Medicine Physicians",
+      "same_as": "29-1229"
+    },
+    "29-1215": {
+      "same_as": "29-1229",
+      "title": "Family Medicine Physicians",
+      "stage_years": {
+        "residency": [
+          3,
+          3
+        ]
+      }
+    },
+    "29-1216": {
+      "same_as": "29-1229",
+      "title": "General Internal Medicine Physicians",
+      "stage_years": {
+        "residency": [
+          3,
+          3
+        ]
+      }
+    },
+    "29-1217": {
+      "title": "Neurologists",
+      "same_as": "29-1229"
+    },
+    "29-1218": {
+      "same_as": "29-1229",
+      "title": "Obstetricians and Gynecologists",
+      "stage_years": {
+        "residency": [
+          4,
+          4
+        ]
+      }
+    },
+    "29-1221": {
+      "same_as": "29-1229",
+      "title": "Pediatricians, General",
+      "stage_years": {
+        "residency": [
+          3,
+          3
+        ]
+      }
+    },
+    "29-1222": {
+      "title": "Physicians, Pathologists",
+      "same_as": "29-1229"
+    },
+    "29-1223": {
+      "same_as": "29-1229",
+      "title": "Psychiatrists",
+      "stage_years": {
+        "residency": [
+          4,
+          4
+        ]
+      }
+    },
+    "29-1224": {
+      "title": "Radiologists",
+      "same_as": "29-1229"
+    },
+    "29-1229": {
+      "title": "Physicians, All Other",
+      "trails": [
+        {
+          "rating": "green",
+          "name": "Gap years before medical school",
+          "tagline": "A bachelor's degree, a year or two of work, then medical school.",
+          "workload": "Full-time study with a break for work in the middle.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Bachelor's degree with pre-medical courses",
+              "years": [
+                4,
+                4
+              ],
+              "cost": "undergrad",
+              "paid": false,
+              "prior": true,
+              "note": "Any major, as long as you complete the science courses medical schools ask for."
+            },
+            {
+              "kind": "work",
+              "label": "Gap years: clinical work, research or a stronger application",
+              "years": [
+                1,
+                2
+              ],
+              "paid": true
+            },
+            {
+              "kind": "exam",
+              "label": "MCAT (medical school admission test)",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": false,
+              "note": "An admission test. Getting into medical school is highly competitive."
+            },
+            {
+              "kind": "school",
+              "label": "Medical school (MD or DO)",
+              "years": [
+                4,
+                4
+              ],
+              "cost": "professional",
+              "paid": false,
+              "prior": false
+            },
+            {
+              "kind": "exam",
+              "label": "Medical licensing exams (USMLE or COMLEX)",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Taken in steps during medical school and residency."
+            },
+            {
+              "kind": "training",
+              "label": "Residency",
+              "years": [
+                3,
+                7
+              ],
+              "paid": true,
+              "note": "Paid, but well below a full physician's pay. Length depends on the specialty.",
+              "key": "residency"
+            },
+            {
+              "kind": "licence",
+              "label": "State medical licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Usually granted during or after residency."
+            }
+          ],
+          "pros": [
+            "Time to strengthen the application and save",
+            "A break before a long program"
+          ],
+          "cons": [
+            "The longest route to full physician pay"
+          ],
+          "best_for": "Anyone who wants experience or a stronger application first."
+        },
+        {
+          "rating": "blue",
+          "name": "Straight through",
+          "tagline": "A bachelor's degree, medical school, then residency.",
+          "workload": "About 15 credits a term: the standard full-time load.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Bachelor's degree with pre-medical courses",
+              "years": [
+                4,
+                4
+              ],
+              "cost": "undergrad",
+              "paid": false,
+              "prior": true,
+              "note": "Any major, as long as you complete the science courses medical schools ask for."
+            },
+            {
+              "kind": "exam",
+              "label": "MCAT (medical school admission test)",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": false,
+              "note": "An admission test. Getting into medical school is highly competitive."
+            },
+            {
+              "kind": "school",
+              "label": "Medical school (MD or DO)",
+              "years": [
+                4,
+                4
+              ],
+              "cost": "professional",
+              "paid": false,
+              "prior": false
+            },
+            {
+              "kind": "exam",
+              "label": "Medical licensing exams (USMLE or COMLEX)",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Taken in steps during medical school and residency."
+            },
+            {
+              "kind": "training",
+              "label": "Residency",
+              "years": [
+                3,
+                7
+              ],
+              "paid": true,
+              "note": "Paid, but well below a full physician's pay. Length depends on the specialty.",
+              "key": "residency"
+            },
+            {
+              "kind": "licence",
+              "label": "State medical licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Usually granted during or after residency."
+            }
+          ],
+          "pros": [
+            "The standard route"
+          ],
+          "cons": [
+            "Many years of school and training in a row",
+            "Medical school admission is highly competitive"
+          ],
+          "best_for": "Anyone sure of the goal and ready to keep studying."
+        },
+        {
+          "rating": "black",
+          "name": "Combined BS/MD program, where offered",
+          "tagline": "One admission covers college and medical school.",
+          "workload": "A heavy load from the first year.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Undergraduate stage of a combined BS/MD program",
+              "years": [
+                2,
+                4
+              ],
+              "cost": "undergrad",
+              "paid": false,
+              "prior": true,
+              "transfer": false,
+              "note": "You usually apply from high school."
+            },
+            {
+              "kind": "school",
+              "label": "Medical school (MD or DO)",
+              "years": [
+                4,
+                4
+              ],
+              "cost": "professional",
+              "paid": false,
+              "prior": false
+            },
+            {
+              "kind": "exam",
+              "label": "Medical licensing exams (USMLE or COMLEX)",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Taken in steps during medical school and residency."
+            },
+            {
+              "kind": "training",
+              "label": "Residency",
+              "years": [
+                3,
+                7
+              ],
+              "paid": true,
+              "note": "Paid, but well below a full physician's pay. Length depends on the specialty.",
+              "key": "residency"
+            },
+            {
+              "kind": "licence",
+              "label": "State medical licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Usually granted during or after residency."
+            }
+          ],
+          "pros": [
+            "A medical school place is settled early",
+            "Sometimes a year or two faster"
+          ],
+          "cons": [
+            "Extremely competitive",
+            "Offered by a small number of schools",
+            "Little room to change plans"
+          ],
+          "best_for": "Top students who are certain about medicine in high school.",
+          "max_completed": 1
+        }
+      ],
+      "assumptions": [
+        "If your earlier college years did not include the science courses these programs ask for, add time to take them.",
+        "Residency years are counted before the first full paycheck, because residents earn far less than practising physicians."
+      ]
+    },
+    "29-1241": {
+      "title": "Ophthalmologists, Except Pediatric",
+      "same_as": "29-1229"
+    },
+    "29-1242": {
+      "title": "Orthopedic Surgeons, Except Pediatric",
+      "same_as": "29-1229"
+    },
+    "29-1243": {
+      "title": "Pediatric Surgeons",
+      "same_as": "29-1229"
+    },
+    "29-1249": {
+      "title": "Surgeons, All Other",
+      "same_as": "29-1229"
+    },
+    "29-1292": {
+      "title": "Dental Hygienists",
+      "trails": [
+        {
+          "rating": "green",
+          "name": "Prerequisites part-time, then the program",
+          "tagline": "Take the entry courses around a job, then the full-time program.",
+          "workload": "A few classes a term at first; the hygiene program itself is full-time.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Prerequisite courses (such as anatomy, chemistry and microbiology), part-time",
+              "years": [
+                1,
+                2
+              ],
+              "cost": "two_year",
+              "paid": false,
+              "prior": false,
+              "fte": [
+                0.5,
+                1
+              ],
+              "living": false,
+              "note": "Each program sets its own list. Ask which of your earlier courses count."
+            },
+            {
+              "kind": "school",
+              "label": "Dental hygiene program (associate degree)",
+              "years": [
+                2,
+                2
+              ],
+              "cost": "two_year",
+              "paid": false,
+              "prior": false,
+              "note": "Choose a program accredited by the Commission on Dental Accreditation. Entry is competitive."
+            },
+            {
+              "kind": "exam",
+              "label": "National Board Dental Hygiene Examination and a clinical exam",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false,
+              "state_rules": true
+            },
+            {
+              "kind": "licence",
+              "label": "State dental hygienist licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true
+            }
+          ],
+          "pros": [
+            "Keep earning during the prerequisite courses"
+          ],
+          "cons": [
+            "A later first paycheck in the field",
+            "The program itself cannot be done part-time in most schools"
+          ],
+          "best_for": "Anyone who needs to work while getting started."
+        },
+        {
+          "rating": "blue",
+          "name": "Prerequisites, then the program",
+          "tagline": "About three years in all.",
+          "workload": "About 15 credits a term: the standard full-time load.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Prerequisite courses (such as anatomy, chemistry and microbiology)",
+              "years": [
+                0.5,
+                1
+              ],
+              "cost": "two_year",
+              "paid": false,
+              "prior": false,
+              "note": "Each program sets its own list. Ask which of your earlier courses count."
+            },
+            {
+              "kind": "school",
+              "label": "Dental hygiene program (associate degree)",
+              "years": [
+                2,
+                2
+              ],
+              "cost": "two_year",
+              "paid": false,
+              "prior": false,
+              "note": "Choose a program accredited by the Commission on Dental Accreditation. Entry is competitive."
+            },
+            {
+              "kind": "exam",
+              "label": "National Board Dental Hygiene Examination and a clinical exam",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false,
+              "state_rules": true
+            },
+            {
+              "kind": "licence",
+              "label": "State dental hygienist licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true
+            }
+          ],
+          "pros": [
+            "The standard route"
+          ],
+          "cons": [
+            "Program entry is competitive"
+          ],
+          "best_for": "Anyone who can study full-time."
+        }
+      ]
+    },
+    "33-3051": {
+      "title": "Police and Sheriff's Patrol Officers",
+      "exact": true,
+      "trails": [
+        {
+          "rating": "green",
+          "name": "College first, then apply",
+          "tagline": "Earn college credit or a degree, then go through hiring.",
+          "workload": "About 15 credits a term: the standard full-time load.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "College courses or an associate degree (for example criminal justice)",
+              "years": [
+                2,
+                2
+              ],
+              "cost": "two_year",
+              "paid": false,
+              "prior": true,
+              "note": "Some agencies ask for college credit or a degree, and it can help with promotion. It also fills the years before the minimum hiring age."
+            },
+            {
+              "kind": "work",
+              "label": "Hiring process: written test, fitness test, interviews and background check",
+              "years": [
+                0.25,
+                1
+              ],
+              "paid": false,
+              "note": "Requirements vary by agency. Many agencies set a minimum age of 21 and ask for U.S. citizenship; some differ."
+            },
+            {
+              "kind": "training",
+              "label": "Police academy",
+              "years": [
+                0.25,
+                0.75
+              ],
+              "paid": true,
+              "in_field": true,
+              "note": "Usually paid when an agency hires you first and sends you. Length varies by agency and state."
+            },
+            {
+              "kind": "training",
+              "label": "Field training with an experienced officer",
+              "years": [
+                0,
+                0.5
+              ],
+              "paid": true,
+              "in_field": true
+            },
+            {
+              "kind": "licence",
+              "label": "State peace officer certification",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Usually earned through the academy. Your state's standards board sets the rules."
+            }
+          ],
+          "pros": [
+            "Meets the college requirement some agencies set",
+            "Useful if you later change careers"
+          ],
+          "cons": [
+            "Tuition and two more years before the first paycheck"
+          ],
+          "best_for": "Anyone not yet old enough to apply, or aiming at agencies that ask for college."
+        },
+        {
+          "rating": "blue",
+          "name": "Apply to an agency",
+          "tagline": "Go through hiring, then the academy.",
+          "workload": "A competitive hiring process, then full-time paid training.",
+          "stages": [
+            {
+              "kind": "work",
+              "label": "Hiring process: written test, fitness test, interviews and background check",
+              "years": [
+                0.25,
+                1
+              ],
+              "paid": false,
+              "note": "Requirements vary by agency. Many agencies set a minimum age of 21 and ask for U.S. citizenship; some differ."
+            },
+            {
+              "kind": "training",
+              "label": "Police academy",
+              "years": [
+                0.25,
+                0.75
+              ],
+              "paid": true,
+              "in_field": true,
+              "note": "Usually paid when an agency hires you first and sends you. Length varies by agency and state."
+            },
+            {
+              "kind": "training",
+              "label": "Field training with an experienced officer",
+              "years": [
+                0,
+                0.5
+              ],
+              "paid": true,
+              "in_field": true
+            },
+            {
+              "kind": "licence",
+              "label": "State peace officer certification",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Usually earned through the academy. Your state's standards board sets the rules."
+            }
+          ],
+          "pros": [
+            "Paid during training at most agencies",
+            "No tuition when the agency sponsors you"
+          ],
+          "cons": [
+            "Hiring is competitive and can take months",
+            "Requirements differ from agency to agency"
+          ],
+          "best_for": "Anyone who already meets an agency's age and education requirements."
+        }
+      ]
+    },
+    "47-2111": {
+      "title": "Electricians",
+      "trails": [
+        {
+          "rating": "green",
+          "name": "Trade school first, then apprentice",
+          "tagline": "Learn the basics in a classroom, then apply for an apprenticeship.",
+          "workload": "Full-time or part-time classes first, then full-time paid work with classes.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Electrical program at a technical school or community college",
+              "years": [
+                0.5,
+                2
+              ],
+              "cost": "certificate",
+              "paid": false,
+              "prior": false,
+              "note": "Some apprenticeships give credit for this: ask before you enrol."
+            },
+            {
+              "kind": "training",
+              "label": "Apply for an electrician apprenticeship (union or non-union)",
+              "years": [
+                0,
+                0.5
+              ],
+              "paid": false,
+              "note": "Usually needs a high school diploma or equivalent. Many programs set a minimum age of 18 and an aptitude test."
+            },
+            {
+              "kind": "training",
+              "label": "Electrician apprenticeship: paid work plus classroom hours",
+              "years": [
+                4,
+                5
+              ],
+              "paid": true,
+              "in_field": true,
+              "note": "You earn a wage that rises as you progress."
+            },
+            {
+              "kind": "licence",
+              "label": "Journeyman electrician exam and licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Most states or localities license electricians and test on the electrical code."
+            }
+          ],
+          "pros": [
+            "Classroom basics before the job site",
+            "Can make you a stronger apprenticeship applicant"
+          ],
+          "cons": [
+            "Tuition before any paycheck",
+            "Adds time before paid work"
+          ],
+          "best_for": "Anyone who wants training first or did not get an apprenticeship place yet."
+        },
+        {
+          "rating": "blue",
+          "name": "Apprenticeship",
+          "tagline": "The standard route: paid from the first day.",
+          "workload": "Full-time paid work plus required classes, often in the evening.",
+          "stages": [
+            {
+              "kind": "training",
+              "label": "Apply for an electrician apprenticeship (union or non-union)",
+              "years": [
+                0,
+                0.5
+              ],
+              "paid": false,
+              "note": "Usually needs a high school diploma or equivalent. Many programs set a minimum age of 18 and an aptitude test."
+            },
+            {
+              "kind": "training",
+              "label": "Electrician apprenticeship: paid work plus classroom hours",
+              "years": [
+                4,
+                5
+              ],
+              "paid": true,
+              "in_field": true,
+              "note": "You earn a wage that rises as you progress."
+            },
+            {
+              "kind": "licence",
+              "label": "Journeyman electrician exam and licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Most states or localities license electricians and test on the electrical code."
+            }
+          ],
+          "pros": [
+            "Paid while you train",
+            "No tuition debt in most programs"
+          ],
+          "cons": [
+            "Places are competitive",
+            "A commitment of several years"
+          ],
+          "best_for": "Anyone ready to work full-time while training."
+        }
+      ]
+    },
+    "47-2152": {
+      "title": "Plumbers, Pipefitters, and Steamfitters",
+      "trails": [
+        {
+          "rating": "green",
+          "name": "Trade school first, then apprentice",
+          "tagline": "Learn the basics in a classroom, then apply for an apprenticeship.",
+          "workload": "Full-time or part-time classes first, then full-time paid work with classes.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Plumbing program at a technical school or community college",
+              "years": [
+                0.5,
+                2
+              ],
+              "cost": "certificate",
+              "paid": false,
+              "prior": false,
+              "note": "Some apprenticeships give credit for this: ask before you enrol."
+            },
+            {
+              "kind": "training",
+              "label": "Apply for a plumbing apprenticeship (union or non-union)",
+              "years": [
+                0,
+                0.5
+              ],
+              "paid": false,
+              "note": "Usually needs a high school diploma or equivalent. Many programs set a minimum age of 18 and an aptitude test."
+            },
+            {
+              "kind": "training",
+              "label": "Plumber apprenticeship: paid work plus classroom hours",
+              "years": [
+                4,
+                5
+              ],
+              "paid": true,
+              "in_field": true,
+              "note": "You earn a wage that rises as you progress."
+            },
+            {
+              "kind": "licence",
+              "label": "Journeyman plumber exam and licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Most states or localities license plumbers."
+            }
+          ],
+          "pros": [
+            "Classroom basics before the job site",
+            "Can make you a stronger apprenticeship applicant"
+          ],
+          "cons": [
+            "Tuition before any paycheck",
+            "Adds time before paid work"
+          ],
+          "best_for": "Anyone who wants training first or did not get an apprenticeship place yet."
+        },
+        {
+          "rating": "blue",
+          "name": "Apprenticeship",
+          "tagline": "The standard route: paid from the first day.",
+          "workload": "Full-time paid work plus required classes, often in the evening.",
+          "stages": [
+            {
+              "kind": "training",
+              "label": "Apply for a plumbing apprenticeship (union or non-union)",
+              "years": [
+                0,
+                0.5
+              ],
+              "paid": false,
+              "note": "Usually needs a high school diploma or equivalent. Many programs set a minimum age of 18 and an aptitude test."
+            },
+            {
+              "kind": "training",
+              "label": "Plumber apprenticeship: paid work plus classroom hours",
+              "years": [
+                4,
+                5
+              ],
+              "paid": true,
+              "in_field": true,
+              "note": "You earn a wage that rises as you progress."
+            },
+            {
+              "kind": "licence",
+              "label": "Journeyman plumber exam and licence",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Most states or localities license plumbers."
+            }
+          ],
+          "pros": [
+            "Paid while you train",
+            "No tuition debt in most programs"
+          ],
+          "cons": [
+            "Places are competitive",
+            "A commitment of several years"
+          ],
+          "best_for": "Anyone ready to work full-time while training."
+        }
+      ]
+    },
+    "49-9021": {
+      "title": "Heating, Air Conditioning, and Refrigeration Mechanics and Installers",
+      "trails": [
+        {
+          "rating": "green",
+          "name": "Start as a helper",
+          "tagline": "Get hired and learn on the job.",
+          "workload": "A full-time job: you learn while you work.",
+          "stages": [
+            {
+              "kind": "work",
+              "label": "Get hired as an entry-level technician or helper",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false
+            },
+            {
+              "kind": "training",
+              "label": "Learn on the job beside experienced technicians",
+              "years": [
+                1,
+                3
+              ],
+              "paid": true,
+              "in_field": true,
+              "note": "Length depends on the employer."
+            },
+            {
+              "kind": "exam",
+              "label": "EPA Section 608 certification",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": false,
+              "note": "A federal requirement for anyone who handles refrigerants. Many training programs include the test."
+            },
+            {
+              "kind": "licence",
+              "label": "State or local licence, where required",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Some states and localities license HVACR technicians; others do not."
+            }
+          ],
+          "pros": [
+            "Paid from the first day",
+            "No tuition"
+          ],
+          "cons": [
+            "Many employers prefer applicants with formal training",
+            "Starting pay is usually the lowest"
+          ],
+          "best_for": "Anyone who needs to earn right away."
+        },
+        {
+          "rating": "blue",
+          "name": "HVACR program, then work",
+          "tagline": "A certificate or associate program, then an entry-level job.",
+          "workload": "Full-time classes and shop work for six months to two years.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "HVACR program at a trade school or community college",
+              "years": [
+                0.5,
+                2
+              ],
+              "cost": "certificate",
+              "paid": false,
+              "prior": false
+            },
+            {
+              "kind": "exam",
+              "label": "EPA Section 608 certification",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": false,
+              "note": "A federal requirement for anyone who handles refrigerants. Many training programs include the test."
+            },
+            {
+              "kind": "work",
+              "label": "Get hired as an entry-level technician or helper",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false
+            },
+            {
+              "kind": "training",
+              "label": "On-the-job training beside experienced technicians",
+              "years": [
+                0.5,
+                2
+              ],
+              "paid": true,
+              "in_field": true
+            },
+            {
+              "kind": "licence",
+              "label": "State or local licence, where required",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Some states and localities license HVACR technicians; others do not."
+            }
+          ],
+          "pros": [
+            "The preparation many employers look for",
+            "Covers the refrigerant certification"
+          ],
+          "cons": [
+            "Tuition before any paycheck"
+          ],
+          "best_for": "Anyone who can study before starting work."
+        },
+        {
+          "rating": "black",
+          "name": "Apprenticeship",
+          "tagline": "Competitive entry, paid from the start.",
+          "workload": "Full-time paid work plus required classes.",
+          "stages": [
+            {
+              "kind": "training",
+              "label": "Apply for an HVACR apprenticeship",
+              "years": [
+                0,
+                0.5
+              ],
+              "paid": false,
+              "note": "Entry is competitive."
+            },
+            {
+              "kind": "training",
+              "label": "HVACR apprenticeship: paid work plus classroom hours",
+              "years": [
+                3,
+                5
+              ],
+              "paid": true,
+              "in_field": true
+            },
+            {
+              "kind": "exam",
+              "label": "EPA Section 608 certification",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": false,
+              "note": "A federal requirement for anyone who handles refrigerants. Many training programs include the test."
+            },
+            {
+              "kind": "licence",
+              "label": "State or local licence, where required",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": true,
+              "note": "Some states and localities license HVACR technicians; others do not."
+            }
+          ],
+          "pros": [
+            "Paid while you train",
+            "Ends in a recognised credential"
+          ],
+          "cons": [
+            "Places are competitive",
+            "A commitment of several years"
+          ],
+          "best_for": "Anyone ready to commit to the trade and compete for a place."
+        }
+      ]
+    },
+    "51-4121": {
+      "title": "Welders, Cutters, Solderers, and Brazers",
+      "trails": [
+        {
+          "rating": "green",
+          "name": "Start as a helper",
+          "tagline": "Get hired and learn on the job.",
+          "workload": "A full-time job: you learn while you work.",
+          "stages": [
+            {
+              "kind": "work",
+              "label": "Get hired as a helper or trainee",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false
+            },
+            {
+              "kind": "training",
+              "label": "On-the-job training",
+              "years": [
+                0.1,
+                1
+              ],
+              "paid": true,
+              "in_field": true
+            },
+            {
+              "kind": "exam",
+              "label": "Welding certification test",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": false,
+              "note": "Tests depend on the employer and the welding code, for example American Welding Society tests. Ask local employers which they want."
+            }
+          ],
+          "pros": [
+            "Paid from the first day",
+            "No tuition"
+          ],
+          "cons": [
+            "Many employers prefer welders with formal training or certification"
+          ],
+          "best_for": "Anyone who needs to earn right away."
+        },
+        {
+          "rating": "blue",
+          "name": "Welding program, then work",
+          "tagline": "Technical training, then an entry-level job.",
+          "workload": "Full-time classes and shop time for several months to two years.",
+          "stages": [
+            {
+              "kind": "school",
+              "label": "Welding program at a technical school or community college",
+              "years": [
+                0.5,
+                2
+              ],
+              "cost": "certificate",
+              "paid": false,
+              "prior": false
+            },
+            {
+              "kind": "exam",
+              "label": "Welding certification test",
+              "years": [
+                0,
+                0
+              ],
+              "paid": false,
+              "state_rules": false,
+              "note": "Tests depend on the employer and the welding code, for example American Welding Society tests. Ask local employers which they want."
+            },
+            {
+              "kind": "work",
+              "label": "Apply for welding jobs",
+              "years": [
+                0,
+                0.25
+              ],
+              "paid": false
+            },
+            {
+              "kind": "training",
+              "label": "On-the-job training",
+              "years": [
+                0.1,
+                1
+              ],
+              "paid": true,
+              "in_field": true
+            }
+          ],
+          "pros": [
+            "The training many employers look for",
+            "Practice for certification tests"
+          ],
+          "cons": [
+            "Tuition before any paycheck"
+          ],
+          "best_for": "Anyone who can study before starting work."
+        }
+      ]
+    }
+  }
+}

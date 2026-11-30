@@ -19,6 +19,7 @@ jobs:
       - run: ruff check .
       - run: pytest --cov=app
       - run: python scripts/export_career_contract.py --check
+      - run: python scripts/export_pathways_contract.py --check
 
   frontend:
     runs-on: ubuntu-latest

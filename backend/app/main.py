@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from app.api.careers import router as careers_router
 from app.api.characters import router as characters_router
 from app.api.health import router as health_router
+from app.api.pathways import router as pathways_router
 from app.api.resume import router as resume_router
 from app.api.survey import router as survey_router
 from app.core.config import get_settings
@@ -29,6 +30,7 @@ app.include_router(resume_router, prefix="/api/v1")
 app.include_router(characters_router, prefix="/api/v1")
 app.include_router(survey_router, prefix="/api/v1")
 app.include_router(careers_router, prefix="/api/v1")
+app.include_router(pathways_router, prefix="/api/v1")
 
 
 @app.exception_handler(RequestValidationError)
