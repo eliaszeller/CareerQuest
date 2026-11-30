@@ -301,6 +301,8 @@ class CourseList(StrictModel):
 
 class ReadTextRequest(StrictModel):
     text: str = PydanticField(min_length=1, max_length=MAX_COURSE_TEXT)
+    # High school lists have no course codes or credit hours, and are not warned about them.
+    life_stage: Optional[LifeStage] = None
 
 
 class CourseAdviceRequest(StrictModel):
@@ -309,14 +311,37 @@ class CourseAdviceRequest(StrictModel):
     term: str = PydanticField(max_length=60)
     courses: list[Course] = PydanticField(min_length=1, max_length=MAX_COURSES)
     completed: list[str] = PydanticField(default_factory=list, max_length=200)
-    load_credits: float = PydanticField(ge=3, le=24)
+    # The student's usual load for a term, in ``load_unit``. High school counts classes;
+    # everyone else counts credits. Not needed for the workforce stage, which gets no schedule.
+    load: Optional[float] = PydanticField(default=None, ge=1, le=24)
+    # Left out, it is "classes" for high school and "credits" otherwise.
+    load_unit: Optional[LoadUnit] = None
+    # Deprecated: the v1 name for ``load`` in credits. Still read for one release.
+    load_credits: Optional[float] = PydanticField(default=None, ge=3, le=24)
     skills: list[str] = PydanticField(default_factory=list, max_length=200)
+    # Changes the wording, what is counted and who to ask. Left out, the advice is the
+    # college version (and a list with no codes or credits is treated as a school timetable).
+    life_stage: Optional[LifeStage] = None
 
     @model_validator(mode="after")
     def unique_course_ids(self):
         ids = [course.id for course in self.courses]
         if len(set(ids)) != len(ids):
             raise ValueError("Each course needs its own id.")
+        return self
+
+    @model_validator(mode="after")
+    def settle_load(self):
+        stage = getattr(self.life_stage, "value", self.life_stage)
+        if self.load is None and self.load_credits is not None:
+            self.load, self.load_unit = self.load_credits, "credits"
+        if self.load_unit is None:
+            self.load_unit = "classes" if stage == "high_school" else "credits"
+        if self.load is None and stage != "workforce":
+            raise ValueError("Give load: the credits, or the number of classes, you usually "
+                             "take in a term.")
+        if self.load is not None and self.load_unit == "classes" and self.load > 12:
+            raise ValueError("A load in classes can be at most 12.")
         return self
 
 
@@ -344,7 +369,9 @@ class CourseSchedule(StrictModel):
 class CourseAdvice(StrictModel):
     picks: list[CoursePick]
     schedule: CourseSchedule
-    advisor_questions: list[str]
+    # Questions only the school can answer, each with the office to take it to. Replaces
+    # v1's ``advisor_questions`` (a list of strings).
+    ask: list[Ask]
     cautions: list[str]
     generated_by: Literal["model", "template"]
     model: Optional[str] = None

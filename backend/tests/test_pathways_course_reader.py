@@ -618,3 +618,22 @@ def test_read_image_needs_the_model_and_always_says_to_check_the_list() -> None:
         "courses": [{"title": f"Course Title {i}"} for i in range(45)]})
     assert len(long.courses) == 40 and long.dropped == 5
     assert any("5 were left out" in warning for warning in long.warnings)
+
+
+def test_a_high_school_list_is_not_warned_about_codes_or_credits() -> None:
+    text = "Algebra 2\nChemistry\nEnglish 11"
+    college = read_text(OFF, text, chat=never)
+    assert any("no course codes" in warning for warning in college.warnings)
+    assert any("no credit hours" in warning for warning in college.warnings)
+    school = read_text(OFF, text, chat=never, life_stage="high_school")
+    assert [course.title for course in school.courses] == ["Algebra 2", "Chemistry", "English 11"]
+    assert school.warnings == [] and school.method == "pattern"
+    # Other warnings still show, and an unreadable paste gets a school-sized example.
+    long = "\n".join(f"Elective class number {i}" for i in range(45))
+    cut = read_text(OFF, long, chat=never, life_stage="high_school")
+    assert cut.dropped == 5 and "5 were left out" in cut.warnings[0]
+    empty = read_text(OFF, "??", chat=never, life_stage="high_school")
+    assert empty.courses == [] and "“Algebra 2”" in empty.warnings[0]
+    assert "BIOL 2401" not in empty.warnings[0]
+    # Any other life stage reads exactly as before.
+    assert read_text(OFF, text, chat=never, life_stage="college") == college

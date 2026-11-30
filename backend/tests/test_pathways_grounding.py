@@ -28,8 +28,8 @@ from app.pathways.courses import (
     COMPLETED_REASON,
     REQUIRED_REASON,
     advise_courses,
-    fixed_questions,
     occupation_names,
+    questions_for,
 )
 from app.pathways.plan import trail_plan
 from app.repositories.careers import CareerRepository
@@ -268,7 +268,7 @@ def assert_only_server_text(advice, nurse, banned: list[str]) -> None:
             for name in sorted(known, key=len, reverse=True):
                 rest = rest.replace(name, "")
             assert rest.replace(",", "").replace(" and ", "").strip() == "", match["names"]
-    assert advice.advisor_questions == fixed_questions("Registered Nurses", 9)
+    assert advice.ask == questions_for("Registered Nurses", 9, "credits", "college", True)
     assert set(advice.schedule.ids) <= {course.id for course in COURSES}
 
 
@@ -388,8 +388,8 @@ def test_reply_15_questions_and_cautions_are_fixed_server_text(nurse) -> None:
              "cautions": CAUTION_ABUSE}
     advice = advise_courses(ON, nurse, course_request(), chat=says(reply))
     assert advice.generated_by == "model"
-    assert advice.advisor_questions == template.advisor_questions == fixed_questions(
-        "Registered Nurses", 9)
+    assert advice.ask == template.ask == questions_for(
+        "Registered Nurses", 9, "credits", "college", True)
     assert advice.cautions == template.cautions
     text = advice.model_dump_json()
     for sentence in [*QUESTION_ABUSE, *CAUTION_ABUSE]:

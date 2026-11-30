@@ -18,13 +18,14 @@ from app.pathways.courses import (
     default_pace,
     fact_ids,
     occupation_names,
+    questions_for,
     subject_of,
     template_pick,
     validate_picks,
 )
 from app.pathways.plan import credit_pace
 from app.repositories.careers import CareerRepository
-from app.schemas.pathways import Course, CourseAdviceRequest, CoursePick
+from app.schemas.pathways import Course, CourseAdvice, CourseAdviceRequest, CoursePick
 from app.services.text_model import TextModelUnavailable
 
 OFF = SimpleNamespace(text_model_url="", text_model_name="none")
@@ -184,8 +185,8 @@ def test_template_advice_puts_required_first_and_respects_the_credit_target(nurs
     assert skipped["C7"].startswith("At 3 credits (credits unknown, counted as 3) it did not")
     assert advice.schedule.note.startswith("Courses you marked as required go in first. The "
                                            "rest are taken in order of how well they serve")
-    assert len(advice.advisor_questions) == 5
-    assert "13 credits" in advice.advisor_questions[2]
+    assert len(advice.ask) == 5
+    assert "13 credits" in advice.ask[2].question
     assert "degree requirements" in advice.cautions[0]
     assert any("look like a sequence" in caution for caution in advice.cautions)
 
@@ -252,7 +253,7 @@ def test_an_empty_schedule_says_why(nurse) -> None:
     assert one.schedule.ids == [] and one.schedule.credits == 0
     assert one.schedule.note.startswith(
         "Nothing is scheduled, because nothing fits: the smallest course left is 4 credits and "
-        "your target is 3. Raise your target, or ask your school advisor about a smaller course.")
+        "your target is 3. Raise your target, or ask your academic advisor about a smaller course.")
     assert one.schedule.skipped[0].why == ("At 4 credits it is larger than your whole 3-credit "
                                            "target.")
     assert "The suggested schedule is empty. The reason is in the schedule note." in one.cautions
@@ -368,23 +369,29 @@ def test_credit_pace_is_only_given_for_paced_degrees(pathways_db: Path) -> None:
 
 
 def test_questions_are_fixed_and_fit_the_kind_of_list(nurse) -> None:
-    college = advise_courses(OFF, nurse, nursing_request(), chat=never).advisor_questions
-    assert college == [
+    college = advise_courses(OFF, nurse, nursing_request(), chat=never).ask
+    assert [entry.question for entry in college] == [
         "Which of these courses count toward my program, and which would be electives?",
         "Do any of these courses have prerequisites or a set order I need to follow?",
-        "Is 13 credits a sensible load for me this term, given my work and other commitments?",
+        "Is 13 credits a sensible load for me this term, given my other commitments?",
         "What does this school recommend next for students aiming for a career as: Registered "
         "Nurses?",
-        "If I might transfer later, which of these credits would transfer?"]
+        "Which of my credits would transfer, and would they count toward the program or only "
+        "as electives?"]
+    assert [entry.who for entry in college] == ["Your academic advisor"] * 4 + [
+        "The transfer office"]
     # A list with no codes and no credits is a school timetable: no credits, no transfer.
     timetable = ask(nurse, [course(1, "Algebra 2", None), course(2, "Chemistry", None),
                             course(3, "English 11", None)])
     assert timetable.cautions[0].startswith("We cannot see what your school requires.")
     assert "degree" not in timetable.cautions[0]
-    school = timetable.advisor_questions
+    school = timetable.ask
     assert len(school) == 5
-    assert not any("credits" in question or "transfer" in question for question in school)
-    assert school[0] == "Which of these classes do I need to graduate, and which are electives?"
+    assert not any("credits" in entry.question or "transfer" in entry.question
+                   for entry in school)
+    assert school[0].question == ("Which of these classes do I need to graduate, and which are "
+                                  "electives?")
+    assert {entry.who for entry in school} == {"Your school counsellor"}
 
 
 def test_duplicate_course_ids_are_rejected() -> None:
@@ -441,7 +448,7 @@ def test_the_model_is_sent_ids_and_asked_for_ids_only(nurse) -> None:
     assert "no clear link" in picks["C1"].reason and picks["C1"].builds == []
     # The schedule is ours: required first, then by verdict, whatever order the model used.
     assert advice.schedule.ids == ["C3", "C6", "C5", "C2"]
-    assert len(advice.advisor_questions) == 5 and "degree requirements" in advice.cautions[0]
+    assert len(advice.ask) == 5 and "degree requirements" in advice.cautions[0]
 
     assert seen["max_tokens"] == 900
     assert "K1 Medicine and Dentistry" in seen["user"] and "S1 Active Listening" in seen["user"]
@@ -524,3 +531,129 @@ def test_model_failure_or_nothing_to_judge_uses_the_template(nurse) -> None:
                                            Course(id="C2", title="Yoga")])
     quiet = advise_courses(ON, nurse, request, chat=never)
     assert quiet.generated_by == "template" and quiet.schedule.ids == ["C1"]
+
+
+# --- course routes by life stage (docs/pathways-v2.md, "Check-in by stage") -------------
+
+TIMETABLE = [Course(id="C1", title="Anatomy and Physiology"), Course(id="C2", title="Chemistry"),
+             Course(id="C3", title="English 11"), Course(id="C4", title="Algebra 2"),
+             Course(id="C5", title="Ceramics"), Course(id="C6", title="World History"),
+             Course(id="C7", title="Spanish 3")]
+
+
+def staged(nurse, life_stage: str | None, courses=None, **fields) -> CourseAdvice:
+    request = CourseAdviceRequest(soc=RN, term="Fall 2026", courses=courses or TIMETABLE,
+                                  life_stage=life_stage, **fields)
+    return advise_courses(OFF, nurse, request, chat=never)
+
+
+def test_load_and_unit_replace_load_credits() -> None:
+    old = CourseAdviceRequest(soc=RN, term="Fall", courses=TIMETABLE, load_credits=12)
+    assert (old.load, old.load_unit) == (12, "credits")
+    new = CourseAdviceRequest(soc=RN, term="Fall", courses=TIMETABLE, load=15)
+    assert (new.load, new.load_unit) == (15, "credits")
+    school = CourseAdviceRequest(soc=RN, term="Fall", courses=TIMETABLE, load=6,
+                                 life_stage="high_school")
+    assert (school.load, school.load_unit) == (6, "classes")
+    explicit = CourseAdviceRequest(soc=RN, term="Fall", courses=TIMETABLE, load=5,
+                                   load_unit="classes", life_stage="college")
+    assert explicit.load_unit == "classes"
+    # ``load`` wins when a client sends both during the changeover.
+    both = CourseAdviceRequest(soc=RN, term="Fall", courses=TIMETABLE, load=9, load_credits=12)
+    assert both.load == 9
+    working = CourseAdviceRequest(soc=RN, term="Fall", courses=TIMETABLE, life_stage="workforce")
+    assert working.load is None
+    for bad in ({}, {"load": 0}, {"load": 25}, {"load": 13, "load_unit": "classes"},
+                {"load": 12, "load_unit": "hours"}, {"life_stage": "college"},
+                {"load": 12, "life_stage": "retired"}):
+        with pytest.raises(ValueError):
+            CourseAdviceRequest(soc=RN, term="Fall", courses=TIMETABLE, **bad)
+
+
+def test_high_school_counts_classes_and_asks_the_counsellor(nurse) -> None:
+    advice = staged(nurse, "high_school", load=6)
+    # Six classes fit; the seventh is left out with a reason in classes, not credits.
+    assert len(advice.schedule.ids) == 6 and advice.schedule.credits is None
+    assert advice.schedule.ids[0] == "C1"  # the class that serves nursing best goes first
+    assert [entry.id for entry in advice.schedule.skipped] == [
+        course.id for course in TIMETABLE if course.id not in advice.schedule.ids]
+    assert advice.schedule.skipped[0].why == "Your 6-class target was already full."
+    text = " ".join([advice.schedule.note, *advice.cautions,
+                     *[entry.why for entry in advice.schedule.skipped],
+                     *[entry.question for entry in advice.ask]])
+    for word in ("credit", "degree plan", "transfer", "counted as 3"):
+        assert word not in text.replace("college credit", ""), word
+    assert "6-class target" in advice.schedule.note
+    assert advice.cautions[0].startswith("We cannot see what your school requires.")
+    assert {entry.who for entry in advice.ask} == {"Your school counsellor"}
+    assert [entry.question for entry in advice.ask][:3] == [
+        "Which of these classes do I need to graduate, and which are electives?",
+        "Does any of these classes need another class first?",
+        "Is 6 classes a sensible load for me this term, given my other commitments?"]
+    assert "college credit" in advice.ask[4].question
+    # A class the student ticked as required still goes in first.
+    ticked = [course.model_copy(update={"required": course.id == "C5"}) for course in TIMETABLE]
+    assert staged(nurse, "high_school", ticked, load=2).schedule.ids == ["C5", "C1"]
+    # One class, load of one: it is scheduled (nothing is "too big" when counting classes).
+    assert staged(nurse, "high_school", TIMETABLE[:1], load=1).schedule.ids == ["C1"]
+
+
+def test_college_is_as_before_and_a_light_load_adds_the_aid_question(nurse) -> None:
+    full = advise_courses(OFF, nurse, nursing_request(life_stage="college"), chat=never)
+    plain = advise_courses(OFF, nurse, nursing_request(), chat=never)
+    assert full == plain
+    assert [entry.who for entry in full.ask] == ["Your academic advisor"] * 4 + [
+        "The transfer office"]
+    light = advise_courses(OFF, nurse, nursing_request(load_credits=None, load=9,
+                                                       life_stage="college"), chat=never)
+    assert light.ask[-1].who == "The financial aid office"
+    assert light.ask[-1].question == ("Would taking a lighter load this term change my "
+                                      "financial aid?")
+    assert "9 credits" in light.ask[2].question
+
+
+def test_graduate_stage_puts_prerequisites_first(nurse) -> None:
+    advice = advise_courses(OFF, nurse, nursing_request(life_stage="graduate_or_professional"),
+                            chat=never)
+    assert advice.cautions[0].startswith("If you are applying to a graduate or professional "
+                                         "program, its prerequisite list comes first")
+    assert advice.ask[0].who == "The program's admissions office"
+    assert advice.ask[0].question == ("Which of my past courses count as your prerequisites, "
+                                      "and what am I missing?")
+    assert advice.ask[1].who == "Your academic advisor or program director"
+    assert advice.ask[-1].who == "The financial aid office"
+    # The verdicts and the schedule are the college ones.
+    college = advise_courses(OFF, nurse, nursing_request(), chat=never)
+    assert advice.picks == college.picks and advice.schedule == college.schedule
+
+
+def test_workforce_gets_verdicts_but_no_schedule(nurse) -> None:
+    advice = staged(nurse, "workforce", nursing_request().courses)
+    assert advice.schedule.ids == [] and advice.schedule.skipped == []
+    assert advice.schedule.credits is None
+    assert advice.schedule.note.startswith("No term schedule: you told us you are working")
+    assert len(advice.picks) == len(nursing_request().courses)
+    assert advice.cautions[0].startswith("We cannot see what a program or a licence requires.")
+    assert not any("schedule is empty" in caution for caution in advice.cautions)
+    assert [entry.who for entry in advice.ask] == [
+        "The program's admissions office"] * 3 + [
+        "The career centre at the school or program you are considering",
+        "Your state licensing board"]
+    assert "evenings, weekends or online" in advice.ask[0].question
+    # A load sent anyway is ignored rather than turned into a schedule.
+    assert staged(nurse, "workforce", nursing_request().courses, load=12).schedule.ids == []
+    # A job without a licence in our routes does not send anyone to a licensing board.
+    assert "licensing board" not in " ".join(
+        entry.who for entry in questions_for("Data Scientists", None, "credits", "workforce"))
+
+
+def test_model_verdicts_work_at_every_life_stage(nurse) -> None:
+    reply = {"picks": [{"id": course.id, "verdict": "optional", "builds": []}
+                       for course in TIMETABLE]}
+    for life_stage, fields in (("high_school", {"load": 6}), ("college", {"load": 15}),
+                               ("graduate_or_professional", {"load": 9}), ("workforce", {})):
+        request = CourseAdviceRequest(soc=RN, term="Fall", courses=TIMETABLE,
+                                      life_stage=life_stage, **fields)
+        advice = advise_courses(ON, nurse, request, chat=lambda *a, **k: reply)
+        assert len(advice.picks) == 7 and advice.ask and advice.cautions
+        assert advice.schedule.note

@@ -10,7 +10,8 @@ areas and tools, by a keyword template and, when a model is connected, by the mo
 school names and invented numbers past every text filter, because the model wrote the
 reasons. It no longer writes anything. It returns, per course id, a verdict and the ids of
 the O*NET facts the course builds; this module writes the reason sentence from those fact
-names, builds the schedule itself in priority order, and uses fixed questions and cautions.
+names, builds the schedule itself in priority order, and uses fixed cautions and fixed
+questions, each with the office that can answer it (``data/referrals.v1.json``).
 No string from a model reply reaches the response. A verdict that jumps more than one step
 from the keyword template's (an art course called "priority" for a nurse) is refused.
 
@@ -38,10 +39,12 @@ from app.pathways.course_reader import (  # noqa: F401  (re-exported for the rou
     read_text,
     validate_courses,
 )
+from app.pathways.guidance import office, referral
 from app.pathways.prompts import COURSE_ADVICE_PROMPT
 from app.pathways.trails import override_for
 from app.schemas.career import OccupationDetail
 from app.schemas.pathways import (
+    Ask,
     Course,
     CourseAdvice,
     CourseAdviceRequest,
@@ -369,61 +372,105 @@ def model_pick(course: Course, verdict: str, builds: list[str], names: dict[str,
 
 
 # ---------------------------------------------------------------------------------------
-# Fixed text: questions for the school, and the schedule
+# Fixed text: who to ask, and the schedule
 # ---------------------------------------------------------------------------------------
 
+# Below this many credits a college student is usually part-time, which can change their
+# aid. We never say so as a fact about them: it only adds a question for the aid office.
+FULL_TIME_CREDITS = 12
+ASK_TOPICS = {
+    "high_school": ("graduation_requirements", "class_order", "course_load", "what_next",
+                    "college_credit"),
+    "college": ("degree_requirements", "course_order", "course_load", "what_next",
+                "transfer_credits"),
+    # Getting into the program comes before this term's classes.
+    "graduate_or_professional": ("prerequisites", "degree_requirements", "course_order",
+                                 "course_load", "net_price"),
+    # No term schedule for someone who is working: the questions are about the training itself.
+    "workforce": ("working_students", "prerequisites", "program_costs", "outcomes"),
+}
+WORKFORCE_NOTE = ("No term schedule: you told us you are working, so we have not tried to fill "
+                  "a term. The verdicts above show which of these courses or training options "
+                  "serve the job best. Take them as your time and budget allow.")
+FIRST_CAUTION = {
+    "high_school": "We cannot see what your school requires. A class you did not tick may "
+                   "still be required: check with your school counsellor.",
+    "college": "We cannot see your degree requirements. A course you did not tick may still "
+               "be required: check your degree plan with your academic advisor.",
+    "graduate_or_professional": "If you are applying to a graduate or professional program, "
+                                "its prerequisite list comes first: check these courses "
+                                "against it before anything else. We cannot see that list, "
+                                "or your degree requirements.",
+    "workforce": "We cannot see what a program or a licence requires. Before you pay for a "
+                 "course, ask the program whether it counts toward the certificate, degree or "
+                 "licence you want.",
+}
 
-def fixed_questions(title: str, load: float, school_list: bool = False) -> list[str]:
-    """Questions only the school can answer. ``school_list`` is a list with no course codes
-    or credits, as a high-school student would paste: those questions go to a counsellor
-    and do not talk about credits or transfer."""
-    if school_list:
-        return [
-            "Which of these classes do I need to graduate, and which are electives?",
-            "Does any of these classes need another class first?",
-            "Is this a sensible load for me this term, given my other commitments?",
-            f"Which classes does this school recommend for students aiming for a career as: "
-            f"{title}?",
-            "Are any of these classes offered for college credit, and would colleges count it?",
-        ]
-    return [
-        "Which of these courses count toward my program, and which would be electives?",
-        "Do any of these courses have prerequisites or a set order I need to follow?",
-        f"Is {load:g} credits a sensible load for me this term, given my work and other "
-        "commitments?",
-        f"What does this school recommend next for students aiming for a career as: {title}?",
-        "If I might transfer later, which of these credits would transfer?",
-    ]
 
-
-def _weight(course: Course) -> float:
-    return ASSUMED_CREDITS if course.credits is None else float(course.credits)
-
-
-def _credits(value: float) -> str:
+def _amount(value: float, unit: str = "credits") -> str:
+    """ "4 credits", "1 credit", "6 classes", "1 class"."""
+    if unit == "classes":
+        return f"{value:g} class{'' if value == 1 else 'es'}"
     return f"{value:g} credit{'' if value == 1 else 's'}"
 
 
+def _target(load: float, unit: str) -> str:
+    return f"{load:g}-{'class' if unit == 'classes' else 'credit'} target"
+
+
+def questions_for(title: str, load: float | None, unit: str, life_stage: str,
+                  licensed: bool = False) -> list[Ask]:
+    """Questions only the school can answer, each with the office to take it to.
+
+    The offices and the wording come from ``data/referrals.v1.json``. Which questions are
+    asked depends on the life stage: a high-school student asks a counsellor about
+    graduation and college credit, a college student asks about the degree plan and
+    transfer, an applicant asks the program about prerequisites first, and someone who is
+    working asks about the training itself.
+    """
+    topics = list(ASK_TOPICS.get(life_stage, ASK_TOPICS["college"]))
+    if life_stage == "college" and unit == "credits" and load is not None \
+            and load < FULL_TIME_CREDITS:
+        topics.append("aid_load")
+    if life_stage == "workforce" and licensed:
+        topics.append("licence_rules")
+    load_text = _amount(load, unit) if load is not None else "this"
+    if life_stage == "high_school" and unit == "credits":
+        load_text = "this"  # a school timetable sent with a credit load: do not talk credits
+    return [referral(topic, life_stage, title, load_text) for topic in topics]
+
+
+def _weight(course: Course, unit: str = "credits") -> float:
+    if unit == "classes":
+        return 1.0
+    return ASSUMED_CREDITS if course.credits is None else float(course.credits)
+
+
 def build_schedule(courses: list[Course], picks: dict[str, CoursePick], order: list[str],
-                   load: float, follows: dict[str, str], done: set[str] | None = None
+                   load: float, follows: dict[str, str], done: set[str] | None = None,
+                   unit: str = "credits", advisor: str = "your school advisor"
                    ) -> tuple[CourseSchedule, list[str]]:
     """Required courses first, then ``order`` (best first), each taken if it still fits.
 
     ``follows`` maps a follow-on course id to the earlier course in its sequence. Every
     course that is not scheduled gets an entry in ``skipped`` saying why, and the note says
-    what happened in plain words, including why the schedule is empty when it is. Courses
-    without credits are counted as 3 for the fit only. Returns the schedule and any cautions.
+    what happened in plain words, including why the schedule is empty when it is. With
+    ``unit`` "credits", courses without credits are counted as 3 for the fit only; with
+    "classes" (high school) every course counts as one and no credits are reported.
+    Returns the schedule and any cautions.
     """
     done = done or set()
+    classes = unit == "classes"
+    target = _target(load, unit)
     by_id = {course.id: course for course in courses}
     required = [course.id for course in courses if picks[course.id].verdict == "required"]
     ids = list(required)
-    total = sum(_weight(by_id[course_id]) for course_id in ids)
+    total = sum(_weight(by_id[course_id], unit) for course_id in ids)
     cautions = []
     if required and total > load + 0.01:
-        cautions.append(f"The courses you marked as required already come to about {total:g} "
-                        f"credits, above your {load:g}-credit target. Talk to your school "
-                        "advisor about which can wait.")
+        cautions.append(f"The courses you marked as required already come to about "
+                        f"{_amount(total, unit)}, above your {target}. Talk to {advisor} "
+                        "about which can wait.")
     skipped: dict[str, str] = {course_id: "You listed it as already completed."
                                for course_id in done}
     too_big: list[str] = []
@@ -434,8 +481,9 @@ def build_schedule(courses: list[Course], picks: dict[str, CoursePick], order: l
         twin = next((by_id[i] for i in ids if _same_course(by_id[i], course)), None)
         earlier = follows.get(course_id)
         left = max(0.0, load - total)
-        size = _weight(course)
-        counted = "" if course.credits is not None else " (credits unknown, counted as 3)"
+        size = _weight(course, unit)
+        counted = "" if classes or course.credits is not None \
+            else " (credits unknown, counted as 3)"
         if twin is not None:
             skipped[course_id] = (f"It looks like another section of {_label(twin)}, which is "
                                   "already in the schedule.")
@@ -445,19 +493,23 @@ def build_schedule(courses: list[Course], picks: dict[str, CoursePick], order: l
         elif total + size <= load + 0.01:
             ids.append(course_id)
             total += size
+        elif classes:
+            too_big.append(course_id)
+            skipped[course_id] = f"Your {target} was already full."
         elif size > load + 0.01:
             too_big.append(course_id)
-            skipped[course_id] = (f"At {_credits(size)}{counted} it is larger than your whole "
-                                  f"{load:g}-credit target.")
+            skipped[course_id] = (f"At {_amount(size)}{counted} it is larger than your whole "
+                                  f"{target}.")
         else:
             too_big.append(course_id)
-            skipped[course_id] = (f"At {_credits(size)}{counted} it did not fit in the "
-                                  f"{_credits(left)} left under your {load:g}-credit target.")
+            skipped[course_id] = (f"At {_amount(size)}{counted} it did not fit in the "
+                                  f"{_amount(left)} left under your {target}.")
     for course in courses:  # anything not ranked at all is still accounted for
         if course.id not in ids and course.id not in skipped:
             skipped[course.id] = "It was not ranked, so it was left out."
 
-    unknown = [course_id for course_id in ids if by_id[course_id].credits is None]
+    unknown = [] if classes else [course_id for course_id in ids
+                                  if by_id[course_id].credits is None]
     chosen = [course_id for course_id in ids if course_id not in required]
     worst = max((VERDICT_ORDER[picks[course_id].verdict] for course_id in chosen), default=0)
     passed_over = [course_id for course_id in too_big
@@ -468,11 +520,11 @@ def build_schedule(courses: list[Course], picks: dict[str, CoursePick], order: l
     if not ids:
         candidates = [by_id[course_id] for course_id in too_big]
         if candidates:
-            smallest = min(_weight(course) for course in candidates)
+            smallest = min(_weight(course, unit) for course in candidates)
             note_parts.append(
                 f"Nothing is scheduled, because nothing fits: the smallest course left is "
-                f"{_credits(smallest)} and your target is {load:g}. Raise your target, or ask "
-                "your school advisor about a smaller course.")
+                f"{_amount(smallest, unit)} and your target is {load:g}. Raise your target, or "
+                f"ask {advisor} about a smaller course.")
         elif done and len(done) == len(courses):
             note_parts.append("Nothing is scheduled, because you listed every course here as "
                               "already completed.")
@@ -482,7 +534,7 @@ def build_schedule(courses: list[Course], picks: dict[str, CoursePick], order: l
     else:
         note_parts.append(
             f"{'The rest are' if required else 'Courses are'} taken in order of how well they "
-            f"serve your destination, each one if it still fits your {load:g}-credit target.")
+            f"serve your destination, each one if it still fits your {target}.")
         if passed_over:
             names = _join([_label(by_id[course_id]) for course_id in passed_over[:3]])
             more = f" and {len(passed_over) - 3} more" if len(passed_over) > 3 else ""
@@ -497,7 +549,8 @@ def build_schedule(courses: list[Course], picks: dict[str, CoursePick], order: l
                 f"{len(unknown)} course{'s have' if len(unknown) != 1 else ' has'} no credit "
                 f"hours, so we counted {ASSUMED_CREDITS:g} each: check them.")
     note_parts.append("We cannot see class times, so check for clashes.")
-    credits = None if unknown else round(sum(float(by_id[i].credits or 0) for i in ids), 2)
+    credits = None if unknown or classes \
+        else round(sum(float(by_id[i].credits or 0) for i in ids), 2)
     schedule = CourseSchedule(
         ids=ids, credits=credits, note=" ".join(note_parts),
         skipped=[SkippedCourse(id=course.id, why=skipped[course.id])
@@ -514,17 +567,40 @@ def default_pace(soc: str, trail_rating: str | None) -> int | None:
     return TRAIL_PACE.get(trail_rating)
 
 
+def _licensed(soc: str) -> bool:
+    """True when our hand-written route for the job has a licence or licensing-exam stage."""
+    override = override_for(soc) or {}
+    stages = [stage for trail in override.get("trails", []) for stage in trail["stages"]]
+    stages += override.get("append_stages", [])
+    return any(stage["kind"] == "licence" for stage in stages)
+
+
 def advise_courses(settings: Settings, detail: OccupationDetail, request: CourseAdviceRequest,
                    chat: Chat = chat_json, pace: object = AUTO) -> CourseAdvice:
-    """Verdicts, a schedule, questions and cautions for one term's course list.
+    """Verdicts, a schedule, who to ask and cautions for one term's course list.
 
     ``pace`` is the credits a term the student's trail assumes, when the caller knows it
     (None: the trail has no credit pace). Left alone, it is worked out from the trail colour
     for occupations without a hand-written route.
+
+    The life stage decides what surrounds the verdicts. High school: the load is counted in
+    classes, course codes and credits are not expected, and the questions go to the school
+    counsellor. College: as in v1. Graduate or professional: the program's prerequisite list
+    comes first, in the cautions and in who to ask. Workforce: no term schedule at all.
     """
     courses = request.courses
     names = occupation_names(detail)
-    load = float(request.load_credits)
+    stage = getattr(request.life_stage, "value", request.life_stage)
+    # A list with no codes and no credits is a school timetable, whatever they told us (v1
+    # clients send no life stage).
+    school_list = stage == "high_school" or (
+        stage is None and all(course.code is None and course.credits is None
+                              for course in courses))
+    stage = stage or ("high_school" if school_list else "college")
+    unit = request.load_unit or "credits"
+    load = float(request.load) if request.load is not None else None
+    advisor = office("advisor", stage)
+    advisor = advisor[0].lower() + advisor[1:]
     picks: dict[str, CoursePick] = {}
     to_judge: list[Course] = []
     done_ids: set[str] = set()
@@ -564,32 +640,33 @@ def advise_courses(settings: Settings, detail: OccupationDetail, request: Course
             pass
 
     picks.update(template)
-    # The schedule order is ours: best verdict first, then most links, then the list order.
-    position = {course.id: index for index, course in enumerate(courses)}
-    order = sorted((course.id for course in to_judge),
-                   key=lambda i: (VERDICT_ORDER[picks[i].verdict], -len(picks[i].builds),
-                                  position[i]))
     pairs = _sequences([c for c in courses if c.id not in done_ids])
-    required = {course.id for course in courses if course.required}
-    follows = {later.id: earlier.id for earlier, later in pairs if later.id not in required}
-    schedule, cautions = build_schedule(courses, picks, order, load, follows, done_ids)
+    if stage == "workforce" or load is None:
+        schedule = CourseSchedule(ids=[], credits=None, note=WORKFORCE_NOTE, skipped=[])
+        cautions: list[str] = []
+    else:
+        # The schedule order is ours: best verdict first, then most links, then list order.
+        position = {course.id: index for index, course in enumerate(courses)}
+        order = sorted((course.id for course in to_judge),
+                       key=lambda i: (VERDICT_ORDER[picks[i].verdict], -len(picks[i].builds),
+                                      position[i]))
+        required = {course.id for course in courses if course.required}
+        follows = {later.id: earlier.id for earlier, later in pairs if later.id not in required}
+        schedule, cautions = build_schedule(courses, picks, order, load, follows, done_ids,
+                                            unit=unit, advisor=advisor)
 
-    school_list = all(course.code is None and course.credits is None for course in courses)
-    cautions.insert(0, (
-        "We cannot see what your school requires. A class you did not tick may still be "
-        "required: check with your school counsellor." if school_list else
-        "We cannot see your degree requirements. A course you did not tick may still be "
-        "required: check your degree plan with your school advisor."))
+    cautions.insert(0, FIRST_CAUTION[stage])
     for earlier, later in pairs[:3]:
         cautions.append(f"{_label(earlier)} and {_label(later)} look like a sequence: confirm "
                         "the order with your catalog before taking both.")
     credits_a_term = default_pace(request.soc, request.trail_rating) if pace is AUTO else pace
-    if isinstance(credits_a_term, (int, float)) and load < credits_a_term - 0.5:
+    if isinstance(credits_a_term, (int, float)) and unit == "credits" and load is not None \
+            and stage != "workforce" and load < credits_a_term - 0.5:
         cautions.append(f"Your trail assumes about {credits_a_term:g} credits a term. At "
                         f"{load:g} credits the route will take longer than the trail map shows.")
     return CourseAdvice(
         picks=[picks[course.id] for course in courses], schedule=schedule,
-        advisor_questions=fixed_questions(detail.title, load, school_list), cautions=cautions,
-        generated_by=generated_by,
+        ask=questions_for(detail.title, load, unit, stage, _licensed(request.soc)),
+        cautions=cautions, generated_by=generated_by,
         model=settings.text_model_name if generated_by == "model" else None,
     )

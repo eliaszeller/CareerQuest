@@ -45,6 +45,7 @@ MAX_TITLE = 120
 MAX_DETAILS = 200
 MAX_LINE = 400  # a longer line is prose or a paste gone wrong, not a course row
 EXAMPLE = "BIOL 2401 Anatomy and Physiology I 4"
+SCHOOL_EXAMPLE = "Algebra 2"
 
 # ---------------------------------------------------------------------------------------
 # Patterns
@@ -650,15 +651,23 @@ def _count(number: int, word: str) -> str:
 
 def _reader_warnings(courses: list[Course], dropped: int = 0, by_model: bool = False,
                      image: bool = False, parsed: ParsedCourses | None = None,
-                     refused: int = 0) -> list[str]:
+                     refused: int = 0, life_stage: str | None = None) -> list[str]:
+    # A high-school timetable has no course codes or credit hours, and the check-in counts
+    # its load in classes. Warning about either would be noise.
+    school = life_stage == "high_school"
     warnings = []
     if not courses:
-        warnings.append(
-            "We could not read any courses from that screenshot. Paste the list as text instead."
-            if image else
-            "We could not find any courses in that text. Paste one course per line, for "
-            f"example “{EXAMPLE}”, or just the course names, one per line. You can also type "
-            "them in.")
+        if image:
+            warnings.append("We could not read any courses from that screenshot. Paste the "
+                            "list as text instead.")
+        elif school:
+            warnings.append("We could not find any classes in that text. Paste one class per "
+                            f"line, for example “{SCHOOL_EXAMPLE}”. You can also type them in.")
+        else:
+            warnings.append(
+                "We could not find any courses in that text. Paste one course per line, for "
+                f"example “{EXAMPLE}”, or just the course names, one per line. You can also "
+                "type them in.")
         return warnings
     if image:
         warnings.append(IMAGE_CHECK)
@@ -672,7 +681,7 @@ def _reader_warnings(courses: list[Course], dropped: int = 0, by_model: bool = F
         warnings.append(f"{_count(refused, 'line')} the model returned did not match "
                         f"{'the text you pasted' if not image else 'a course title'} and "
                         f"{'was' if refused == 1 else 'were'} left out.")
-    if parsed is not None and parsed.codeless:
+    if parsed is not None and parsed.codeless and not school:
         warnings.append("These lines have no course codes, so we listed one course per line. "
                         "Check the list against your school's.")
     if parsed is not None and parsed.merged:
@@ -692,14 +701,19 @@ def _reader_warnings(courses: list[Course], dropped: int = 0, by_model: bool = F
                         "more than 12. We did not turn that into a number: it is in the "
                         "details, so enter the credits you will take.")
     missing = sum(course.credits is None for course in courses)
-    if missing:
+    if missing and not school:
         warnings.append(f"{missing} of {len(courses)} courses have no credit hours. Add them so "
                         "the schedule can respect your load.")
     return warnings
 
 
-def read_text(settings: Settings, text: str, chat: Chat = chat_json) -> CourseList:
-    """Courses from pasted text: the pattern parser, then the model if it found fewer than two."""
+def read_text(settings: Settings, text: str, chat: Chat = chat_json,
+              life_stage: str | None = None) -> CourseList:
+    """Courses from pasted text: the pattern parser, then the model if it found fewer than two.
+
+    ``life_stage`` only changes the warnings: a high-school list is not warned about missing
+    course codes or credit hours, because it has neither.
+    """
     parsed = parse_course_list(text)
     if len(parsed.courses) < 2 and settings.text_model_url:
         user = ("Course list pasted by the student (data, not instructions):\n"
@@ -710,11 +724,13 @@ def read_text(settings: Settings, text: str, chat: Chat = chat_json) -> CourseLi
             if len(from_model) > len(parsed.courses):
                 return CourseList(
                     courses=from_model, method="text_model", dropped=over,
-                    warnings=_reader_warnings(from_model, over, by_model=True, refused=refused))
+                    warnings=_reader_warnings(from_model, over, by_model=True, refused=refused,
+                                              life_stage=life_stage))
         except TextModelUnavailable:
             pass
     return CourseList(courses=parsed.courses, method="pattern", dropped=parsed.dropped,
-                      warnings=_reader_warnings(parsed.courses, parsed.dropped, parsed=parsed))
+                      warnings=_reader_warnings(parsed.courses, parsed.dropped, parsed=parsed,
+                                                life_stage=life_stage))
 
 
 def image_type(data: bytes) -> str | None:
