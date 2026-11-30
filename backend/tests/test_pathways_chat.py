@@ -438,6 +438,38 @@ def test_what_a_refusal_still_says(repo) -> None:
     check_answer(unmatched, ("unmatched",))
 
 
+def test_timeline_and_task_questions_have_plan_answers_too(repo) -> None:
+    for question, topic in (("When do I take the NCLEX?", "timeline"),
+                            ("How long until I earn full pay?", "timeline"),
+                            ("What comes after the degree?", "timeline"),
+                            ("Am I paid during the apprenticeship?", "timeline"),
+                            ("What does a typical week look like?", "tasks"),
+                            ("what is the job like day to day", "tasks"),
+                            ("How much do nurses make?", "pay")):
+        assert classify(question) == topic, question
+    nurse = respond(OFF, repo, request(RN, question="When do I take the NCLEX?"), chat=never)
+    lines = [sentence.text for sentence in nurse.sentences]
+    assert lines[0].startswith("On the blue trail (Bachelor's degree route (BSN)), what is "
+                               "left is this, in order: ")
+    assert "NCLEX-RN licensing exam (up to 3 months); then State registered nurse licence" \
+        in lines[0]
+    assert lines[1].startswith("First paid work in the field comes in about ")
+    assert "admitted on your first application" in lines[2]
+    assert nurse.ask[0].who == "Your state licensing board"
+    check_answer(nurse, ("timeline",))
+    trade = respond(OFF, repo, request(EL, question="Am I paid during the apprenticeship?",
+                                       life_stage="workforce", college_years_completed=None),
+                    chat=never)
+    assert "paid work plus classroom hours (4 to 5 years, paid)" in text_of(trade)
+    assert "Full pay comes after about 4 to 5.5 years." in text_of(trade)
+    week = respond(OFF, repo, request(question="What does a typical week look like?"),
+                   chat=never)
+    assert week.sentences[0].text.startswith(
+        "O*NET lists these among the main tasks for Management Analysts: Gather and organize")
+    assert "try it first" in week.sentences[1].text
+    check_answer(week, ("tasks",))
+
+
 def test_another_occupation_in_the_question_is_looked_up(repo) -> None:
     assert find_other(repo, "should I be an electrician instead?", MA) == EL
     assert find_other(repo, "data scientist or this?", MA) == DS
@@ -908,7 +940,7 @@ def test_sweep_every_route_never_crashes_and_never_emits_nonsense(overrides_db_f
     repo = CareerRepository(overrides_db_file)
     studies = ("community_college_start", "public_in_state", "public_out_of_state",
                "private_nonprofit", "my_school")
-    topics = (*INTENTS, *REDIRECTS, "pay", None)
+    topics = (*INTENTS, *REDIRECTS, "pay", "timeline", "tasks", None)
     checked = 0
     combos = itertools.product(sorted(load_overrides()), LIFE_STAGES, (None, *range(9)),
                                (None, 9, 10, 11, 12))

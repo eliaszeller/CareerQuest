@@ -177,6 +177,14 @@ _TOPICS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         ("worth_it", r"\bworth\b|\bpay off\b|\bpays off\b|\bpayoff\b|\breturn on\b|\broi\b"
                      r"|\bregret\b|\bgood investment|\bmake sense\b|\bgood idea\b"
                      r"|\bshould i (?:even |really |still )?(?:bother|keep going|continue)"),
+        ("timeline", r"\bhow long\b|\bhow many (?:more )?years\b|\bhow soon\b|\btimeline\b"
+                     r"|\bwhen (?:do|will|can|would|should) i\b|\bwhat comes (?:after|next)\b"
+                     r"|\bwhat happens (?:after|next)\b|\bsteps\b|\bstages\b|\buntil i\b"
+                     r"|\bpaid (?:during|while|in|as)\b|\bduring (?:the|my|an?) \w+"
+                     r"|\blicen[cs]e\b|\bexams?\b|\bresidency\b|\bapprenticeship\b"),
+        ("tasks", r"\btypical (?:week|day)\b|\bday[- ]to[- ]day\b|\bwhat (?:is|'s) (?:it|the job"
+                  r"|the work) like\b|\bwhat (?:do|does|would) (?:\w+ ){1,3}(?:actually )?do\b"
+                  r"|\bwhat does the job involve|\bjob duties\b|\bresponsibilities\b"),
         ("pay", r"\bstarting (?:pay|salary|wage)|\bentry[- ]level (?:pay|salary|wage)"
                 r"|\bhow much (?:do|does|will|would|can|could) (?:i|they|you|a|an|\w+s) "
                 r"(?:\w+ )?(?:make|earn|get paid)|\bsalary\b|\bsalaries\b|\bwages?\b|\bearn"
@@ -200,7 +208,8 @@ _LOOKUP_STOP = {"a", "an", "the", "or", "and", "be", "to", "of", "in", "is", "it
 
 
 def classify(question: str) -> str | None:
-    """The nearest thing we can answer: a redirect, an intent, "pay", or None."""
+    """The nearest thing we can answer: a redirect, an intent, "timeline", "tasks", "pay",
+    or None."""
     text = " ".join(question.replace("’", "'").split())
     return next((name for name, pattern in _TOPICS if pattern.search(text)), None)
 
@@ -849,6 +858,49 @@ def answer_pay(plan: Plan) -> Answer:
     return answer
 
 
+def answer_timeline(plan: Plan) -> Answer:
+    """Not a button: the fallback for "how long", "when do I" and "what comes after"."""
+    answer = Answer()
+    _switched(plan, answer)
+    trail_ids = plan.ids("trail", plan.trail.id)
+    stages = [_stage_text(stage) for stage in plan.trail.stages]
+    answer.say(f"On {_trail_name(plan)}, what is left is this, in order: "
+               f"{'; then '.join(stages)}.", trail_ids)
+    full = plan.trail.years_to_full_pay
+    answer.say(f"First paid work in the field comes {_reach(plan.trail)}."
+               + (f" Full pay comes after about {duration(full.low, full.high)}." if full
+                  else ""), trail_ids)
+    kinds = {stage.kind for stage in plan.trail.stages}
+    if "application" in kinds:
+        answer.say("That timing assumes you are admitted on your first application: a missed "
+                   "cycle adds time.")
+    if kinds & {"exam", "licence"}:
+        answer.say("Exam and licence rules vary by state, so confirm the details with your "
+                   "state licensing board.")
+        answer.ask.append(plan.ask("licence_rules"))
+    answer.ask.append(_stage_ask(plan))
+    return answer
+
+
+def answer_tasks(plan: Plan) -> Answer:
+    """Not a button: the fallback for "what is the job like?"."""
+    answer = Answer()
+    tasks = plan.trails.about.tasks
+    if not tasks:
+        answer.say(f"We have no task list for {plan.title} in this data, so we cannot "
+                   "describe a typical week.")
+        answer.cannot_answer = True
+    else:
+        answer.say(f"O*NET lists these among the main tasks for {plan.title}: "
+                   f"{' '.join(tasks[:3])}", plan.ids("tasks"))
+        answer.say("A list cannot tell you whether you would like the work: the \"try it "
+                   "first\" step on your plan, with its three questions to ask, is how to "
+                   "find out.")
+    answer.ask.append(plan.ask("backup") if plan.life_stage != "high_school"
+                      else _stage_ask(plan))
+    return answer
+
+
 def answer_compare(plan: Plan) -> Answer:
     """Not a button: the fallback for "this job or that one?" when we recognised the other."""
     answer = Answer()
@@ -949,6 +1001,7 @@ ANSWERS: dict[str, Callable[[Plan], Answer]] = {
     "this_term": answer_this_term, "worth_it": answer_worth_it,
     "cost_difference": answer_cost_difference, "real_cost": answer_real_cost,
     "major": answer_major, "backup": answer_backup, "pay": answer_pay,
+    "timeline": answer_timeline, "tasks": answer_tasks,
 }
 
 
