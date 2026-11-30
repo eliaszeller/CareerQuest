@@ -31,6 +31,9 @@ if __name__ == "__main__":
     print(f"Built {args.target}")
     for table, count in counts.items():
         print(f"  {table}: {count:,}")
+    if not counts.get("tasks"):
+        print("No O*NET task statements were loaded (task_statements.csv missing or unreadable), "
+              "so \"A typical week includes\" will be hidden. Everything else works.")
     if "occupation_outlook" not in counts:
         print(f"No BLS pay and outlook: {args.bls} was not found. Run scripts/build_bls.py, "
               "then this script again. Without it, trails use O*NET job zones and show no pay.")

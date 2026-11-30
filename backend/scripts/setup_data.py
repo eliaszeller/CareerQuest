@@ -61,6 +61,9 @@ def main() -> int:
     for table, count in counts.items():
         print(f"  {table}: {count:,}")
 
+    if not counts.get("tasks"):
+        print("No O*NET task statements were loaded (task_statements.csv missing or unreadable), "
+              "so \"A typical week includes\" will be hidden. Everything else works.")
     print()
     if "occupation_outlook" in counts:
         print(f"BLS pay and outlook loaded for {counts['occupation_outlook']:,} occupations.")

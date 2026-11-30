@@ -11,6 +11,7 @@ from pathlib import Path
 
 from app.careers.families import CATEGORY_SOC_PREFIXES, FIELD_SOC_PREFIXES
 from app.careers.outlook import OutlookRow
+from app.careers.tasks import one_sentence
 from app.schemas.career import (
     REQUIRED_IMPORTANCE,
     DataSource,
@@ -496,6 +497,22 @@ class CareerRepository:
                 "SELECT soc FROM occupations WHERE job_zone IS NOT NULL AND job_zone <= ? "
                 "ORDER BY title LIMIT ?", (max_zone, limit)).fetchall()
         return [r[0] for r in rows]
+
+    def tasks(self, soc: str, limit: int = 5) -> list[str]:
+        """The occupation's most important O*NET tasks, one sentence each.
+
+        By importance rating when the ratings file was loaded; otherwise core tasks first,
+        in file order. Empty when the task files were not in the build (an older careers.db
+        has no ``tasks`` table at all).
+        """
+        with self._connect() as db:
+            if not self._has_table(db, "tasks"):
+                return []
+            rows = db.execute(
+                "SELECT task FROM tasks WHERE soc = ? "
+                "ORDER BY importance IS NULL, importance DESC, COALESCE(core, 1) DESC, "
+                "position LIMIT ?", (soc, limit)).fetchall()
+        return [one_sentence(row[0]) for row in rows]
 
     def related_socs(self, soc: str, limit: int = 20) -> list[str]:
         """O*NET related occupations, closest first."""

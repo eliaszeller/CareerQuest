@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import io
+import logging
 import os
 import sqlite3
 import tempfile
@@ -18,6 +19,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from app.careers.outlook import load_outlook
+from app.careers.tasks import RATING_FILE, STATEMENT_FILE, load_tasks
+
+logger = logging.getLogger(__name__)
 
 ONET_VERSION = "31.0"
 SOURCE_NAME = f"O*NET {ONET_VERSION} Database"
@@ -44,7 +48,9 @@ REQUIRED_FILES = {
     "related_occupations.csv",
     *SKILL_FILES.values(),
 }
-OPTIONAL_FILES = {"job_zone_reference.csv"}
+# Read when present. The task files are never required: without them the build still
+# succeeds and "A typical week includes" is hidden (see app/careers/tasks.py).
+OPTIONAL_FILES = {"job_zone_reference.csv", STATEMENT_FILE, RATING_FILE}
 
 SOC = "O*NET-SOC Code"
 REQUIRED_COLUMNS = {
@@ -262,6 +268,10 @@ def _load(db: sqlite3.Connection, openers: dict[str, Opener]) -> dict[str, int]:
         ]
         db.executemany("INSERT INTO job_zone_reference VALUES (?, ?, ?, ?, ?)", reference)
 
+    task_count, task_warning = load_tasks(db, openers, known)
+    if task_warning:
+        logger.warning(task_warning)
+
     meta = {
         "source_name": SOURCE_NAME,
         "onet_version": ONET_VERSION,
@@ -278,4 +288,5 @@ def _load(db: sqlite3.Connection, openers: dict[str, Opener]) -> dict[str, int]:
         "software": len(software),
         "related": len(related),
         "job_zone_reference": len(reference),
+        "tasks": task_count,
     }

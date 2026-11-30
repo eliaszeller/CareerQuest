@@ -1,0 +1,13 @@
+O*NET-SOC Code,Title,Task ID,Task,Scale ID,Scale Name,Category,Data Value,N,Standard Error,Lower CI Bound,Upper CI Bound,Recommend Suppress,Date,Domain Source
+15-2051.00,Data Scientists,90001,"Analyze, manipulate, or process large sets of data using statistical software.",FT,Frequency of Task (Categories 1-7),1,5.00,60,1.2,2.6,7.4,N,08/2026,Incumbent
+15-2051.00,Data Scientists,90001,"Analyze, manipulate, or process large sets of data using statistical software.",IM,Importance,,4.60,60,0.1,4.4,4.8,N,08/2026,Incumbent
+15-2051.00,Data Scientists,90001,"Analyze, manipulate, or process large sets of data using statistical software.",RT,Relevance of Task,,96.00,60,2.0,92.0,100.0,N,08/2026,Incumbent
+15-2051.00,Data Scientists,90002,"Apply feature selection algorithms to models predicting outcomes of interest, such as sales, attrition, and healthcare use.",IM,Importance,,3.90,60,0.1,3.7,4.1,N,08/2026,Incumbent
+15-2051.00,Data Scientists,90003,"Clean and manipulate raw data using statistical software.",IM,Importance,,4.40,60,0.1,4.2,4.6,N,08/2026,Incumbent
+15-2051.00,Data Scientists,90004,"Deliver oral or written presentations of the results of mathematical modeling and data analysis to management or other end users.",IM,Importance,,4.10,60,0.1,3.9,4.3,N,08/2026,Incumbent
+15-2051.00,Data Scientists,90005,"Design surveys, opinion polls, or other instruments to collect data.",IM,Importance,,2.80,60,0.1,2.6,3.0,N,08/2026,Incumbent
+15-2051.00,Data Scientists,90006,"Identify business problems or management objectives that can be addressed through data analysis.",IM,Importance,,4.50,60,0.1,4.3,4.7,N,08/2026,Incumbent
+29-1141.00,Registered Nurses,90011,"Record patients' medical information and vital signs.",IM,Importance,,4.50,80,0.1,4.3,4.7,N,08/2026,Incumbent
+29-1141.00,Registered Nurses,90012,"Administer medications to patients and monitor patients for reactions or side effects.",IM,Importance,,4.80,80,0.1,4.6,5.0,N,08/2026,Incumbent
+29-1141.00,Registered Nurses,90013,"Monitor, record, and report symptoms or changes in patients' conditions. Report anything unusual to the physician in charge.",IM,Importance,,4.70,80,0.1,4.5,4.9,N,08/2026,Incumbent
+29-1141.00,Registered Nurses,90014,"Direct or coordinate infection control programs, advising or consulting with specified personnel about necessary precautions.",IM,Importance,,4.90,80,0.1,4.7,5.1,Y,08/2026,Incumbent

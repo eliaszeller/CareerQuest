@@ -1,0 +1,15 @@
+O*NET-SOC Code,Title,Task ID,Task,Task Type,Incumbents Responding,Date,Domain Source
+15-2051.00,Data Scientists,90001,"Analyze, manipulate, or process large sets of data using statistical software.",Core,60,08/2026,Incumbent
+15-2051.00,Data Scientists,90002,"Apply feature selection algorithms to models predicting outcomes of interest, such as sales, attrition, and healthcare use.",Core,60,08/2026,Incumbent
+15-2051.00,Data Scientists,90003,"Clean and manipulate raw data using statistical software.",Core,60,08/2026,Incumbent
+15-2051.00,Data Scientists,90004,"Deliver oral or written presentations of the results of mathematical modeling and data analysis to management or other end users.",Core,60,08/2026,Incumbent
+15-2051.00,Data Scientists,90005,"Design surveys, opinion polls, or other instruments to collect data.",Supplemental,60,08/2026,Incumbent
+15-2051.00,Data Scientists,90006,"Identify business problems or management objectives that can be addressed through data analysis.",Core,60,08/2026,Incumbent
+29-1141.00,Registered Nurses,90011,"Record patients' medical information and vital signs.",Core,80,08/2026,Incumbent
+29-1141.00,Registered Nurses,90012,"Administer medications to patients and monitor patients for reactions or side effects.",Core,80,08/2026,Incumbent
+29-1141.00,Registered Nurses,90013,"Monitor, record, and report symptoms or changes in patients' conditions. Report anything unusual to the physician in charge.",Core,80,08/2026,Incumbent
+29-1141.00,Registered Nurses,90014,"Direct or coordinate infection control programs, advising or consulting with specified personnel about necessary precautions.",Supplemental,80,08/2026,Incumbent
+47-2111.00,Electricians,90021,"Maintain current electrician's license or identification card to meet governmental regulations.",Core,70,08/2026,Incumbent
+47-2111.00,Electricians,90022,"Connect wires to circuit breakers, transformers, or other components.",Core,70,08/2026,Incumbent
+47-2111.00,Electricians,90023,"Repair or replace wiring, equipment, or fixtures, using hand tools or power tools.",Core,70,08/2026,Incumbent
+99-9999.00,Unknown,90099,"A task for an occupation that is not in this build.",Core,10,08/2026,Incumbent
