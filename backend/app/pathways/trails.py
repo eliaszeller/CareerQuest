@@ -31,6 +31,10 @@ Each stage is a small dict ("spec") until the end, when it becomes a ``Stage``:
     may_be_done                      true when earlier college may already cover it (the low
                                      end becomes 0 once a year of college is completed)
     transfer                         false when the stage cannot begin at a community college
+    key                              a short, stable name for the stage ("lsat",
+                                     "nursing-program"). Milestone ids are built from it, so
+                                     it must not change when a label is reworded. The same
+                                     step on two trails of one job shares a key.
     paid, in_field                   in_field marks the first paid work in the occupation
     reduced_pay                      paid in the field but below full pay (residency,
                                      apprenticeship): full pay starts when it ends
@@ -48,11 +52,13 @@ generic degrees, ``pace`` (the words its computed name uses).
 from __future__ import annotations
 
 import json
+import re
 from copy import deepcopy
 from functools import lru_cache
 from pathlib import Path
 
-from app.schemas.pathways import Money, Stage, Trail, TrailCost, Years
+from app.pathways.milestones import MilestoneContext, build_milestones
+from app.schemas.pathways import Milestone, Money, Stage, Trail, TrailCost, Years
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 RATINGS = ("green", "blue", "black")
@@ -64,11 +70,14 @@ MY_SCHOOL = "my_school"
 ESTIMATE_BUCKETS = ("certificate", "masters", "professional", "doctoral")
 UNDERGRADUATE_BUCKETS = ("undergrad", "two_year")
 PROGRAM_BUCKETS = ("masters", "professional", "doctoral")
+# Credits in the degree a trail is paced by, and the credits a term each pace stands for.
+DEGREE_CREDITS = {"undergrad": 120, "two_year": 60}
+PACE_CREDITS = {"lighter": 12, "standard": 15, "heavier": 18}
 STATE_RULE = "Rules vary by state: confirm with your state board."
 GENERIC_LABEL = "Typical route for jobs at this education level. Check the specifics for this job."
 ORDER = {"blue": 0, "green": 1, "black": 2}  # ties go to the standard route
 
-APPLY = {"kind": "work", "label": "Apply for entry-level jobs in this field",
+APPLY = {"kind": "work", "key": "job-search", "label": "Apply for entry-level jobs in this field",
          "years": [0, 0.25], "paid": False}
 ALREADY_QUALIFIED = {
     "name": "You already have the schooling for this",
@@ -86,9 +95,14 @@ def load_costs() -> dict:
 
 
 @lru_cache(maxsize=1)
+def _raw_overrides() -> dict[str, dict]:
+    return json.loads((DATA / "route_overrides.v1.json").read_text(encoding="utf-8"))["occupations"]
+
+
+@lru_cache(maxsize=1)
 def load_overrides() -> dict[str, dict]:
     """Overrides keyed by six-digit SOC, with ``same_as`` entries resolved."""
-    raw = json.loads((DATA / "route_overrides.v1.json").read_text(encoding="utf-8"))["occupations"]
+    raw = _raw_overrides()
     resolved: dict[str, dict] = {}
     for code, entry in raw.items():
         if "same_as" in entry:
@@ -115,6 +129,15 @@ def override_for(soc: str) -> dict | None:
     if entry and entry.get("exact") and soc[7:] not in ("", ".00"):
         return None
     return entry
+
+
+def route_family(soc: str) -> str:
+    """The route an occupation follows: the six-digit code of the hand-written entry it uses
+    (its own, or the one it shares through ``same_as``), else its own full code. Two
+    occupations in one family have the same trails, so neither is a backup for the other."""
+    if override_for(soc) is None:
+        return soc
+    return _raw_overrides()[soc[:7]].get("same_as", soc[:7])
 
 
 def default_completed(life_stage: str, completed: int | None) -> int:
@@ -165,35 +188,40 @@ def _training_stage(training: str) -> dict | None:
     """The BLS on-the-job training category as a paid stage in the field."""
     low = (training or "").casefold()
     if "short-term" in low:
-        return {"kind": "training", "label": "On-the-job training (about a month or less)",
+        return {"kind": "training", "key": "job-training",
+                "label": "On-the-job training (about a month or less)",
                 "years": [0, 0.1], "paid": True, "in_field": True}
     if "moderate-term" in low:
-        return {"kind": "training", "label": "On-the-job training (one month to a year)",
+        return {"kind": "training", "key": "job-training",
+                "label": "On-the-job training (one month to a year)",
                 "years": [0.1, 1], "paid": True, "in_field": True}
     if "long-term" in low:
-        return {"kind": "training", "label": "On-the-job training (more than a year)",
+        return {"kind": "training", "key": "job-training",
+                "label": "On-the-job training (more than a year)",
                 "years": [1, 2], "paid": True, "in_field": True}
     if "apprentice" in low:
-        return {"kind": "training", "label": "Learn on the job as a helper or trainee",
-                "years": [1, 4], "paid": True, "in_field": True, "reduced_pay": True,
+        return {"kind": "training", "key": "job-training",
+                "label": "Learn on the job as a helper or trainee", "years": [1, 4],
+                "paid": True, "in_field": True, "reduced_pay": True,
                 "note": "Length varies by employer and trade."}
     if "internship" in low or "residency" in low:
-        return {"kind": "training", "label": "Supervised internship or residency",
-                "years": [1, 3], "paid": True, "in_field": True, "reduced_pay": True,
+        return {"kind": "training", "key": "job-training",
+                "label": "Supervised internship or residency", "years": [1, 3],
+                "paid": True, "in_field": True, "reduced_pay": True,
                 "note": "Usually paid, often below full pay. Length varies by field."}
     return None
 
 
-def _school(label: str, years: list[float], cost: str, fte: list[float] | None = None,
-            prior: bool = True, **extra) -> dict:
-    return {"kind": "school", "label": label, "years": years, "fte": fte or years, "cost": cost,
-            "paid": False, "prior": prior, **extra}
+def _school(key: str, label: str, years: list[float], cost: str,
+            fte: list[float] | None = None, prior: bool = True, **extra) -> dict:
+    return {"kind": "school", "key": key, "label": label, "years": years, "fte": fte or years,
+            "cost": cost, "paid": False, "prior": prior, **extra}
 
 
-def _application(label: str, note: str, years: tuple[float, float] = (1, 1),
+def _application(key: str, label: str, note: str, years: tuple[float, float] = (1, 1),
                  overlaps: bool = True) -> dict:
-    spec = {"kind": "application", "label": label, "years": list(years), "paid": False,
-            "note": note}
+    spec = {"kind": "application", "key": key, "label": label, "years": list(years),
+            "paid": False, "note": note}
     if overlaps:
         spec["overlaps"] = True
     return spec
@@ -222,9 +250,11 @@ PROGRAM_APPLICATION = ("Most programs take applications about a year before you 
 
 def _bachelors(rating: str) -> dict:
     return {
-        "green": _school("Bachelor's degree at a lighter load", [5, 5], "undergrad", [4, 4]),
-        "blue": _school("Bachelor's degree, full-time", [4, 4], "undergrad"),
-        "black": _school("Bachelor's degree, accelerated", [3, 3.5], "undergrad", [3.5, 4],
+        "green": _school("bachelors", "Bachelor's degree at a lighter load", [5, 5], "undergrad",
+                         [4, 4]),
+        "blue": _school("bachelors", "Bachelor's degree, full-time", [4, 4], "undergrad"),
+        "black": _school("bachelors", "Bachelor's degree, accelerated", [3, 3.5], "undergrad",
+                         [3.5, 4],
                          note="Uses summer terms or credit earned in high school."),
     }[rating]
 
@@ -243,8 +273,8 @@ def generic_specs(level: str, training: str = "") -> list[dict]:
                     "Progress depends on what the employer teaches you"],
                    "Anyone who needs to earn right away."),
             _trail("blue", "Short certificate first", "A short course, then apply.",
-                   [_school("Short certificate or course in the field", [0.25, 1], "certificate",
-                            prior=False,
+                   [_school("certificate", "Short certificate or course in the field",
+                            [0.25, 1], "certificate", prior=False,
                             load="classes for a few months to a year, often possible "
                                  "alongside a job"),
                     dict(APPLY), *after],
@@ -255,11 +285,13 @@ def generic_specs(level: str, training: str = "") -> list[dict]:
         if "apprentice" in (training or "").casefold():
             trails.append(_trail(
                 "black", "Registered apprenticeship", "Competitive entry, then paid training.",
-                [{"kind": "application", "label": "Apply for a registered apprenticeship",
+                [{"kind": "application", "key": "apply-apprenticeship",
+                  "label": "Apply for a registered apprenticeship",
                   "years": [0, 0.5], "paid": False,
                   "note": "Entry is competitive and may include an aptitude test."},
-                 {"kind": "training", "label": "Registered apprenticeship: paid work plus classes",
-                  "years": [1, 6], "paid": True, "in_field": True, "reduced_pay": True,
+                 {"kind": "training", "key": "apprenticeship",
+                  "label": "Registered apprenticeship: paid work plus classes", "years": [1, 6],
+                  "paid": True, "in_field": True, "reduced_pay": True,
                   "load": "full-time paid work plus required classes",
                   "note": "Length varies by trade."}],
                 ["Paid while you train", "Ends in a recognised credential"],
@@ -271,16 +303,17 @@ def generic_specs(level: str, training: str = "") -> list[dict]:
     if level in ("certificate", "some_college"):
         some = level == "some_college"
         label = "College courses in the field" if some else "Certificate program"
+        key = "courses" if some else "certificate"
         return [
             _trail("green", "Part-time while working", "Study around a job.",
-                   [_school(f"{label}, part-time", [1, 2], "certificate", [0.5, 1], prior=some,
-                            living=False), dict(APPLY), *after],
+                   [_school(key, f"{label}, part-time", [1, 2], "certificate", [0.5, 1],
+                            prior=some, living=False), dict(APPLY), *after],
                    ["Keep earning while you study", "A hard term does less damage"],
                    ["Study on top of a job is tiring"],
                    "Anyone who cannot stop working to study."),
             _trail("blue", "Full-time certificate" if not some else "Full-time courses",
                    "The standard route.",
-                   [_school(f"{label}, full-time", [0.5, 1], "certificate", prior=some),
+                   [_school(key, f"{label}, full-time", [0.5, 1], "certificate", prior=some),
                     dict(APPLY), *after],
                    ["Your full attention is on the program"],
                    ["Little time for paid work while enrolled"],
@@ -291,17 +324,19 @@ def generic_specs(level: str, training: str = "") -> list[dict]:
         return [
             _trail("green", "Associate degree, part-time",
                    "An associate degree at a lighter load.",
-                   [_school("Associate degree, part-time", [3, 3], "two_year", [2, 2]), *after],
+                   [_school("associate", "Associate degree, part-time", [3, 3], "two_year",
+                            [2, 2]), *after],
                    GREEN_PROS, GREEN_CONS, "Anyone balancing school with a job or family.",
                    pace=("Part-time", "part-time")),
             _trail("blue", "Associate degree, full-time", "The standard associate degree.",
-                   [_school("Associate degree, full-time", [2, 2], "two_year"), *after],
+                   [_school("associate", "Associate degree, full-time", [2, 2], "two_year"),
+                    *after],
                    BLUE_PROS, BLUE_CONS, "Anyone who can study full-time.",
                    pace=("Full-time", "full-time")),
             _trail("black", "Associate degree, accelerated",
                    "An associate degree with summer terms.",
-                   [_school("Associate degree with summer terms", [1.5, 1.5], "two_year", [2, 2]),
-                    *after],
+                   [_school("associate", "Associate degree with summer terms", [1.5, 1.5],
+                            "two_year", [2, 2]), *after],
                    BLACK_PROS, BLACK_CONS, "Anyone who can study year-round.",
                    pace=("Accelerated", "accelerated")),
         ]
@@ -323,33 +358,35 @@ def generic_specs(level: str, training: str = "") -> list[dict]:
         ]
 
     if level == "masters":
-        apply_masters = _application("Apply to master's programs", PROGRAM_APPLICATION)
+        apply_masters = _application("apply-masters", "Apply to master's programs",
+                                     PROGRAM_APPLICATION)
         return [
             _trail("green", "Work, then a part-time master's", "A bachelor's degree, a job, then "
                    "graduate study around work.",
                    [_bachelors("blue"),
-                    {"kind": "work", "label": "Work in a related job", "years": [1, 3],
-                     "paid": True},
+                    {"kind": "work", "key": "related-work", "label": "Work in a related job",
+                     "years": [1, 3], "paid": True},
                     dict(apply_masters),
-                    _school("Master's degree, part-time while working", [2, 3], "masters", [1, 2],
-                            prior=False, living=False), *after],
+                    _school("masters", "Master's degree, part-time while working", [2, 3],
+                            "masters", [1, 2], prior=False, living=False), *after],
                    ["You earn while you study", "Some employers help pay for the degree"],
                    ["Study on top of a job is tiring"],
                    "Anyone who wants to earn before, and during, graduate school."),
             _trail("blue", "Full-time master's", "A bachelor's degree, then graduate school.",
                    [_bachelors("blue"), dict(apply_masters),
-                    _school("Master's degree, full-time", [1, 2], "masters", prior=False), *after],
+                    _school("masters", "Master's degree, full-time", [1, 2], "masters",
+                            prior=False), *after],
                    BLUE_PROS, ["Graduate tuition", "Little time for paid work"],
                    "Anyone who can keep studying full-time after the bachelor's degree."),
             _trail("black", "Combined 4+1, where offered", "Bachelor's and master's in one "
                    "combined program.",
                    [_bachelors("blue"),
-                    _application("Apply to the combined program",
+                    _application("apply-combined-program", "Apply to the combined program",
                                  "Only some schools offer this, and you usually apply during "
                                  "the bachelor's degree: ask your department when.",
                                  years=(0, 0), overlaps=False),
-                    _school("Master's year of a combined 4+1 program", [1, 1], "masters",
-                            prior=False, intensity=3,
+                    _school("masters", "Master's year of a combined 4+1 program", [1, 1],
+                            "masters", prior=False, intensity=3,
                             load="a full load, with graduate classes starting in the final "
                                  "undergraduate year")],
                    ["One application, one school"],
@@ -362,33 +399,37 @@ def generic_specs(level: str, training: str = "") -> list[dict]:
     # doctoral_professional
     program = "Doctoral or professional program"
     varies = "Length varies by field: ask programs for their usual time to finish."
-    apply_program = _application("Apply to programs", PROGRAM_APPLICATION)
+    apply_program = _application("apply-program", "Apply to programs", PROGRAM_APPLICATION)
     return [
         _trail("green", "A working gap, then the program", "A bachelor's degree, time in work, "
                "then the program.",
                [_bachelors("blue"),
-                {"kind": "work", "label": "Work, save or strengthen your application",
+                {"kind": "work", "key": "work-gap",
+                 "label": "Work, save or strengthen your application",
                  "years": [1, 2], "paid": True},
                 dict(apply_program),
-                _school(program, [3, 7], "doctoral", prior=False, note=varies), *after],
+                _school("program", program, [3, 7], "doctoral", prior=False, note=varies),
+                *after],
                ["Time to save and to be sure of the choice",
                 "Work experience can strengthen an application"],
                ["A gap between college and the program"],
                "Anyone who wants experience or savings before a long program."),
         _trail("blue", "Straight through", "A bachelor's degree, then the program.",
                [_bachelors("blue"), dict(apply_program),
-                _school(program, [3, 7], "doctoral", prior=False, note=varies), *after],
+                _school("program", program, [3, 7], "doctoral", prior=False, note=varies),
+                *after],
                ["The standard route", "No gap in study habits"],
                ["Many years of school in a row", "Admission is selective"],
                "Anyone sure of the goal and ready to keep studying."),
         _trail("black", "Combined or accelerated program, where offered", "Competitive programs "
                "that compress the bachelor's stage.",
-               [_application("Apply to a combined program",
+               [_application("apply-combined-program", "Apply to a combined program",
                              "You usually apply from high school or early in college.",
                              years=(0, 0), overlaps=False),
-                _school("Bachelor's stage of a combined program", [3, 3], "undergrad",
+                _school("bachelors", "Bachelor's stage of a combined program", [3, 3], "undergrad",
                         transfer=False, intensity=3, load="a heavy load from the first year"),
-                _school(program, [3, 7], "doctoral", prior=False, note=varies), *after],
+                _school("program", program, [3, 7], "doctoral", prior=False, note=varies),
+                *after],
                ["A place in the program is settled early"],
                ["Very competitive entry", "Offered by some schools and fields only"],
                "Top students who are certain of the field early.",
@@ -423,6 +464,9 @@ def _apply_prior(stages: list[dict], completed: float) -> tuple[list[dict], bool
     result = []
     for spec in stages:
         stage = dict(spec)
+        # Every stage in the templates and the overrides file has a key. This is the safety
+        # net for one that does not: its original label, which is at least not its position.
+        stage.setdefault("key", _slug(stage["label"]))
         low, high = _pair(stage["years"])
         fte_low, fte_high = _pair(stage.get("fte", stage["years"]))
         used = 0.0
@@ -473,6 +517,35 @@ def _apply_prior(stages: list[dict], completed: float) -> tuple[list[dict], bool
         stage["years"], stage["fte"] = [low, high], [fte_low, fte_high]
         result.append(stage)
     return result, changed
+
+
+def _slug(label: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", label.casefold()).strip("-")[:40] or "stage"
+
+
+def _credits(spec_stages: list[dict], stages: list[dict]) -> tuple[int | None, int | None]:
+    """(credits in the degree, credits a term) for a trail paced by an undergraduate degree.
+
+    A bachelor's degree is 120 credits and an associate degree 60; a lighter, standard or
+    heavier pace is 12, 15 or 18 credits a term. Both are None when credits do not apply:
+    no undergraduate stage is left, or what is left is not a whole degree (prerequisite
+    courses, the undergraduate years of a combined program, a second accelerated degree).
+    """
+    left = next((stage for stage in stages if stage["kind"] == "school"
+                 and stage.get("cost") in UNDERGRADUATE_BUCKETS and stage["years"][1] > 0), None)
+    if left is None:
+        return None, None
+    same = [spec for spec in spec_stages if spec.get("cost") == left["cost"]]
+    full_time_low = sum(_pair(spec.get("fte", spec["years"]))[0] for spec in same)
+    if left["cost"] == "undergrad":
+        whole_degree = full_time_low >= 3.5
+    else:
+        whole_degree = len(same) == 1 and full_time_low >= 2
+    if not whole_degree:
+        return None, None
+    ratio = _ratio(left)
+    pace = "lighter" if ratio < 0.95 else "heavier" if ratio > 1.05 else "standard"
+    return DEGREE_CREDITS[left["cost"]], PACE_CREDITS[pace]
 
 
 def _sum(stages: list[dict]) -> tuple[float, float]:
@@ -751,6 +824,7 @@ class _Draft:
         self.school = _school_years(stages)
         self.effort = _effort(spec, stages)
         self.costs = _costs(stages, living, custom_tuition)
+        self.credits_total, self.credits_per_term = _credits(spec["stages"], stages)
         self.effort_rank = 1
 
     @property
@@ -761,13 +835,14 @@ class _Draft:
         cost = next(row for row in self.costs if row.study == study)
         return (cost.tuition.low + cost.tuition.high) / 2
 
-    def trail(self) -> Trail:
+    def trail(self, milestones: list[Milestone] | None = None) -> Trail:
         return Trail(
             id=self.rating, rating=self.rating, name=self.name, tagline=self.tagline,
             generic=self.generic, stages=self.stages, years_to_start=self.start,
             years_to_full_pay=self.full_pay, effort_rank=self.effort_rank,
             workload=self.workload, pros=self.pros, cons=self.cons, best_for=self.best_for,
-            costs=self.costs,
+            costs=self.costs, credits_total=self.credits_total,
+            credits_per_term=self.credits_per_term, milestones=milestones or [],
         )
 
 
@@ -878,17 +953,21 @@ def build_drafts(level: str, training: str = "", life_stage: str = "college",
 
 def build_trails(level: str, training: str = "", life_stage: str = "college",
                  college_years_completed: int | None = None, override: dict | None = None,
-                 living: str = "campus", custom_tuition: int | None = None) -> list[Trail]:
+                 living: str = "campus", custom_tuition: int | None = None,
+                 context: MilestoneContext | None = None) -> list[Trail]:
     """Trails for one occupation, ordered green, blue, black. Always at least one.
 
     ``override`` is that occupation's entry from the overrides file. With ``trails`` it
     replaces the generic templates; with ``append_stages`` it adds licence, exam or
     experience stages to the end of each generic trail. ``living`` is "campus" or "home";
     ``custom_tuition`` adds a "my_school" cost row priced at the student's own figure.
+    ``context`` says who the milestones are for (grade, the job's tasks, the backup jobs);
+    without it they are built from the life stage and completed years alone.
     """
-    return [draft.trail() for draft in build_drafts(
-        level, training, life_stage, college_years_completed, override, living,
-        custom_tuition)]
+    context = context or MilestoneContext(life_stage, college_years_completed)
+    return [draft.trail(build_milestones(draft.stage_specs, context))
+            for draft in build_drafts(level, training, life_stage, college_years_completed,
+                                      override, living, custom_tuition)]
 
 
 def easiest(trails: list[Trail]) -> Trail:

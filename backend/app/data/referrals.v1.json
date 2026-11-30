@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "reviewed_by": null,
+  "reviewed_on": null,
+  "note": "General guidance written by the CareerQuest team, not an official source.",
+  "about": "Who answers what. CareerQuest cannot see a school's rules, a student's grades or an aid package, so every question of that kind is sent to the office that can answer it. 'offices' names each office (the wording can differ by life stage); 'topics' maps a kind of question to an office and the question to ask. {title} is replaced with the job title and {load} with the student's load. Keep this general: no school names, scores, fees or dates (scripts/check_guidance.py checks).",
+  "offices": {
+    "advisor": {
+      "who": {
+        "high_school": "Your school counsellor",
+        "college": "Your academic advisor",
+        "graduate_or_professional": "Your academic advisor or program director",
+        "workforce": "An advisor at the school or program you are considering"
+      },
+      "answers": "which classes you need, in what order, and whether your plan fits your program"
+    },
+    "financial_aid": {
+      "who": {
+        "high_school": "The financial aid office at each college you are considering",
+        "default": "The financial aid office"
+      },
+      "answers": "what you would pay after aid, which forms and deadlines apply, and how your load affects your aid"
+    },
+    "career_centre": {
+      "who": {
+        "high_school": "Your school counsellor",
+        "workforce": "The career centre at the school or program you are considering",
+        "default": "The career centre"
+      },
+      "answers": "when employers recruit, what recent graduates earn and do, internships, and backup options"
+    },
+    "transfer": {
+      "who": {
+        "high_school": "The admissions office at each college you are considering",
+        "default": "The transfer office"
+      },
+      "answers": "which credits transfer and what they count toward"
+    },
+    "licensing_board": {
+      "who": {
+        "default": "Your state licensing board"
+      },
+      "answers": "what the licence needs in your state, and in what order"
+    },
+    "admissions": {
+      "who": {
+        "default": "The program's admissions office"
+      },
+      "answers": "what the program expects, its deadlines, how it chooses, and what its graduates go on to do"
+    },
+    "international": {
+      "who": {
+        "high_school": "The international student office at each college you are considering",
+        "default": "The international student office"
+      },
+      "answers": "how visa status affects study, work and licences"
+    }
+  },
+  "topics": {
+    "degree_requirements": {
+      "office": "advisor",
+      "question": "Which of these courses count toward my program, and which would be electives?"
+    },
+    "graduation_requirements": {
+      "office": "advisor",
+      "question": "Which of these classes do I need to graduate, and which are electives?"
+    },
+    "class_order": {
+      "office": "advisor",
+      "question": "Does any of these classes need another class first?"
+    },
+    "course_order": {
+      "office": "advisor",
+      "question": "Do any of these courses have prerequisites or a set order I need to follow?"
+    },
+    "course_load": {
+      "office": "advisor",
+      "question": "Is {load} a sensible load for me this term, given my other commitments?"
+    },
+    "what_next": {
+      "office": "advisor",
+      "question": "What does this school recommend next for students aiming for a career as: {title}?"
+    },
+    "college_credit": {
+      "office": "advisor",
+      "question": "Are any of these classes offered for college credit, and would the colleges I am considering count it?"
+    },
+    "degree_plan": {
+      "office": "advisor",
+      "question": "What do I still need to finish my program, and am I on track to finish when I expect to?"
+    },
+    "majors": {
+      "office": "advisor",
+      "question": "Which majors here lead to a career as: {title}, and what does each require?"
+    },
+    "school_choice": {
+      "office": "advisor",
+      "question": "Which schools or programs should I compare for a career as: {title}, and what should I check about each?"
+    },
+    "essay": {
+      "office": "advisor",
+      "question": "Who here can read a draft of my application essay and give me feedback?"
+    },
+    "transfer_credits": {
+      "office": "transfer",
+      "question": "Which of my credits would transfer, and would they count toward the program or only as electives?"
+    },
+    "net_price": {
+      "office": "financial_aid",
+      "question": "What would I pay after grants and scholarships, and how much of the rest would be loans?"
+    },
+    "aid_amount": {
+      "office": "financial_aid",
+      "question": "What aid am I likely to qualify for, and what do you need from me to work it out?"
+    },
+    "aid_load": {
+      "office": "financial_aid",
+      "question": "Would taking a lighter load this term change my financial aid?"
+    },
+    "recruiting": {
+      "office": "career_centre",
+      "question": "When do employers hiring for a career as: {title} recruit, and what should I have ready by then?"
+    },
+    "starting_pay": {
+      "office": "career_centre",
+      "question": "What do recent graduates from here earn in their first job on the way to a career as: {title}?"
+    },
+    "outcomes": {
+      "office": "career_centre",
+      "question": "What do graduates of this program go on to do, and how many find work in the field?"
+    },
+    "backup": {
+      "office": "career_centre",
+      "question": "If this route does not work out, what do students here usually do instead?"
+    },
+    "licence_rules": {
+      "office": "licensing_board",
+      "question": "What exactly do I need for this licence in this state, and in what order?"
+    },
+    "admission_chances": {
+      "office": "admissions",
+      "question": "What did your last admitted class look like, and what else do you weigh besides grades and tests?"
+    },
+    "prerequisites": {
+      "office": "admissions",
+      "question": "Which of my past courses count as your prerequisites, and what am I missing?"
+    },
+    "reapply": {
+      "office": "admissions",
+      "question": "If I am not admitted, can I apply again, and what would make my application stronger?"
+    },
+    "program_costs": {
+      "office": "admissions",
+      "question": "Beyond tuition, what will I pay for tools, books, uniforms, tests or fees?"
+    },
+    "working_students": {
+      "office": "admissions",
+      "question": "How is this offered for people who work: evenings, weekends or online?"
+    },
+    "visa": {
+      "office": "international",
+      "question": "How does my visa or immigration status affect studying, working and getting a licence on this route?"
+    }
+  }
+}

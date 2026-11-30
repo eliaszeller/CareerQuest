@@ -1,0 +1,502 @@
+{
+  "version": 1,
+  "reviewed_by": null,
+  "reviewed_on": null,
+  "note": "General guidance written by the CareerQuest team, not an official source.",
+  "about": "Fixed wording for the milestones on every trail. app/pathways/milestones.py decides which milestones a trail gets, from its stages, the student's life stage and their year; this file only supplies the words. 'templates' are keyed by milestone id, or by 'stage:<what>' for milestones that take their label from a stage of the trail. {subjects} and {try_it} come from 'groups' (by two-digit SOC major group), {stage} is the stage's label, {first} and {second} are the backup jobs. 'timing' may be one string or a map by year: hs_early, hs_junior, hs_senior, hs, college_first, college_sophomore, college_junior, college_senior, college, graduate, workforce, near (an application is the next thing ahead), far, default. 'occupations' rewords or adds milestones for specific six-digit SOC codes: an entry whose id matches a milestone the trail already has replaces the fields it gives; otherwise it is added when its 'when' (year keys or their prefixes) and 'needs' (undergrad, school, program_application, near, far) all hold, at its 'order'. Timing is relative only. No scores, fees, school names or calendar dates (scripts/check_guidance.py checks).",
+  "templates": {
+    "class:school-subjects": {
+      "order": 10,
+      "label": "Take the classes that build toward this job: {subjects}",
+      "timing": {
+        "hs_early": "this year and next",
+        "hs_junior": "this year and your senior year",
+        "hs_senior": "this year",
+        "default": "while you are in high school"
+      },
+      "detail": "Ask your school counsellor which of these fit your schedule, and which classes you still need to graduate."
+    },
+    "class:college-credit": {
+      "order": 12,
+      "label": "Ask about classes that earn college credit",
+      "timing": {
+        "hs_senior": "now, before your final schedule is set",
+        "default": "when you choose next year's classes"
+      },
+      "detail": "Ask your school counsellor whether your school offers dual-credit or other college-credit classes, and ask the colleges you are considering whether they count them."
+    },
+    "class:career-tech": {
+      "order": 12,
+      "label": "Ask about career and technical classes",
+      "timing": {
+        "hs_senior": "now, before your final schedule is set",
+        "default": "when you choose next year's classes"
+      },
+      "detail": "Ask your school counsellor whether your school or district offers career and technical classes, or a pre-apprenticeship program, in this field."
+    },
+    "stage:degree-plan": {
+      "order": 10,
+      "label": "Check what you still need on your degree plan",
+      "timing": "this term",
+      "detail": "On this trail that is: {stage}. Go through your degree plan with your academic advisor so you know which classes are left, and bring each term's options to the check-in."
+    },
+    "class:program-requirements": {
+      "order": 14,
+      "label": "Ask each program what it expects before you apply",
+      "timing": {
+        "near": "now",
+        "default": "this year"
+      },
+      "detail": "Prerequisite courses, tests and experience differ from program to program. Ask each admissions office for its list, and which of your past courses count."
+    },
+    "experience:try-it": {
+      "order": 20,
+      "label": "Try it first: {try_it}",
+      "timing": {
+        "hs": "this school year",
+        "college": "this term or over the next break",
+        "graduate": "before you apply or accept an offer",
+        "workforce": "before you pay for any training",
+        "default": "before you commit"
+      },
+      "detail": "A day with someone who does this job tells you more than any description."
+    },
+    "application:decide-cycle": {
+      "order": 30,
+      "label": "Decide: apply this cycle, or wait a year",
+      "timing": "now",
+      "detail": "Waiting a year is a normal choice, not a failure: a rushed application costs more than a year spent on a stronger one. Talk it through with an advisor before you decide."
+    },
+    "stage:admission-exam": {
+      "order": 32,
+      "label": "Prepare for and take: {stage}",
+      "timing": {
+        "near": "before applications open, leaving room for a retake",
+        "default": "in the year before you apply"
+      },
+      "detail": "Ask each program which test dates it accepts and how it treats a retake."
+    },
+    "application:recommenders": {
+      "order": 34,
+      "label": "Ask for recommendation letters",
+      "timing": {
+        "college": "before you graduate",
+        "default": "well before applications open"
+      },
+      "detail": "Ask people who know your work. Tell them where you are applying and when, and give them plenty of time."
+    },
+    "application:program-list": {
+      "order": 36,
+      "label": "List the programs you could apply to, and what to check about each",
+      "timing": {
+        "hs_early": "by the end of your junior year",
+        "hs_junior": "by the end of this school year",
+        "hs_senior": "now",
+        "hs": "by the end of your junior year",
+        "near": "now",
+        "default": "this year"
+      },
+      "detail": "For each program, check how and when it admits students, whether it has an entrance test, what it costs, and whether it is approved or accredited for the licence or job you want."
+    },
+    "application:recruiting": {
+      "order": 40,
+      "label": "Ask the career centre when employers in this field recruit",
+      "timing": "now",
+      "detail": "Hiring for internships and first jobs often starts long before the start date. Ask what you should have ready by then."
+    },
+    "experience:internship": {
+      "order": 42,
+      "label": "Line up an internship or a summer job in this field",
+      "timing": {
+        "college_junior": "now, for the coming summer",
+        "default": "apply during the year before the summer you want it"
+      },
+      "detail": "An internship is how many students get a first offer, and how you find out whether you like the work."
+    },
+    "money:aid-forms": {
+      "order": 50,
+      "label": "File the FAFSA and run each school's net price calculator",
+      "timing": {
+        "hs_senior": "this fall, as soon as the form opens",
+        "hs": "the fall of your senior year",
+        "college": "every year you are enrolled: ask the financial aid office for its deadline",
+        "graduate": "before you accept a place",
+        "workforce": "before you enrol",
+        "default": "before you enrol"
+      },
+      "detail": "The FAFSA is the form for federal student aid. The net price calculator on each school's website estimates what you would pay after grants. The prices on the trail map are before aid."
+    },
+    "application:first-applications": {
+      "order": 52,
+      "label": "Apply early to the colleges or programs on your list",
+      "timing": {
+        "hs_senior": "this fall",
+        "default": "the fall of your senior year"
+      },
+      "detail": "Many colleges and programs fill places and award aid as applications arrive. Ask your school counsellor for each deadline and what each application needs."
+    },
+    "stage:program-application": {
+      "order": 52,
+      "label": "{stage}",
+      "timing": {
+        "near": "as early in the application window as you can"
+      },
+      "detail": "Ask each program for its deadlines and what a complete application includes."
+    },
+    "money:compare-offers": {
+      "order": 54,
+      "label": "Compare offers on cost and outcomes before you accept",
+      "timing": "when offers arrive",
+      "detail": "For each offer, compare what you would pay after aid, how many graduates pass the licensing exam, and how many find work in the field. Ask each admissions office for all three."
+    },
+    "money:training-costs": {
+      "order": 50,
+      "label": "Ask what training will cost you",
+      "timing": "before you sign up",
+      "detail": "Apprentices and trainees are paid, but may still buy tools or books or pay fees. Ask the program or employer for a list."
+    },
+    "backup:name-a-backup": {
+      "order": 60,
+      "label": "Name a backup",
+      "timing": {
+        "hs": "before you apply anywhere",
+        "college": "this term",
+        "default": "before you commit money"
+      },
+      "detail": {
+        "two": "If this route does not work out, two related jobs that need the same or less schooling are {first} and {second}. Find out what they share with this route, so a change of plan costs you as little as possible.",
+        "one": "If this route does not work out, one related job that needs the same or less schooling is {first}. Find out what it shares with this route, so a change of plan costs you as little as possible.",
+        "none": "Pick one related job you would also be glad to do, and find out what it shares with this route, so a change of plan costs you as little as possible. Your school counsellor or career centre can suggest some."
+      }
+    },
+    "stage:school": {
+      "label": "{stage}",
+      "detail": "Before you start, ask the program what it expects in the first term and which of your earlier credits it counts."
+    },
+    "stage:exam": {
+      "label": "{stage}",
+      "detail": "Ask your program how its students prepare, and your state licensing board how and when to register."
+    },
+    "stage:licence": {
+      "label": "{stage}",
+      "detail": "Ask your state licensing board what it needs from you, such as an application, exam results or a background check, well before you finish training."
+    },
+    "stage:training": {
+      "label": "{stage}",
+      "detail": "Paid training in the field. Ask what you must complete, and who signs it off, before the next step."
+    },
+    "stage:entry-application": {
+      "label": "{stage}",
+      "detail": "Ask the program or employer when it takes applications, what any test covers and what paperwork you need."
+    },
+    "stage:work": {
+      "label": "{stage}",
+      "detail": "Choose work that also strengthens your next step, and keep a record of what you did."
+    },
+    "stage:job-search": {
+      "label": "{stage}",
+      "detail": "Ask people already in the job, and a career centre if you have one, when and where employers hire. Have your résumé reviewed first."
+    }
+  },
+  "stage_timing": {
+    "first": {
+      "hs": "as you finish high school",
+      "default": "your next step"
+    },
+    "after": "after: {previous}",
+    "during": "while you finish: {previous}"
+  },
+  "questions": {
+    "intro": "Three questions to ask:",
+    "with_tasks": [
+      "O*NET lists this as part of the job: “{task}” How much of your week is that, and what is it really like?",
+      "“{task}” What makes that hard, and how did you learn to do it?",
+      "What would you tell someone at my stage to do now?"
+    ],
+    "without_tasks": [
+      "What does a typical week really look like?",
+      "What is the hardest part of the job, and what keeps you in it?",
+      "What would you tell someone at my stage to do now?"
+    ]
+  },
+  "groups": {
+    "default": {
+      "subjects": "English and maths every year, plus the classes closest to this job",
+      "try_it": "shadow someone who does this job"
+    },
+    "11": {
+      "subjects": "maths, English and any business or economics class your school offers",
+      "try_it": "shadow a manager in a field that interests you"
+    },
+    "13": {
+      "subjects": "maths (statistics if your school offers it), English and any business or economics class",
+      "try_it": "shadow someone who does this job, or help with the planning or the books for a club or small business"
+    },
+    "15": {
+      "subjects": "the most maths you can take, and computer science or programming if your school offers it",
+      "try_it": "build something small, such as a program, a website or an analysis, and ask someone who does this job to look at it"
+    },
+    "17": {
+      "subjects": "the most maths and physics you can take, plus chemistry and any engineering, drafting or computer class",
+      "try_it": "shadow an engineer, or join a robotics, engineering or build team"
+    },
+    "19": {
+      "subjects": "biology, chemistry, physics and the most maths you can take",
+      "try_it": "shadow someone in a lab or on a field team, or do a science fair or research project"
+    },
+    "21": {
+      "subjects": "English, psychology or sociology if your school offers them, and a second language if you can",
+      "try_it": "volunteer with a community organisation that serves the people this job serves"
+    },
+    "23": {
+      "subjects": "English, history, government and any debate or speech class",
+      "try_it": "sit in on a court session that is open to the public, or shadow someone at a law office"
+    },
+    "25": {
+      "subjects": "a strong all-round schedule, and the subject you would like to teach",
+      "try_it": "tutor, coach or volunteer in a classroom"
+    },
+    "27": {
+      "subjects": "English and the art, design, music, media or theatre classes your school offers",
+      "try_it": "make work you can show, such as a portfolio, clips or a reel, and ask someone in the field to look at it"
+    },
+    "29": {
+      "subjects": "biology, chemistry and the most maths you can take; anatomy or a health-science class if your school offers one",
+      "try_it": "shadow or volunteer in patient care"
+    },
+    "31": {
+      "subjects": "biology, maths and any health-science class your school offers",
+      "try_it": "shadow or volunteer in patient care"
+    },
+    "33": {
+      "subjects": "English, government, and physical education or a sport",
+      "try_it": "ask your local agency about a ride-along, an explorer program or a station visit"
+    },
+    "35": {
+      "subjects": "maths and any culinary or hospitality class",
+      "try_it": "work or volunteer in a kitchen or dining room"
+    },
+    "37": {
+      "subjects": "maths and any shop or technical class",
+      "try_it": "spend a shift alongside someone who does this job"
+    },
+    "39": {
+      "subjects": "English, and psychology or child development if your school offers them",
+      "try_it": "volunteer or work part-time with the people this job serves"
+    },
+    "41": {
+      "subjects": "English, maths, speech and any business or marketing class",
+      "try_it": "work a part-time sales or customer-service job, or shadow a sales representative"
+    },
+    "43": {
+      "subjects": "English, maths and any computer or business class",
+      "try_it": "shadow someone in an office that interests you"
+    },
+    "45": {
+      "subjects": "biology, environmental science and any agriculture class",
+      "try_it": "work or volunteer on a farm, in a nursery or with a conservation group"
+    },
+    "47": {
+      "subjects": "maths (algebra and geometry) and any shop, construction or drafting class",
+      "try_it": "spend a day on site with someone in the trade, or ask a local apprenticeship program about a visit"
+    },
+    "49": {
+      "subjects": "maths (algebra and geometry) and any shop, electronics or automotive class",
+      "try_it": "spend a day with a technician in the trade"
+    },
+    "51": {
+      "subjects": "maths and any shop, welding or manufacturing class",
+      "try_it": "tour a workshop or plant and talk to someone who does this job"
+    },
+    "53": {
+      "subjects": "maths, geography and any automotive or technical class",
+      "try_it": "talk to someone who does this job about a typical week, and ride along if that is allowed"
+    },
+    "55": {
+      "subjects": "a strong all-round schedule, with maths, English and physical fitness",
+      "try_it": "talk to people who have served, and to more than one recruiter"
+    }
+  },
+  "occupations": [
+    {
+      "title": "Registered Nurses",
+      "socs": [
+        "29-1141"
+      ],
+      "milestones": [
+        {
+          "id": "class:college-credit",
+          "label": "Ask about dual-credit classes and a nursing assistant (CNA) course",
+          "detail": "Ask your school counsellor whether your school offers dual-credit classes, and whether your school or a local college offers a nursing assistant (CNA) course: it is a way to work in patient care early. Ask the nursing programs you are considering which credits they count."
+        },
+        {
+          "id": "application:program-list",
+          "label": "List associate and bachelor's nursing programs near you, and what to check about each",
+          "detail": "For each program, check: whether it admits you directly or you apply after prerequisites, whether it has an entrance test, and whether it is approved by your state board of nursing."
+        }
+      ]
+    },
+    {
+      "title": "Management Analysts",
+      "socs": [
+        "13-1111"
+      ],
+      "milestones": [
+        {
+          "id": "class:grades",
+          "order": 11,
+          "when": [
+            "college"
+          ],
+          "needs": [
+            "undergrad"
+          ],
+          "label": "Keep your grades up: consulting firms screen on them",
+          "timing": "every term",
+          "detail": "Any major can lead here, so choose one you can do well in."
+        },
+        {
+          "id": "class:statistics",
+          "order": 12,
+          "when": [
+            "college"
+          ],
+          "needs": [
+            "undergrad"
+          ],
+          "label": "Take a statistics course",
+          "timing": "this year",
+          "detail": "The work is analysis. A statistics course, and ease with spreadsheets, help whatever your major."
+        },
+        {
+          "id": "application:recruiting",
+          "label": "Ask the career centre now when consulting firms recruit",
+          "detail": "Recruiting for internships often runs about a year ahead of the summer itself, so ask before you think you need to."
+        },
+        {
+          "id": "experience:case-competition",
+          "order": 41,
+          "when": [
+            "college"
+          ],
+          "needs": [
+            "undergrad"
+          ],
+          "label": "Enter a case competition",
+          "timing": "this year",
+          "detail": "Ask the business school or the career centre when the next one runs. It is practice at the kind of problem firms ask about."
+        },
+        {
+          "id": "experience:case-interviews",
+          "order": 41.5,
+          "when": [
+            "college"
+          ],
+          "needs": [
+            "undergrad"
+          ],
+          "label": "Practise case interviews",
+          "timing": "before applications open",
+          "detail": "Firms interview with business cases. Practise aloud with a partner, and ask whether the career centre runs sessions."
+        },
+        {
+          "id": "experience:internship",
+          "label": "Apply for the junior-summer internship",
+          "timing": {
+            "college_sophomore": "about a year before that summer: ask the career centre for the dates now",
+            "college_junior": "now, if you have not already: ask the career centre what is still open",
+            "default": "about a year before that summer"
+          },
+          "detail": "For many firms the junior-summer internship is the main way in."
+        }
+      ]
+    },
+    {
+      "title": "Lawyers",
+      "socs": [
+        "23-1011"
+      ],
+      "milestones": [
+        {
+          "id": "application:decide-cycle",
+          "label": "Decide: apply this cycle, or take a gap year"
+        },
+        {
+          "id": "application:lsac-account",
+          "order": 31,
+          "when": [
+            "college",
+            "graduate",
+            "workforce"
+          ],
+          "needs": [
+            "program_application",
+            "near"
+          ],
+          "label": "Open an LSAC account",
+          "timing": "before you register for the LSAT",
+          "detail": "Law school applications, LSAT registration, transcripts and recommendation letters all go through it."
+        },
+        {
+          "id": "exam:lsat",
+          "label": "Take the LSAT",
+          "timing": {
+            "near": "by the summer before you apply, leaving room for a retake",
+            "default": "in the year before you apply"
+          },
+          "detail": "Ask each law school how it treats more than one result."
+        },
+        {
+          "id": "application:apply-law-school",
+          "timing": {
+            "near": "early in the fall: many schools decide as applications arrive"
+          }
+        },
+        {
+          "id": "money:compare-offers",
+          "label": "Compare offers on cost, bar passage and employment",
+          "detail": "For each offer, compare what you would pay after scholarships, the share of graduates who pass the bar exam, and the share who find work as lawyers. Ask each admissions office for its figures."
+        }
+      ]
+    },
+    {
+      "title": "Physicians and Surgeons",
+      "socs": [
+        "29-1211",
+        "29-1212",
+        "29-1213",
+        "29-1214",
+        "29-1215",
+        "29-1216",
+        "29-1217",
+        "29-1218",
+        "29-1221",
+        "29-1222",
+        "29-1223",
+        "29-1224",
+        "29-1229",
+        "29-1241",
+        "29-1242",
+        "29-1243",
+        "29-1249"
+      ],
+      "milestones": [
+        {
+          "id": "experience:clinical-experience",
+          "order": 22,
+          "when": [
+            "college",
+            "graduate",
+            "workforce"
+          ],
+          "needs": [
+            "program_application"
+          ],
+          "label": "Build clinical experience: shadowing, volunteering or paid patient care",
+          "timing": "from now until you apply",
+          "detail": "Medical schools look for it. Ask a pre-health advisor what applicants from your school usually have."
+        }
+      ]
+    }
+  ]
+}

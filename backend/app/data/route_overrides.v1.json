@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "note": "Hand-written routes for occupations where the generic template would be wrong. Keyed by six-digit SOC. Facts are limited to widely published general rules; anything a state decides carries the state-board line (state_rules). No costs, pass rates or school names. No durations and no comparisons between trails in names, taglines, pros, cons or best_for: the trail engine writes those from the numbers, so they stay true when completed college years shorten a route. An entry also covers O*NET's detailed codes under it (29-1229.04) unless it says exact: true. Stage fields are documented in app/pathways/trails.py.",
+  "note": "Hand-written routes for occupations where the generic template would be wrong. Keyed by six-digit SOC. Facts are limited to widely published general rules; anything a state decides carries the state-board line (state_rules). No costs, pass rates or school names. No durations and no comparisons between trails in names, taglines, pros, cons or best_for: the trail engine writes those from the numbers, so they stay true when completed college years shorten a route. An entry also covers O*NET's detailed codes under it (29-1229.04) unless it says exact: true. Every stage has a key: a short, stable name that milestone ids are built from (so a ticked milestone stays ticked when labels are reworded or stages move). The same step on two trails of one job shares a key. Stage fields are documented in app/pathways/trails.py.",
   "occupations": {
     "13-2011": {
       "title": "Accountants and Auditors",
@@ -8,6 +8,7 @@
         {
           "kind": "work",
           "label": "Start work in accounting",
+          "key": "first-job",
           "years": [
             0,
             0
@@ -19,6 +20,7 @@
         {
           "kind": "exam",
           "label": "Uniform CPA Examination (only if you want to be a CPA)",
+          "key": "cpa-exam",
           "years": [
             0,
             0
@@ -30,6 +32,7 @@
         {
           "kind": "licence",
           "label": "State CPA licence (only if you want to be a CPA)",
+          "key": "cpa-licence",
           "years": [
             0,
             0
@@ -49,6 +52,7 @@
         {
           "kind": "work",
           "label": "Build a portfolio: projects, internships or open-source work",
+          "key": "portfolio",
           "years": [
             0,
             0
@@ -68,6 +72,7 @@
         {
           "kind": "exam",
           "label": "Fundamentals of Engineering (FE) exam",
+          "key": "fe-exam",
           "years": [
             0,
             0
@@ -79,6 +84,7 @@
         {
           "kind": "work",
           "label": "Work under a licensed engineer",
+          "key": "supervised-work",
           "years": [
             4,
             4
@@ -90,6 +96,7 @@
         {
           "kind": "licence",
           "label": "Professional Engineer (PE) exam and state licence",
+          "key": "pe-licence",
           "years": [
             0,
             0
@@ -106,6 +113,7 @@
         {
           "kind": "exam",
           "label": "Fundamentals of Engineering (FE) exam",
+          "key": "fe-exam",
           "years": [
             0,
             0
@@ -117,6 +125,7 @@
         {
           "kind": "work",
           "label": "Work under a licensed engineer",
+          "key": "supervised-work",
           "years": [
             4,
             4
@@ -128,6 +137,7 @@
         {
           "kind": "licence",
           "label": "Professional Engineer (PE) exam and state licence",
+          "key": "pe-licence",
           "years": [
             0,
             0
@@ -149,6 +159,7 @@
             {
               "kind": "school",
               "label": "Bachelor's degree (any major)",
+              "key": "bachelors",
               "years": [
                 4,
                 4
@@ -160,6 +171,7 @@
             {
               "kind": "exam",
               "label": "LSAT (law school admission test)",
+              "key": "lsat",
               "years": [
                 0,
                 0
@@ -171,6 +183,7 @@
             {
               "kind": "application",
               "label": "Apply to law schools",
+              "key": "apply-law-school",
               "years": [
                 1,
                 1
@@ -182,6 +195,7 @@
             {
               "kind": "school",
               "label": "Law school (Juris Doctor), part-time or evening",
+              "key": "law-school",
               "years": [
                 4,
                 4
@@ -200,6 +214,7 @@
             {
               "kind": "exam",
               "label": "Bar exam",
+              "key": "bar-exam",
               "years": [
                 0.25,
                 0.5
@@ -211,6 +226,7 @@
             {
               "kind": "licence",
               "label": "Admission to the state bar",
+              "key": "state-bar",
               "years": [
                 0,
                 0
@@ -237,6 +253,7 @@
             {
               "kind": "school",
               "label": "Bachelor's degree (any major)",
+              "key": "bachelors",
               "years": [
                 4,
                 4
@@ -248,6 +265,7 @@
             {
               "kind": "exam",
               "label": "LSAT (law school admission test)",
+              "key": "lsat",
               "years": [
                 0,
                 0
@@ -259,6 +277,7 @@
             {
               "kind": "application",
               "label": "Apply to law schools",
+              "key": "apply-law-school",
               "years": [
                 1,
                 1
@@ -270,6 +289,7 @@
             {
               "kind": "school",
               "label": "Law school (Juris Doctor), full-time",
+              "key": "law-school",
               "years": [
                 3,
                 3
@@ -281,6 +301,7 @@
             {
               "kind": "exam",
               "label": "Bar exam",
+              "key": "bar-exam",
               "years": [
                 0.25,
                 0.5
@@ -292,6 +313,7 @@
             {
               "kind": "licence",
               "label": "Admission to the state bar",
+              "key": "state-bar",
               "years": [
                 0,
                 0
@@ -318,6 +340,7 @@
             {
               "kind": "application",
               "label": "Apply to a 3+3 program",
+              "key": "apply-combined-program",
               "years": [
                 0,
                 0
@@ -328,6 +351,7 @@
             {
               "kind": "school",
               "label": "Bachelor's stage of a 3+3 program",
+              "key": "bachelors",
               "years": [
                 3,
                 3
@@ -343,6 +367,7 @@
             {
               "kind": "exam",
               "label": "LSAT (law school admission test)",
+              "key": "lsat",
               "years": [
                 0,
                 0
@@ -354,6 +379,7 @@
             {
               "kind": "school",
               "label": "Law school (Juris Doctor), full-time",
+              "key": "law-school",
               "years": [
                 3,
                 3
@@ -365,6 +391,7 @@
             {
               "kind": "exam",
               "label": "Bar exam",
+              "key": "bar-exam",
               "years": [
                 0.25,
                 0.5
@@ -376,6 +403,7 @@
             {
               "kind": "licence",
               "label": "Admission to the state bar",
+              "key": "state-bar",
               "years": [
                 0,
                 0
@@ -410,6 +438,7 @@
             {
               "kind": "school",
               "label": "Bachelor's degree with a state-approved teacher preparation program, at a lighter load",
+              "key": "teaching-degree",
               "years": [
                 5,
                 5
@@ -431,6 +460,7 @@
             {
               "kind": "exam",
               "label": "State teacher certification exams",
+              "key": "teacher-exams",
               "years": [
                 0,
                 0.25
@@ -442,6 +472,7 @@
             {
               "kind": "licence",
               "label": "State teaching licence or certificate",
+              "key": "teaching-licence",
               "years": [
                 0,
                 0
@@ -468,6 +499,7 @@
             {
               "kind": "school",
               "label": "Bachelor's degree with a state-approved teacher preparation program",
+              "key": "teaching-degree",
               "years": [
                 4,
                 4
@@ -485,6 +517,7 @@
             {
               "kind": "exam",
               "label": "State teacher certification exams",
+              "key": "teacher-exams",
               "years": [
                 0,
                 0.25
@@ -496,6 +529,7 @@
             {
               "kind": "licence",
               "label": "State teaching licence or certificate",
+              "key": "teaching-licence",
               "years": [
                 0,
                 0
@@ -521,6 +555,7 @@
             {
               "kind": "school",
               "label": "Alternative or post-baccalaureate certification program",
+              "key": "certification-program",
               "years": [
                 1,
                 2
@@ -535,6 +570,7 @@
             {
               "kind": "exam",
               "label": "State teacher certification exams",
+              "key": "teacher-exams",
               "years": [
                 0,
                 0.25
@@ -546,6 +582,7 @@
             {
               "kind": "licence",
               "label": "State teaching licence or certificate",
+              "key": "teaching-licence",
               "years": [
                 0,
                 0
@@ -586,6 +623,7 @@
             {
               "kind": "school",
               "label": "Pre-pharmacy college courses",
+              "key": "pre-pharmacy",
               "years": [
                 2,
                 4
@@ -603,6 +641,7 @@
             {
               "kind": "application",
               "label": "Apply to PharmD programs",
+              "key": "apply-pharmd",
               "years": [
                 1,
                 1
@@ -614,6 +653,7 @@
             {
               "kind": "school",
               "label": "Doctor of Pharmacy (PharmD) program",
+              "key": "pharmd",
               "years": [
                 4,
                 4
@@ -626,6 +666,7 @@
             {
               "kind": "exam",
               "label": "NAPLEX and a pharmacy law exam",
+              "key": "naplex",
               "years": [
                 0,
                 0.25
@@ -636,6 +677,7 @@
             {
               "kind": "licence",
               "label": "State pharmacist licence",
+              "key": "pharmacist-licence",
               "years": [
                 0,
                 0
@@ -661,6 +703,7 @@
             {
               "kind": "application",
               "label": "Apply to a direct-entry PharmD program",
+              "key": "apply-combined-program",
               "years": [
                 0,
                 0
@@ -671,6 +714,7 @@
             {
               "kind": "school",
               "label": "Pre-professional years of a direct-entry program",
+              "key": "pre-pharmacy",
               "years": [
                 2,
                 2
@@ -686,6 +730,7 @@
             {
               "kind": "school",
               "label": "Doctor of Pharmacy (PharmD) program",
+              "key": "pharmd",
               "years": [
                 4,
                 4
@@ -698,6 +743,7 @@
             {
               "kind": "exam",
               "label": "NAPLEX and a pharmacy law exam",
+              "key": "naplex",
               "years": [
                 0,
                 0.25
@@ -708,6 +754,7 @@
             {
               "kind": "licence",
               "label": "State pharmacist licence",
+              "key": "pharmacist-licence",
               "years": [
                 0,
                 0
@@ -744,6 +791,7 @@
             {
               "kind": "school",
               "label": "Bachelor's degree with PA program prerequisites",
+              "key": "bachelors",
               "years": [
                 4,
                 4
@@ -756,6 +804,7 @@
             {
               "kind": "work",
               "label": "Work in patient care (for example as an EMT, medical assistant or nursing assistant)",
+              "key": "patient-care-work",
               "years": [
                 1,
                 3
@@ -766,6 +815,7 @@
             {
               "kind": "application",
               "label": "Apply to physician assistant programs",
+              "key": "apply-pa-program",
               "years": [
                 1,
                 1
@@ -777,6 +827,7 @@
             {
               "kind": "school",
               "label": "Physician assistant master's program",
+              "key": "pa-program",
               "years": [
                 2,
                 3
@@ -790,6 +841,7 @@
             {
               "kind": "exam",
               "label": "PANCE certification exam",
+              "key": "pance",
               "years": [
                 0,
                 0.25
@@ -800,6 +852,7 @@
             {
               "kind": "licence",
               "label": "State physician assistant licence",
+              "key": "pa-licence",
               "years": [
                 0,
                 0
@@ -825,6 +878,7 @@
             {
               "kind": "school",
               "label": "Bachelor's degree with PA program prerequisites",
+              "key": "bachelors",
               "years": [
                 4,
                 4
@@ -837,6 +891,7 @@
             {
               "kind": "application",
               "label": "Apply to physician assistant programs",
+              "key": "apply-pa-program",
               "years": [
                 1,
                 1
@@ -848,6 +903,7 @@
             {
               "kind": "school",
               "label": "Physician assistant master's program",
+              "key": "pa-program",
               "years": [
                 2,
                 3
@@ -861,6 +917,7 @@
             {
               "kind": "exam",
               "label": "PANCE certification exam",
+              "key": "pance",
               "years": [
                 0,
                 0.25
@@ -871,6 +928,7 @@
             {
               "kind": "licence",
               "label": "State physician assistant licence",
+              "key": "pa-licence",
               "years": [
                 0,
                 0
@@ -904,6 +962,7 @@
             {
               "kind": "school",
               "label": "Bachelor's degree with physical therapy prerequisites",
+              "key": "bachelors",
               "years": [
                 4,
                 4
@@ -916,6 +975,7 @@
             {
               "kind": "work",
               "label": "Work in a clinic or build observation hours",
+              "key": "clinic-work",
               "years": [
                 1,
                 2
@@ -925,6 +985,7 @@
             {
               "kind": "application",
               "label": "Apply to DPT programs",
+              "key": "apply-dpt",
               "years": [
                 1,
                 1
@@ -936,6 +997,7 @@
             {
               "kind": "school",
               "label": "Doctor of Physical Therapy (DPT) program",
+              "key": "dpt",
               "years": [
                 3,
                 3
@@ -947,6 +1009,7 @@
             {
               "kind": "exam",
               "label": "National Physical Therapy Examination",
+              "key": "npte",
               "years": [
                 0,
                 0.25
@@ -957,6 +1020,7 @@
             {
               "kind": "licence",
               "label": "State physical therapist licence",
+              "key": "pt-licence",
               "years": [
                 0,
                 0
@@ -982,6 +1046,7 @@
             {
               "kind": "school",
               "label": "Bachelor's degree with physical therapy prerequisites",
+              "key": "bachelors",
               "years": [
                 4,
                 4
@@ -994,6 +1059,7 @@
             {
               "kind": "application",
               "label": "Apply to DPT programs",
+              "key": "apply-dpt",
               "years": [
                 1,
                 1
@@ -1005,6 +1071,7 @@
             {
               "kind": "school",
               "label": "Doctor of Physical Therapy (DPT) program",
+              "key": "dpt",
               "years": [
                 3,
                 3
@@ -1016,6 +1083,7 @@
             {
               "kind": "exam",
               "label": "National Physical Therapy Examination",
+              "key": "npte",
               "years": [
                 0,
                 0.25
@@ -1026,6 +1094,7 @@
             {
               "kind": "licence",
               "label": "State physical therapist licence",
+              "key": "pt-licence",
               "years": [
                 0,
                 0
@@ -1051,6 +1120,7 @@
             {
               "kind": "application",
               "label": "Apply to a 3+3 program",
+              "key": "apply-combined-program",
               "years": [
                 0,
                 0
@@ -1061,6 +1131,7 @@
             {
               "kind": "school",
               "label": "Bachelor's stage of a 3+3 program",
+              "key": "bachelors",
               "years": [
                 3,
                 3
@@ -1076,6 +1147,7 @@
             {
               "kind": "school",
               "label": "Doctor of Physical Therapy (DPT) program",
+              "key": "dpt",
               "years": [
                 3,
                 3
@@ -1087,6 +1159,7 @@
             {
               "kind": "exam",
               "label": "National Physical Therapy Examination",
+              "key": "npte",
               "years": [
                 0,
                 0.25
@@ -1097,6 +1170,7 @@
             {
               "kind": "licence",
               "label": "State physical therapist licence",
+              "key": "pt-licence",
               "years": [
                 0,
                 0
@@ -1137,6 +1211,7 @@
             {
               "kind": "school",
               "label": "Nursing prerequisites (such as anatomy, physiology and microbiology)",
+              "key": "prerequisites",
               "years": [
                 0.5,
                 1
@@ -1150,6 +1225,7 @@
             {
               "kind": "application",
               "label": "Apply to an associate degree nursing program",
+              "key": "apply-nursing-program",
               "years": [
                 1,
                 1
@@ -1161,6 +1237,7 @@
             {
               "kind": "school",
               "label": "Associate degree in nursing (ADN) program",
+              "key": "nursing-program",
               "years": [
                 2,
                 2
@@ -1173,6 +1250,7 @@
             {
               "kind": "exam",
               "label": "NCLEX-RN licensing exam",
+              "key": "nclex",
               "years": [
                 0,
                 0.25
@@ -1184,6 +1262,7 @@
             {
               "kind": "licence",
               "label": "State registered nurse licence",
+              "key": "rn-licence",
               "years": [
                 0,
                 0
@@ -1195,6 +1274,7 @@
             {
               "kind": "work",
               "label": "Work as a registered nurse",
+              "key": "rn-work",
               "years": [
                 0,
                 0
@@ -1222,6 +1302,7 @@
             {
               "kind": "school",
               "label": "Pre-nursing college courses (prerequisites and general courses)",
+              "key": "prerequisites",
               "years": [
                 2,
                 2
@@ -1234,6 +1315,7 @@
             {
               "kind": "application",
               "label": "Apply to the nursing program (the clinical years)",
+              "key": "apply-nursing-program",
               "years": [
                 1,
                 1
@@ -1245,6 +1327,7 @@
             {
               "kind": "school",
               "label": "Nursing program: the clinical years of the BSN",
+              "key": "nursing-program",
               "years": [
                 2,
                 2
@@ -1257,6 +1340,7 @@
             {
               "kind": "exam",
               "label": "NCLEX-RN licensing exam",
+              "key": "nclex",
               "years": [
                 0,
                 0.25
@@ -1268,6 +1352,7 @@
             {
               "kind": "licence",
               "label": "State registered nurse licence",
+              "key": "rn-licence",
               "years": [
                 0,
                 0
@@ -1294,6 +1379,7 @@
             {
               "kind": "application",
               "label": "Apply to an accelerated BSN program",
+              "key": "apply-nursing-program",
               "years": [
                 0,
                 1
@@ -1304,6 +1390,7 @@
             {
               "kind": "school",
               "label": "Accelerated BSN program",
+              "key": "nursing-program",
               "years": [
                 1,
                 1.5
@@ -1318,6 +1405,7 @@
             {
               "kind": "exam",
               "label": "NCLEX-RN licensing exam",
+              "key": "nclex",
               "years": [
                 0,
                 0.25
@@ -1329,6 +1417,7 @@
             {
               "kind": "licence",
               "label": "State registered nurse licence",
+              "key": "rn-licence",
               "years": [
                 0,
                 0
@@ -1365,6 +1454,7 @@
             {
               "kind": "school",
               "label": "Bachelor of Science in Nursing (BSN)",
+              "key": "bsn",
               "years": [
                 4,
                 4
@@ -1382,6 +1472,7 @@
             {
               "kind": "exam",
               "label": "NCLEX-RN licensing exam",
+              "key": "nclex",
               "years": [
                 0,
                 0.25
@@ -1393,6 +1484,7 @@
             {
               "kind": "licence",
               "label": "State registered nurse licence",
+              "key": "rn-licence",
               "years": [
                 0,
                 0
@@ -1404,6 +1496,7 @@
             {
               "kind": "work",
               "label": "Work as a registered nurse",
+              "key": "rn-work",
               "years": [
                 1,
                 2
@@ -1414,6 +1507,7 @@
             {
               "kind": "application",
               "label": "Apply to nurse practitioner programs",
+              "key": "apply-np-program",
               "years": [
                 1,
                 1
@@ -1425,6 +1519,7 @@
             {
               "kind": "school",
               "label": "Graduate nurse practitioner program (master's or doctorate), part-time",
+              "key": "np-program",
               "years": [
                 3,
                 5
@@ -1442,6 +1537,7 @@
             {
               "kind": "exam",
               "label": "National nurse practitioner certification exam",
+              "key": "np-exam",
               "years": [
                 0,
                 0.25
@@ -1453,6 +1549,7 @@
             {
               "kind": "licence",
               "label": "State advanced practice nurse licence",
+              "key": "np-licence",
               "years": [
                 0,
                 0
@@ -1478,6 +1575,7 @@
             {
               "kind": "school",
               "label": "Bachelor of Science in Nursing (BSN)",
+              "key": "bsn",
               "years": [
                 4,
                 4
@@ -1495,6 +1593,7 @@
             {
               "kind": "exam",
               "label": "NCLEX-RN licensing exam",
+              "key": "nclex",
               "years": [
                 0,
                 0.25
@@ -1506,6 +1605,7 @@
             {
               "kind": "licence",
               "label": "State registered nurse licence",
+              "key": "rn-licence",
               "years": [
                 0,
                 0
@@ -1517,6 +1617,7 @@
             {
               "kind": "work",
               "label": "Work as a registered nurse",
+              "key": "rn-work",
               "years": [
                 1,
                 2
@@ -1527,6 +1628,7 @@
             {
               "kind": "application",
               "label": "Apply to nurse practitioner programs",
+              "key": "apply-np-program",
               "years": [
                 1,
                 1
@@ -1538,6 +1640,7 @@
             {
               "kind": "school",
               "label": "Graduate nurse practitioner program (master's or doctorate), full-time",
+              "key": "np-program",
               "years": [
                 2,
                 4
@@ -1549,6 +1652,7 @@
             {
               "kind": "exam",
               "label": "National nurse practitioner certification exam",
+              "key": "np-exam",
               "years": [
                 0,
                 0.25
@@ -1560,6 +1664,7 @@
             {
               "kind": "licence",
               "label": "State advanced practice nurse licence",
+              "key": "np-licence",
               "years": [
                 0,
                 0
@@ -1677,6 +1782,7 @@
             {
               "kind": "school",
               "label": "Bachelor's degree with pre-medical courses",
+              "key": "bachelors",
               "years": [
                 4,
                 4
@@ -1689,6 +1795,7 @@
             {
               "kind": "work",
               "label": "Gap years: clinical work, research or a stronger application",
+              "key": "gap-years",
               "years": [
                 1,
                 2
@@ -1698,6 +1805,7 @@
             {
               "kind": "exam",
               "label": "MCAT (medical school admission test)",
+              "key": "mcat",
               "years": [
                 0,
                 0
@@ -1709,6 +1817,7 @@
             {
               "kind": "application",
               "label": "Apply to medical schools",
+              "key": "apply-medical-school",
               "years": [
                 1,
                 1
@@ -1720,6 +1829,7 @@
             {
               "kind": "school",
               "label": "Medical school (MD or DO)",
+              "key": "medical-school",
               "years": [
                 4,
                 4
@@ -1731,6 +1841,7 @@
             {
               "kind": "exam",
               "label": "Medical licensing exams (USMLE or COMLEX)",
+              "key": "medical-exams",
               "years": [
                 0,
                 0
@@ -1757,6 +1868,7 @@
             {
               "kind": "licence",
               "label": "State medical licence",
+              "key": "medical-licence",
               "years": [
                 0,
                 0
@@ -1783,6 +1895,7 @@
             {
               "kind": "school",
               "label": "Bachelor's degree with pre-medical courses",
+              "key": "bachelors",
               "years": [
                 4,
                 4
@@ -1795,6 +1908,7 @@
             {
               "kind": "exam",
               "label": "MCAT (medical school admission test)",
+              "key": "mcat",
               "years": [
                 0,
                 0
@@ -1806,6 +1920,7 @@
             {
               "kind": "application",
               "label": "Apply to medical schools",
+              "key": "apply-medical-school",
               "years": [
                 1,
                 1
@@ -1817,6 +1932,7 @@
             {
               "kind": "school",
               "label": "Medical school (MD or DO)",
+              "key": "medical-school",
               "years": [
                 4,
                 4
@@ -1828,6 +1944,7 @@
             {
               "kind": "exam",
               "label": "Medical licensing exams (USMLE or COMLEX)",
+              "key": "medical-exams",
               "years": [
                 0,
                 0
@@ -1854,6 +1971,7 @@
             {
               "kind": "licence",
               "label": "State medical licence",
+              "key": "medical-licence",
               "years": [
                 0,
                 0
@@ -1880,6 +1998,7 @@
             {
               "kind": "application",
               "label": "Apply to a combined BS/MD program",
+              "key": "apply-combined-program",
               "years": [
                 0,
                 0
@@ -1890,6 +2009,7 @@
             {
               "kind": "school",
               "label": "Undergraduate stage of a combined BS/MD program",
+              "key": "bachelors",
               "years": [
                 2,
                 4
@@ -1905,6 +2025,7 @@
             {
               "kind": "school",
               "label": "Medical school (MD or DO)",
+              "key": "medical-school",
               "years": [
                 4,
                 4
@@ -1916,6 +2037,7 @@
             {
               "kind": "exam",
               "label": "Medical licensing exams (USMLE or COMLEX)",
+              "key": "medical-exams",
               "years": [
                 0,
                 0
@@ -1942,6 +2064,7 @@
             {
               "kind": "licence",
               "label": "State medical licence",
+              "key": "medical-licence",
               "years": [
                 0,
                 0
@@ -1996,6 +2119,7 @@
             {
               "kind": "school",
               "label": "Prerequisite courses (such as anatomy, chemistry and microbiology), part-time",
+              "key": "prerequisites",
               "years": [
                 1,
                 2
@@ -2014,6 +2138,7 @@
             {
               "kind": "application",
               "label": "Apply to a dental hygiene program",
+              "key": "apply-hygiene-program",
               "years": [
                 1,
                 1
@@ -2025,6 +2150,7 @@
             {
               "kind": "school",
               "label": "Dental hygiene program (associate degree)",
+              "key": "hygiene-program",
               "years": [
                 2,
                 2
@@ -2037,6 +2163,7 @@
             {
               "kind": "exam",
               "label": "National Board Dental Hygiene Examination and a clinical exam",
+              "key": "hygiene-exams",
               "years": [
                 0,
                 0.25
@@ -2047,6 +2174,7 @@
             {
               "kind": "licence",
               "label": "State dental hygienist licence",
+              "key": "hygienist-licence",
               "years": [
                 0,
                 0
@@ -2071,6 +2199,7 @@
             {
               "kind": "school",
               "label": "Prerequisite courses (such as anatomy, chemistry and microbiology)",
+              "key": "prerequisites",
               "years": [
                 0.5,
                 1
@@ -2084,6 +2213,7 @@
             {
               "kind": "application",
               "label": "Apply to a dental hygiene program",
+              "key": "apply-hygiene-program",
               "years": [
                 1,
                 1
@@ -2095,6 +2225,7 @@
             {
               "kind": "school",
               "label": "Dental hygiene program (associate degree)",
+              "key": "hygiene-program",
               "years": [
                 2,
                 2
@@ -2107,6 +2238,7 @@
             {
               "kind": "exam",
               "label": "National Board Dental Hygiene Examination and a clinical exam",
+              "key": "hygiene-exams",
               "years": [
                 0,
                 0.25
@@ -2117,6 +2249,7 @@
             {
               "kind": "licence",
               "label": "State dental hygienist licence",
+              "key": "hygienist-licence",
               "years": [
                 0,
                 0
@@ -2147,6 +2280,7 @@
             {
               "kind": "school",
               "label": "College courses or an associate degree (for example criminal justice)",
+              "key": "college-courses",
               "years": [
                 2,
                 2
@@ -2159,6 +2293,7 @@
             {
               "kind": "application",
               "label": "Hiring process: written test, fitness test, interviews and background check",
+              "key": "hiring-process",
               "years": [
                 0.25,
                 1
@@ -2169,6 +2304,7 @@
             {
               "kind": "training",
               "label": "Police academy",
+              "key": "academy",
               "years": [
                 0.25,
                 0.75
@@ -2181,6 +2317,7 @@
             {
               "kind": "training",
               "label": "Field training with an experienced officer",
+              "key": "field-training",
               "years": [
                 0,
                 0.5
@@ -2191,6 +2328,7 @@
             {
               "kind": "licence",
               "label": "State peace officer certification",
+              "key": "officer-certification",
               "years": [
                 0,
                 0
@@ -2217,6 +2355,7 @@
             {
               "kind": "application",
               "label": "Hiring process: written test, fitness test, interviews and background check",
+              "key": "hiring-process",
               "years": [
                 0.25,
                 1
@@ -2227,6 +2366,7 @@
             {
               "kind": "training",
               "label": "Police academy",
+              "key": "academy",
               "years": [
                 0.25,
                 0.75
@@ -2239,6 +2379,7 @@
             {
               "kind": "training",
               "label": "Field training with an experienced officer",
+              "key": "field-training",
               "years": [
                 0,
                 0.5
@@ -2249,6 +2390,7 @@
             {
               "kind": "licence",
               "label": "State peace officer certification",
+              "key": "officer-certification",
               "years": [
                 0,
                 0
@@ -2281,6 +2423,7 @@
             {
               "kind": "school",
               "label": "Electrical program at a technical school or community college",
+              "key": "trade-program",
               "years": [
                 0.5,
                 2
@@ -2293,6 +2436,7 @@
             {
               "kind": "application",
               "label": "Apply for an electrician apprenticeship (union or non-union)",
+              "key": "apply-apprenticeship",
               "years": [
                 0,
                 0.5
@@ -2303,6 +2447,7 @@
             {
               "kind": "training",
               "label": "Electrician apprenticeship: paid work plus classroom hours",
+              "key": "apprenticeship",
               "years": [
                 4,
                 5
@@ -2316,6 +2461,7 @@
             {
               "kind": "licence",
               "label": "Journeyman electrician exam and licence",
+              "key": "journeyman-licence",
               "years": [
                 0,
                 0
@@ -2342,6 +2488,7 @@
             {
               "kind": "application",
               "label": "Apply for an electrician apprenticeship (union or non-union)",
+              "key": "apply-apprenticeship",
               "years": [
                 0,
                 0.5
@@ -2352,6 +2499,7 @@
             {
               "kind": "training",
               "label": "Electrician apprenticeship: paid work plus classroom hours",
+              "key": "apprenticeship",
               "years": [
                 4,
                 5
@@ -2365,6 +2513,7 @@
             {
               "kind": "licence",
               "label": "Journeyman electrician exam and licence",
+              "key": "journeyman-licence",
               "years": [
                 0,
                 0
@@ -2397,6 +2546,7 @@
             {
               "kind": "school",
               "label": "Plumbing program at a technical school or community college",
+              "key": "trade-program",
               "years": [
                 0.5,
                 2
@@ -2409,6 +2559,7 @@
             {
               "kind": "application",
               "label": "Apply for a plumbing apprenticeship (union or non-union)",
+              "key": "apply-apprenticeship",
               "years": [
                 0,
                 0.5
@@ -2419,6 +2570,7 @@
             {
               "kind": "training",
               "label": "Plumber apprenticeship: paid work plus classroom hours",
+              "key": "apprenticeship",
               "years": [
                 4,
                 5
@@ -2432,6 +2584,7 @@
             {
               "kind": "licence",
               "label": "Journeyman plumber exam and licence",
+              "key": "journeyman-licence",
               "years": [
                 0,
                 0
@@ -2458,6 +2611,7 @@
             {
               "kind": "application",
               "label": "Apply for a plumbing apprenticeship (union or non-union)",
+              "key": "apply-apprenticeship",
               "years": [
                 0,
                 0.5
@@ -2468,6 +2622,7 @@
             {
               "kind": "training",
               "label": "Plumber apprenticeship: paid work plus classroom hours",
+              "key": "apprenticeship",
               "years": [
                 4,
                 5
@@ -2481,6 +2636,7 @@
             {
               "kind": "licence",
               "label": "Journeyman plumber exam and licence",
+              "key": "journeyman-licence",
               "years": [
                 0,
                 0
@@ -2513,6 +2669,7 @@
             {
               "kind": "work",
               "label": "Get hired as an entry-level technician or helper",
+              "key": "first-job",
               "years": [
                 0,
                 0.25
@@ -2522,6 +2679,7 @@
             {
               "kind": "training",
               "label": "Learn on the job beside experienced technicians",
+              "key": "job-training",
               "years": [
                 1,
                 3
@@ -2533,6 +2691,7 @@
             {
               "kind": "exam",
               "label": "EPA Section 608 certification",
+              "key": "epa-certification",
               "years": [
                 0,
                 0
@@ -2544,6 +2703,7 @@
             {
               "kind": "licence",
               "label": "State or local licence, where required",
+              "key": "local-licence",
               "years": [
                 0,
                 0
@@ -2570,6 +2730,7 @@
             {
               "kind": "school",
               "label": "HVACR program at a trade school or community college",
+              "key": "trade-program",
               "years": [
                 0.5,
                 2
@@ -2582,6 +2743,7 @@
             {
               "kind": "exam",
               "label": "EPA Section 608 certification",
+              "key": "epa-certification",
               "years": [
                 0,
                 0
@@ -2593,6 +2755,7 @@
             {
               "kind": "work",
               "label": "Get hired as an entry-level technician or helper",
+              "key": "first-job",
               "years": [
                 0,
                 0.25
@@ -2602,6 +2765,7 @@
             {
               "kind": "training",
               "label": "On-the-job training beside experienced technicians",
+              "key": "job-training",
               "years": [
                 0.5,
                 2
@@ -2612,6 +2776,7 @@
             {
               "kind": "licence",
               "label": "State or local licence, where required",
+              "key": "local-licence",
               "years": [
                 0,
                 0
@@ -2638,6 +2803,7 @@
             {
               "kind": "application",
               "label": "Apply for an HVACR apprenticeship",
+              "key": "apply-apprenticeship",
               "years": [
                 0,
                 0.5
@@ -2648,6 +2814,7 @@
             {
               "kind": "training",
               "label": "HVACR apprenticeship: paid work plus classroom hours",
+              "key": "apprenticeship",
               "years": [
                 3,
                 5
@@ -2660,6 +2827,7 @@
             {
               "kind": "exam",
               "label": "EPA Section 608 certification",
+              "key": "epa-certification",
               "years": [
                 0,
                 0
@@ -2671,6 +2839,7 @@
             {
               "kind": "licence",
               "label": "State or local licence, where required",
+              "key": "local-licence",
               "years": [
                 0,
                 0
@@ -2704,6 +2873,7 @@
             {
               "kind": "work",
               "label": "Get hired as a helper or trainee",
+              "key": "first-job",
               "years": [
                 0,
                 0.25
@@ -2713,6 +2883,7 @@
             {
               "kind": "training",
               "label": "On-the-job training",
+              "key": "job-training",
               "years": [
                 0.1,
                 1
@@ -2723,6 +2894,7 @@
             {
               "kind": "exam",
               "label": "Welding certification test",
+              "key": "welding-certification",
               "years": [
                 0,
                 0
@@ -2749,6 +2921,7 @@
             {
               "kind": "school",
               "label": "Welding program at a technical school or community college",
+              "key": "trade-program",
               "years": [
                 0.5,
                 2
@@ -2761,6 +2934,7 @@
             {
               "kind": "exam",
               "label": "Welding certification test",
+              "key": "welding-certification",
               "years": [
                 0,
                 0
@@ -2772,6 +2946,7 @@
             {
               "kind": "work",
               "label": "Apply for welding jobs",
+              "key": "first-job",
               "years": [
                 0,
                 0.25
@@ -2781,6 +2956,7 @@
             {
               "kind": "training",
               "label": "On-the-job training",
+              "key": "job-training",
               "years": [
                 0.1,
                 1

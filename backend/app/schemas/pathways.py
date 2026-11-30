@@ -35,6 +35,12 @@ Field = Literal[
 ]
 Preference = Literal["easiest", "cheapest", "fastest", "balanced"]
 Verdict = Literal["required", "priority", "good", "optional"]
+# The year in high school. College year comes from college_years_completed.
+Grade = Literal[9, 10, 11, 12]
+MilestoneKind = Literal["class", "exam", "application", "licence", "experience", "money",
+                        "backup"]
+LoadUnit = Literal["credits", "classes"]
+ChatIntent = Literal["this_term", "worth_it", "cost_difference", "real_cost", "major", "backup"]
 
 MAX_SALARY = 2_000_000
 MAX_TUITION = 200_000
@@ -131,6 +137,32 @@ class Stage(StrictModel):
     note: Optional[str] = None
 
 
+class Milestone(StrictModel):
+    """One thing to do on a trail. ``id`` is ``kind:key`` and never depends on position, so a
+    saved tick stays on the same milestone when the list is recomputed."""
+
+    id: str
+    label: str
+    # Relative only ("the fall of your senior year", "before applications open").
+    timing: str
+    kind: MilestoneKind
+    # Extra lines, separated by "\n" where there is a short list (the three questions of
+    # "try it first").
+    detail: Optional[str] = None
+
+
+class Major(StrictModel):
+    name: str
+    note: Optional[str] = None
+
+
+class Ask(StrictModel):
+    """A question we cannot answer, and the office that can."""
+
+    who: str
+    question: str
+
+
 class TrailCost(StrictModel):
     study: StudyOption
     label: str
@@ -164,6 +196,15 @@ class Trail(StrictModel):
     cons: list[str]
     best_for: str
     costs: list[TrailCost]
+    # Credits in the undergraduate degree this trail is paced by (120 for a bachelor's degree,
+    # 60 for an associate degree) and the credits a term its pace assumes (12, 15 or 18).
+    # Null when credits do not apply: no such degree is left, or the route is not a paced
+    # degree. Progress is worked out in the browser from these and the credits finished.
+    credits_total: Optional[int] = None
+    credits_per_term: Optional[int] = None
+    # What to do next, in order. Always includes "experience:try-it" and
+    # "backup:name-a-backup".
+    milestones: list[Milestone] = PydanticField(default_factory=list)
 
 
 class TrailsRequest(StrictModel):
@@ -175,6 +216,22 @@ class TrailsRequest(StrictModel):
     living: Living = "campus"
     # The student's own school's yearly tuition. Adds a "my_school" cost row to every trail.
     custom_tuition: Optional[int] = PydanticField(default=None, ge=0, le=MAX_TUITION)
+    # The year in high school (9 to 12). Only changes the wording and timing of milestones.
+    grade: Optional[Grade] = None
+
+
+class About(StrictModel):
+    """"About this job": collapsed on the trail map."""
+
+    # Up to five O*NET task statements, most important first. Empty when the task files
+    # were not in the data build: hide "A typical week includes" then.
+    tasks: list[str]
+    # Majors that commonly lead here (hand-written guidance).
+    majors: list[Major]
+    # Up to two related occupations at the same or a lower entry-education level.
+    fallbacks: list[DestinationCard]
+    # Shown beside the majors and the milestones: they are the team's general guidance.
+    guidance_note: str
 
 
 class TrailsResponse(StrictModel):
@@ -183,6 +240,7 @@ class TrailsResponse(StrictModel):
     higher_runs: list[DestinationCard]
     assumptions: list[str]
     sources: list[DataSource]
+    about: About
 
 
 class AdvisorRequest(StrictModel):
@@ -196,6 +254,7 @@ class AdvisorRequest(StrictModel):
     skills: list[str] = PydanticField(default_factory=list, max_length=200)
     living: Living = "campus"
     custom_tuition: Optional[int] = PydanticField(default=None, ge=0, le=MAX_TUITION)
+    grade: Optional[Grade] = None
 
     @model_validator(mode="after")
     def my_school_needs_a_figure(self):

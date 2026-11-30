@@ -3,13 +3,23 @@
 from __future__ import annotations
 
 from app.pathways import salary
-from app.pathways.cards import build_card, entry_education
-from app.pathways.trails import assumptions, build_trails, load_costs, override_for
+from app.pathways.cards import build_card, education_rank, entry_education
+from app.pathways.guidance import guidance_note, majors_for
+from app.pathways.milestones import MilestoneContext
+from app.pathways.trails import (
+    assumptions,
+    build_trails,
+    load_costs,
+    override_for,
+    route_family,
+)
 from app.repositories.careers import CareerRepository
 from app.schemas.career import DataSource
-from app.schemas.pathways import DestinationCard, TrailsResponse
+from app.schemas.pathways import About, DestinationCard, TrailsResponse
 
 MAX_HIGHER_RUNS = 3
+MAX_FALLBACKS = 2
+MAX_TASKS = 5
 # Credits a term that a trail's colour stands for, on the generic paced degrees only.
 PACE_CREDITS = {"green": 12, "blue": 15, "black": 18}
 PACED_LEVELS = ("associate", "bachelors")
@@ -44,14 +54,45 @@ def _higher_runs(repo: CareerRepository, card: DestinationCard, target: int | No
     return [build_card(facts[soc], target, None, growth) for soc in socs if soc in facts]
 
 
+def fallbacks(repo: CareerRepository, card: DestinationCard, growth: float | None
+              ) -> list[DestinationCard]:
+    """"If this doesn't work out": up to two related occupations, closest first, whose entry
+    education is the same as this job's or lower. An occupation that follows the very same
+    route (another physician specialty, another grade of teacher) is not a backup, because
+    whatever blocked this route blocks that one too."""
+    ceiling = education_rank(card.education.level)
+    family = route_family(card.soc)
+    related = [soc for soc in repo.related_socs(card.soc, 20)
+               if soc != card.soc and route_family(soc) != family]
+    facts = repo.facts(related)
+    picked: list[DestinationCard] = []
+    for soc in related:
+        if soc not in facts:
+            continue
+        other = build_card(facts[soc], None, None, growth)
+        if education_rank(other.education.level) <= ceiling:
+            picked.append(other)
+        if len(picked) == MAX_FALLBACKS:
+            break
+    return picked
+
+
+def about_job(repo: CareerRepository, card: DestinationCard, growth: float | None) -> About:
+    """The collapsed "About this job" panel: tasks, majors and backups."""
+    return About(tasks=repo.tasks(card.soc, MAX_TASKS),
+                 majors=majors_for(card.soc, card.education.level),
+                 fallbacks=fallbacks(repo, card, growth), guidance_note=guidance_note())
+
+
 def trail_plan(repo: CareerRepository, soc: str, life_stage: str,
                college_years_completed: int | None = None, target_salary: int | None = None,
-               living: str = "campus", custom_tuition: int | None = None
-               ) -> TrailsResponse | None:
+               living: str = "campus", custom_tuition: int | None = None,
+               grade: int | None = None) -> TrailsResponse | None:
     """Everything the trail map shows for ``soc``, or None when the code is unknown.
 
     ``living`` ("campus" or "home") and ``custom_tuition`` (the student's own school's yearly
-    tuition) only change how the trails are priced.
+    tuition) only change how the trails are priced. ``grade`` (9 to 12, high school) only
+    changes the wording and timing of milestones.
     """
     facts = repo.facts([soc]).get(soc)
     if facts is None:
@@ -60,8 +101,13 @@ def trail_plan(repo: CareerRepository, soc: str, life_stage: str,
     card = build_card(facts, target_salary, None, growth)
     override = override_for(soc)
     training = facts.outlook.training if facts.outlook else ""
+    about = about_job(repo, card, growth)
+    context = MilestoneContext(
+        life_stage=life_stage, college_years_completed=college_years_completed,
+        grade=grade if life_stage == "high_school" else None, soc=soc,
+        tasks=tuple(about.tasks), fallbacks=tuple(other.title for other in about.fallbacks))
     trails = build_trails(card.education.level, training, life_stage, college_years_completed,
-                          override, living, custom_tuition)
+                          override, living, custom_tuition, context)
     notes = assumptions(life_stage, college_years_completed, trails, override, living,
                         custom_tuition)
     if card.education.source == "job_zone":
@@ -86,5 +132,5 @@ def trail_plan(repo: CareerRepository, soc: str, life_stage: str,
     return TrailsResponse(
         occupation=card, trails=trails,
         higher_runs=_higher_runs(repo, card, target_salary, growth),
-        assumptions=notes, sources=sources,
+        assumptions=notes, sources=sources, about=about,
     )

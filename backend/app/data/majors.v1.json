@@ -1,0 +1,817 @@
+{
+  "version": 1,
+  "reviewed_by": null,
+  "reviewed_on": null,
+  "note": "General guidance written by the CareerQuest team, not an official source.",
+  "about": "Majors that commonly lead to a job. 'occupations' lists specific six-digit SOC codes; anything else uses its two-digit SOC major group under 'groups'. For a job that BLS or O*NET says needs less than an associate degree and has no entry of its own, 'no_degree' is shown instead of the group; for an associate-level job, 'associate'. State only what is widely true. Never a school, a score, a statistic or a cost (scripts/check_guidance.py checks).",
+  "no_degree": [
+    {
+      "name": "No college major is needed",
+      "note": "Most people get into this job through training on the job, a certificate or an apprenticeship rather than a degree."
+    }
+  ],
+  "associate": [
+    {
+      "name": "The associate degree or program named for this job",
+      "note": "At this level the program is the major. Look for one that is approved or accredited for the job, and ask what its graduates go on to do."
+    }
+  ],
+  "groups": {
+    "11": [
+      {
+        "name": "Business administration or management",
+        "note": "Common, but managers come from every field."
+      },
+      {
+        "name": "The subject of the field you want to manage",
+        "note": "Engineering managers usually studied engineering, health managers a health field, and so on."
+      },
+      {
+        "name": "Any major",
+        "note": "Most management jobs are reached after years of work in the field, so experience counts for more than the major."
+      }
+    ],
+    "13": [
+      {
+        "name": "Business, accounting, finance or economics",
+        "note": "The usual majors for analyst, finance and operations jobs."
+      },
+      {
+        "name": "Statistics, mathematics or another quantitative major",
+        "note": "Useful where the job is mostly analysis."
+      },
+      {
+        "name": "Any major",
+        "note": "Many employers hire from any major and look at grades and internships."
+      }
+    ],
+    "15": [
+      {
+        "name": "Computer science or software engineering",
+        "note": "The most direct route into software and systems jobs."
+      },
+      {
+        "name": "Mathematics, statistics or data science",
+        "note": "Common for data and analytics jobs."
+      },
+      {
+        "name": "Information systems or information technology",
+        "note": "Common for support, networking and security jobs."
+      },
+      {
+        "name": "Another major with projects to show",
+        "note": "Employers look at what you have built as well as the degree."
+      }
+    ],
+    "17": [
+      {
+        "name": "The engineering discipline that matches the job",
+        "note": "Civil for civil engineers, mechanical for mechanical engineers, and so on. From an accredited engineering program if you want the Professional Engineer licence: confirm with your state board."
+      },
+      {
+        "name": "Architecture",
+        "note": "For architects, a professional architecture degree: ask the program whether it is accredited."
+      },
+      {
+        "name": "Engineering technology or drafting",
+        "note": "A common route into technician and technologist jobs."
+      }
+    ],
+    "19": [
+      {
+        "name": "The science closest to the job",
+        "note": "Biology, chemistry, physics, environmental science, psychology or economics, depending on the job."
+      },
+      {
+        "name": "Mathematics or statistics alongside",
+        "note": "Most science jobs use data, so these courses help whatever the major."
+      },
+      {
+        "name": "Graduate study later",
+        "note": "Many scientist and psychologist jobs ask for a master's degree or a doctorate after the bachelor's degree."
+      }
+    ],
+    "21": [
+      {
+        "name": "Social work",
+        "note": "Some social work jobs and licences need a social work degree: check your state's rules."
+      },
+      {
+        "name": "Psychology, sociology or human services",
+        "note": "Common for counselling and community jobs. Counselling licences usually need a master's degree."
+      }
+    ],
+    "23": [
+      {
+        "name": "Any major, for lawyers",
+        "note": "Law schools admit from every major and look closely at grades."
+      },
+      {
+        "name": "Paralegal or legal studies",
+        "note": "A common route into paralegal and legal support jobs."
+      }
+    ],
+    "25": [
+      {
+        "name": "Education, with a state-approved teacher preparation program",
+        "note": "The direct route to a teaching licence."
+      },
+      {
+        "name": "The subject you want to teach",
+        "note": "Common for middle and high school teachers, with teacher preparation alongside or afterwards."
+      },
+      {
+        "name": "Library science, for librarians",
+        "note": "Librarian jobs usually ask for a master's degree in library science."
+      }
+    ],
+    "27": [
+      {
+        "name": "The art, design or media field itself",
+        "note": "Employers and clients usually judge a portfolio or a reel before the name of the degree."
+      },
+      {
+        "name": "Communications, journalism or English",
+        "note": "Common for writing, media and public relations jobs."
+      },
+      {
+        "name": "Any major",
+        "note": "Many people in these fields studied something else and built a body of work on the side."
+      }
+    ],
+    "29": [
+      {
+        "name": "The program for the specific job",
+        "note": "Most health jobs need a named program (nursing, radiography, dental hygiene) that is approved for the licence, not just a related major."
+      },
+      {
+        "name": "Biology, chemistry or another science",
+        "note": "Common before medical, dental, pharmacy and other professional schools, which set prerequisite courses rather than a required major."
+      }
+    ],
+    "31": [
+      {
+        "name": "A short training program for the specific job",
+        "note": "Many of these jobs need a certificate or state-approved training rather than a degree."
+      }
+    ],
+    "33": [
+      {
+        "name": "Any major",
+        "note": "Agencies usually care more about their hiring tests, the background check and the academy than about the major."
+      },
+      {
+        "name": "Criminal justice, fire science or emergency medical training",
+        "note": "Common, not usually required."
+      }
+    ],
+    "35": [
+      {
+        "name": "No college major is needed",
+        "note": "Most people start in a kitchen or dining room and learn on the job."
+      },
+      {
+        "name": "Culinary arts or hospitality",
+        "note": "Optional: a program can speed up the first few steps."
+      }
+    ],
+    "37": [
+      {
+        "name": "No college major is needed",
+        "note": "Most people learn on the job."
+      }
+    ],
+    "39": [
+      {
+        "name": "The licence program for the specific job",
+        "note": "Jobs such as cosmetology need a state-approved program and licence rather than a degree."
+      },
+      {
+        "name": "Child development, recreation or a related subject",
+        "note": "Common for the jobs in this group that ask for a degree."
+      }
+    ],
+    "41": [
+      {
+        "name": "Any major",
+        "note": "Most sales jobs hire on communication and results, not the major."
+      },
+      {
+        "name": "Business or marketing",
+        "note": "Common."
+      },
+      {
+        "name": "A technical or science major, for technical sales",
+        "note": "Selling technical products usually means understanding them."
+      }
+    ],
+    "43": [
+      {
+        "name": "No particular major",
+        "note": "Many office jobs ask for a high school diploma and train on the job."
+      },
+      {
+        "name": "Business or office administration",
+        "note": "Common where a certificate or degree is asked for."
+      }
+    ],
+    "45": [
+      {
+        "name": "Agriculture, forestry or natural resources",
+        "note": "For the jobs in this group that ask for a degree."
+      },
+      {
+        "name": "No college major is needed for most jobs here",
+        "note": "Most people learn on the job."
+      }
+    ],
+    "47": [
+      {
+        "name": "No college major is needed",
+        "note": "The usual way in is an apprenticeship or a trade program, not a degree."
+      },
+      {
+        "name": "A trade program at a technical school or community college",
+        "note": "Optional: it can help you get an apprenticeship."
+      }
+    ],
+    "49": [
+      {
+        "name": "No college major is needed",
+        "note": "The usual way in is an apprenticeship or a trade program, not a degree."
+      },
+      {
+        "name": "A trade program at a technical school or community college",
+        "note": "Optional: it teaches the basics before you are hired."
+      }
+    ],
+    "51": [
+      {
+        "name": "No college major is needed",
+        "note": "Most people learn on the job or in a short program."
+      },
+      {
+        "name": "A manufacturing, machining or welding program",
+        "note": "Optional: it can lead to a better first job."
+      }
+    ],
+    "53": [
+      {
+        "name": "The licence or certificate for the vehicle or aircraft",
+        "note": "For drivers, pilots and ship officers the licence matters more than a major."
+      },
+      {
+        "name": "Aviation, logistics or a related subject",
+        "note": "Common for the jobs in this group that ask for a degree."
+      }
+    ],
+    "55": [
+      {
+        "name": "Any major",
+        "note": "Officers usually need a bachelor's degree in any field; enlisted roles do not need a degree. Ask an officer program or a recruiter which fields are in demand."
+      }
+    ]
+  },
+  "occupations": [
+    {
+      "title": "Management Analysts",
+      "socs": [
+        "13-1111"
+      ],
+      "majors": [
+        {
+          "name": "Any major",
+          "note": "Consulting firms hire from many majors and screen on grades, so choose a subject you can do well in."
+        },
+        {
+          "name": "Business, economics or finance",
+          "note": "Common, and they cover the analysis the work uses."
+        },
+        {
+          "name": "Engineering, statistics or another quantitative major",
+          "note": "Valued for structured problem-solving."
+        }
+      ]
+    },
+    {
+      "title": "Accountants and Auditors",
+      "socs": [
+        "13-2011"
+      ],
+      "majors": [
+        {
+          "name": "Accounting",
+          "note": "The standard route."
+        },
+        {
+          "name": "Business or finance with enough accounting courses",
+          "note": "Possible. If you want to be a CPA, your state sets the accounting courses and total credit hours you need: confirm with your state board."
+        }
+      ]
+    },
+    {
+      "title": "Financial and Investment Analysts",
+      "socs": [
+        "13-2051"
+      ],
+      "majors": [
+        {
+          "name": "Finance, economics or accounting",
+          "note": "The usual majors."
+        },
+        {
+          "name": "Mathematics, statistics or engineering",
+          "note": "Common where the work is heavily quantitative."
+        },
+        {
+          "name": "Any major",
+          "note": "Many employers hire from any major and look at grades and internships."
+        }
+      ]
+    },
+    {
+      "title": "Marketing",
+      "socs": [
+        "13-1161",
+        "11-2021"
+      ],
+      "majors": [
+        {
+          "name": "Marketing or business",
+          "note": "The usual majors."
+        },
+        {
+          "name": "Statistics, psychology or economics",
+          "note": "Common for market research, which is mostly analysis."
+        },
+        {
+          "name": "Communications",
+          "note": "Common for the writing and campaign side of the work."
+        }
+      ]
+    },
+    {
+      "title": "Human Resources",
+      "socs": [
+        "13-1071",
+        "11-3121"
+      ],
+      "majors": [
+        {
+          "name": "Human resources or business",
+          "note": "The usual majors."
+        },
+        {
+          "name": "Psychology or another social science",
+          "note": "Common."
+        },
+        {
+          "name": "Any major",
+          "note": "Many people move into human resources from other work."
+        }
+      ]
+    },
+    {
+      "title": "Software Developers and Programmers",
+      "socs": [
+        "15-1252",
+        "15-1251",
+        "15-1253",
+        "15-1254"
+      ],
+      "majors": [
+        {
+          "name": "Computer science or software engineering",
+          "note": "The most direct route."
+        },
+        {
+          "name": "Computer engineering, mathematics or information systems",
+          "note": "Common, with programming courses."
+        },
+        {
+          "name": "Another major with strong projects",
+          "note": "Employers look at what you have built: a portfolio, internships or open-source work."
+        }
+      ]
+    },
+    {
+      "title": "Data Scientists",
+      "socs": [
+        "15-2051"
+      ],
+      "majors": [
+        {
+          "name": "Statistics, mathematics or data science",
+          "note": "The most direct route."
+        },
+        {
+          "name": "Computer science",
+          "note": "Common, with statistics courses alongside."
+        },
+        {
+          "name": "Economics or a quantitative science",
+          "note": "Possible, with programming and statistics courses alongside."
+        },
+        {
+          "name": "Graduate study later",
+          "note": "Some employers look for a master's degree."
+        }
+      ]
+    },
+    {
+      "title": "Civil Engineers",
+      "socs": [
+        "17-2051"
+      ],
+      "majors": [
+        {
+          "name": "Civil engineering",
+          "note": "From an accredited engineering program if you want the Professional Engineer licence: confirm with your state board."
+        },
+        {
+          "name": "Civil or construction engineering technology",
+          "note": "Leads more often to technologist roles. Licensing rules differ for these degrees, so check before choosing."
+        }
+      ]
+    },
+    {
+      "title": "Mechanical Engineers",
+      "socs": [
+        "17-2141"
+      ],
+      "majors": [
+        {
+          "name": "Mechanical engineering",
+          "note": "From an accredited engineering program if you want the Professional Engineer licence: confirm with your state board."
+        },
+        {
+          "name": "Mechanical engineering technology",
+          "note": "Leads more often to technologist roles. Licensing rules differ for these degrees, so check before choosing."
+        }
+      ]
+    },
+    {
+      "title": "Electrical Engineers",
+      "socs": [
+        "17-2071"
+      ],
+      "majors": [
+        {
+          "name": "Electrical or electronics engineering",
+          "note": "From an accredited engineering program if you want the Professional Engineer licence: confirm with your state board."
+        },
+        {
+          "name": "Computer engineering",
+          "note": "Common where the work is close to hardware and software."
+        }
+      ]
+    },
+    {
+      "title": "Industrial Engineers",
+      "socs": [
+        "17-2112"
+      ],
+      "majors": [
+        {
+          "name": "Industrial engineering",
+          "note": "From an accredited engineering program if you want the Professional Engineer licence: confirm with your state board."
+        },
+        {
+          "name": "Mechanical or manufacturing engineering",
+          "note": "Common routes into the same work."
+        }
+      ]
+    },
+    {
+      "title": "Lawyers",
+      "socs": [
+        "23-1011"
+      ],
+      "majors": [
+        {
+          "name": "Any major",
+          "note": "Law schools admit from every major and look closely at grades and the admission test."
+        },
+        {
+          "name": "Majors heavy in reading, writing and argument",
+          "note": "Such as history, philosophy, political science, English or economics. Common, not required."
+        }
+      ]
+    },
+    {
+      "title": "Elementary School Teachers",
+      "socs": [
+        "25-2021"
+      ],
+      "majors": [
+        {
+          "name": "Elementary education, with a state-approved teacher preparation program",
+          "note": "The direct route to a teaching licence."
+        },
+        {
+          "name": "Another major, then a certification program",
+          "note": "For people who decide to teach after starting or finishing a different degree. Ask your state which programs it accepts."
+        }
+      ]
+    },
+    {
+      "title": "Middle and Secondary School Teachers",
+      "socs": [
+        "25-2022",
+        "25-2031"
+      ],
+      "majors": [
+        {
+          "name": "The subject you want to teach, with teacher preparation",
+          "note": "Common for middle and high school teachers."
+        },
+        {
+          "name": "Secondary or middle-grades education with a subject concentration",
+          "note": "The other common route to a teaching licence."
+        },
+        {
+          "name": "Another major, then a certification program",
+          "note": "For people who decide to teach later. Ask your state which programs it accepts."
+        }
+      ]
+    },
+    {
+      "title": "Social Workers",
+      "socs": [
+        "21-1021",
+        "21-1022",
+        "21-1023",
+        "21-1029"
+      ],
+      "majors": [
+        {
+          "name": "Social work",
+          "note": "A bachelor's degree in social work is the direct route to entry-level social work jobs."
+        },
+        {
+          "name": "Psychology, sociology or human services",
+          "note": "Possible for some jobs, and a common start before a master's degree in social work."
+        },
+        {
+          "name": "Graduate study later",
+          "note": "Clinical social work needs a master's degree in social work and a state licence."
+        }
+      ]
+    },
+    {
+      "title": "Psychologists",
+      "socs": [
+        "19-3032",
+        "19-3033",
+        "19-3034",
+        "19-3039"
+      ],
+      "majors": [
+        {
+          "name": "Psychology",
+          "note": "The usual bachelor's degree, followed by graduate study: most psychologist jobs need a doctorate or a specialist degree, and a state licence."
+        },
+        {
+          "name": "A related science with psychology courses",
+          "note": "Graduate programs set prerequisite courses rather than one required major."
+        }
+      ]
+    },
+    {
+      "title": "Graphic Designers",
+      "socs": [
+        "27-1024"
+      ],
+      "majors": [
+        {
+          "name": "Graphic design or visual communication",
+          "note": "The most direct route."
+        },
+        {
+          "name": "Fine art, illustration or digital media",
+          "note": "Common."
+        },
+        {
+          "name": "Any major, with a strong portfolio",
+          "note": "Employers and clients judge the portfolio first."
+        }
+      ]
+    },
+    {
+      "title": "Journalists",
+      "socs": [
+        "27-3023"
+      ],
+      "majors": [
+        {
+          "name": "Journalism or communications",
+          "note": "The most direct route."
+        },
+        {
+          "name": "English, political science or a subject you want to report on",
+          "note": "Common, with published work from a student paper, internships or freelance pieces."
+        }
+      ]
+    },
+    {
+      "title": "Pharmacists",
+      "socs": [
+        "29-1051"
+      ],
+      "majors": [
+        {
+          "name": "Pre-pharmacy courses rather than a set major",
+          "note": "Pharmacy programs set prerequisite courses, mostly chemistry, biology and maths. Some admit students before they finish a bachelor's degree."
+        },
+        {
+          "name": "Chemistry, biology or biochemistry",
+          "note": "Common majors that cover most of the prerequisites."
+        }
+      ]
+    },
+    {
+      "title": "Physician Assistants",
+      "socs": [
+        "29-1071"
+      ],
+      "majors": [
+        {
+          "name": "Biology, health science or another science",
+          "note": "Common because they cover most of the prerequisites."
+        },
+        {
+          "name": "Any major, with the prerequisites",
+          "note": "Programs set prerequisite courses and patient-care experience rather than a required major."
+        }
+      ]
+    },
+    {
+      "title": "Physical Therapists",
+      "socs": [
+        "29-1123"
+      ],
+      "majors": [
+        {
+          "name": "Kinesiology, exercise science or biology",
+          "note": "Common because they cover most of the prerequisites."
+        },
+        {
+          "name": "Any major, with the prerequisites",
+          "note": "Programs set prerequisite courses and observation hours rather than a required major."
+        }
+      ]
+    },
+    {
+      "title": "Registered Nurses",
+      "socs": [
+        "29-1141"
+      ],
+      "majors": [
+        {
+          "name": "Nursing",
+          "note": "You qualify through a nursing program, associate or bachelor's, that your state board of nursing approves. A related major does not qualify you."
+        },
+        {
+          "name": "Pre-nursing or general studies at first",
+          "note": "Many students start here while they complete prerequisites, then apply to the nursing program."
+        }
+      ]
+    },
+    {
+      "title": "Nurse Practitioners",
+      "socs": [
+        "29-1171"
+      ],
+      "majors": [
+        {
+          "name": "Nursing",
+          "note": "A bachelor's degree in nursing, then work as a registered nurse and a graduate nurse practitioner program."
+        }
+      ]
+    },
+    {
+      "title": "Physicians and Surgeons",
+      "socs": [
+        "29-1211",
+        "29-1212",
+        "29-1213",
+        "29-1214",
+        "29-1215",
+        "29-1216",
+        "29-1217",
+        "29-1218",
+        "29-1221",
+        "29-1222",
+        "29-1223",
+        "29-1224",
+        "29-1229",
+        "29-1241",
+        "29-1242",
+        "29-1243",
+        "29-1249"
+      ],
+      "majors": [
+        {
+          "name": "Any major, with the pre-medical courses",
+          "note": "Medical schools set prerequisite courses rather than a required major, and look closely at grades and the admission test."
+        },
+        {
+          "name": "Biology, chemistry or biochemistry",
+          "note": "Common because they cover most of the prerequisites."
+        }
+      ]
+    },
+    {
+      "title": "Dental Hygienists",
+      "socs": [
+        "29-1292"
+      ],
+      "majors": [
+        {
+          "name": "Dental hygiene",
+          "note": "An accredited dental hygiene program, usually an associate degree, with science prerequisites first."
+        }
+      ]
+    },
+    {
+      "title": "Police and Sheriff's Patrol Officers",
+      "socs": [
+        "33-3051"
+      ],
+      "majors": [
+        {
+          "name": "No particular major",
+          "note": "Many agencies ask for a high school diploma; some ask for college credits or a degree. Check the agencies you would apply to."
+        },
+        {
+          "name": "Criminal justice or a related subject",
+          "note": "Common, not usually required."
+        }
+      ]
+    },
+    {
+      "title": "Electricians",
+      "socs": [
+        "47-2111"
+      ],
+      "majors": [
+        {
+          "name": "No college major is needed",
+          "note": "The usual way in is an apprenticeship or a trade program, not a degree."
+        },
+        {
+          "name": "An electrical program at a technical school or community college",
+          "note": "Optional: it can help you get an apprenticeship."
+        }
+      ]
+    },
+    {
+      "title": "Plumbers, Pipefitters, and Steamfitters",
+      "socs": [
+        "47-2152"
+      ],
+      "majors": [
+        {
+          "name": "No college major is needed",
+          "note": "The usual way in is an apprenticeship or a trade program, not a degree."
+        },
+        {
+          "name": "A plumbing program at a technical school or community college",
+          "note": "Optional: it can help you get an apprenticeship."
+        }
+      ]
+    },
+    {
+      "title": "Heating, Air Conditioning, and Refrigeration Mechanics and Installers",
+      "socs": [
+        "49-9021"
+      ],
+      "majors": [
+        {
+          "name": "No college major is needed",
+          "note": "The usual ways in are a trade program, an apprenticeship or starting as a helper."
+        },
+        {
+          "name": "A heating, ventilation and air conditioning program at a trade school or community college",
+          "note": "Common: it teaches the basics before you are hired."
+        }
+      ]
+    },
+    {
+      "title": "Welders, Cutters, Solderers, and Brazers",
+      "socs": [
+        "51-4121"
+      ],
+      "majors": [
+        {
+          "name": "No college major is needed",
+          "note": "The usual ways in are a welding program or starting as a helper."
+        },
+        {
+          "name": "A welding program at a technical school or community college",
+          "note": "Common: it prepares you for the certification tests employers ask for."
+        }
+      ]
+    }
+  ]
+}
