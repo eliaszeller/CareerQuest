@@ -477,6 +477,7 @@ def check_milestones(trail: Trail, where: tuple) -> None:
         assert trail.credits_total in (60, 120) and trail.credits_per_term in (12, 15, 18)
 
 
+@pytest.mark.sweep
 def test_sweep_every_override_life_stage_year_and_grade() -> None:
     overrides = load_overrides()
     checked = 0
@@ -498,6 +499,7 @@ def test_sweep_every_override_life_stage_year_and_grade() -> None:
     assert checked > 5000
 
 
+@pytest.mark.sweep
 def test_sweep_generic_templates() -> None:
     for level, training, life_stage, done, grade in itertools.product(
             LEVELS, ("", "Apprenticeship", "Internship/residency",

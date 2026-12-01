@@ -17,7 +17,9 @@ jobs:
           python-version: "3.12"
       - run: pip install -e ".[dev,resume,career]"
       - run: ruff check .
-      - run: pytest --cov=app
+      - run: pytest --cov=app -m "not sweep"
+      # The large property sweeps run without coverage tracing, which slows them tenfold.
+      - run: pytest -q -m sweep
       # Every generated frontend contract must match the backend schemas it came from.
       - run: python scripts/export_character_contract.py --check
       - run: python scripts/export_career_contract.py --check

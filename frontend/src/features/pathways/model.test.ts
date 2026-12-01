@@ -382,7 +382,7 @@ describe("courses and check-ins", () => {
     expect(saved).toEqual({ term: "Spring 2027", saved_at: "2026-11-30T10:00:00.000Z", load_credits: 15,
       picks: [{ title: "BIOL 201 Human Anatomy", verdict: "priority" }, { title: "ENGL 102 College Writing II", verdict: "required" }],
       schedule: ["ENGL 102 College Writing II", "BIOL 201 Human Anatomy"],
-      ask: [{ who: "academic advisor", question: "Which of these does the nursing program require?" }] });
+      ask: [{ who: "Your academic advisor", question: "Which of these does the nursing program require?" }] });
   });
 
   it("keeps the unit, the three things set out and who to ask with a saved check-in", () => {

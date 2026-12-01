@@ -41,6 +41,7 @@ resume = [
 packages = ["app"]
 
 [tool.pytest.ini_options]
+markers = ["sweep: large property sweeps, run in CI without coverage tracing"]
 testpaths = ["tests"]
 addopts = "-q --strict-markers"
 

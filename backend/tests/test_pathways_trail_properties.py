@@ -27,6 +27,9 @@ from app.pathways.trails import (
 )
 from app.schemas.pathways import Trail
 
+# Large sweeps: CI runs them without coverage tracing, which would slow them tenfold.
+pytestmark = pytest.mark.sweep
+
 LEVELS = ("none", "high_school", "certificate", "some_college", "associate", "bachelors",
           "masters", "doctoral_professional")
 TRAININGS = ("", "None", "Short-term on-the-job training", "Moderate-term on-the-job training",

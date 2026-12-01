@@ -936,6 +936,7 @@ def test_request_validation() -> None:
 # --- sweep: every hand-written route, life stage, year and grade -----------------------------
 
 
+@pytest.mark.sweep
 def test_sweep_every_route_never_crashes_and_never_emits_nonsense(overrides_db_file) -> None:
     repo = CareerRepository(overrides_db_file)
     studies = ("community_college_start", "public_in_state", "public_out_of_state",
