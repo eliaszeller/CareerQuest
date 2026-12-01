@@ -1,0 +1,833 @@
+soc6,title,employment,growth_pct,annual_openings,median,p10,p25,p75,p90,top_coded,education,experience,training,wage_year
+00-0000,"Total, all occupations",170280800,3.5,17461800,50980,31200,37590,80520,128560,0,—,—,—,2025
+11-1011,Chief executives,291600,3.2,19100,213990,75700,129540,356200,507730,0,Bachelor's degree,5 years or more,None,2025
+11-1021,General and operations managers,3599000,5.0,285000,105770,50090,72320,167280,253390,0,Bachelor's degree,5 years or more,None,2025
+11-2011,Advertising and promotions managers,33200,-3.7,2300,133660,63300,91370,201050,286240,0,Bachelor's degree,Less than 5 years,None,2025
+11-2021,Marketing managers,421600,6.9,34000,166790,90260,123020,216410,293610,0,Bachelor's degree,5 years or more,None,2025
+11-2022,Sales managers,650100,4.5,47300,148270,73170,100360,207340,290540,0,Bachelor's degree,Less than 5 years,None,2025
+11-2032,Public relations managers,80800,5.7,6100,146910,82410,106580,204520,284990,0,Bachelor's degree,5 years or more,None,2025
+11-2033,Fundraising managers,48800,5.4,3700,125470,75130,95970,169990,222350,0,Bachelor's degree,5 years or more,None,2025
+11-3012,Administrative services managers,279000,5.2,22000,114130,67100,86460,157420,207720,0,Bachelor's degree,Less than 5 years,None,2025
+11-3013,Facilities managers,165900,4.6,14200,106660,64480,82020,138870,176120,0,Bachelor's degree,Less than 5 years,None,2025
+11-3021,Computer and information systems managers,685800,15.8,53500,175140,107550,138060,220730,297510,0,Bachelor's degree,5 years or more,None,2025
+11-3031,Financial managers,879700,9.7,65600,166570,94310,125490,219980,323270,0,Bachelor's degree,5 years or more,None,2025
+11-3051,Industrial production managers,252100,2.6,17000,126060,78000,98160,161880,205520,0,Bachelor's degree,5 years or more,None,2025
+11-3061,Purchasing managers,88300,4.0,6400,148080,92490,115550,182270,223280,0,Bachelor's degree,5 years or more,None,2025
+11-3071,"Transportation, storage, and distribution managers",228100,6.1,18300,107230,65120,82440,146770,194900,0,High school diploma or equivalent,5 years or more,None,2025
+11-3111,Compensation and benefits managers,23700,1.1,1600,149230,89160,113170,200610,256570,0,Bachelor's degree,5 years or more,None,2025
+11-3121,Human resources managers,224900,5.5,16800,149280,88200,111110,199290,267810,0,Bachelor's degree,5 years or more,None,2025
+11-3131,Training and development managers,50200,6.4,4100,133000,79550,101850,176870,233600,0,Bachelor's degree,5 years or more,None,2025
+11-9013,"Farmers, ranchers, and other agricultural managers",788700,-3.4,70800,89900,54320,66300,118860,160020,0,High school diploma or equivalent,5 years or more,None,2025
+11-9021,Construction managers,609100,9.1,49700,114990,69690,88550,151640,189440,0,Bachelor's degree,None,Moderate-term on-the-job training,2025
+11-9031,"Education and childcare administrators, preschool and daycare",91900,-3.1,5200,59300,38580,47040,75500,98240,0,Bachelor's degree,Less than 5 years,None,2025
+11-9032,"Education administrators, kindergarten through secondary",343800,-0.3,20600,105870,76280,86040,134630,167770,0,Master's degree,5 years or more,None,2025
+11-9033,"Education administrators, postsecondary",231800,1.8,14500,104590,64560,80870,144370,215620,0,Master's degree,Less than 5 years,None,2025
+11-9039,"Education administrators, all other",62000,1.6,3900,95200,51910,68980,126590,161010,0,Bachelor's degree,Less than 5 years,None,2025
+11-9041,Architectural and engineering managers,220900,5.5,14900,171270,120810,139360,212500,262760,0,Bachelor's degree,5 years or more,None,2025
+11-9051,Food service managers,344300,5.8,38800,69390,45960,56870,86800,107640,0,High school diploma or equivalent,Less than 5 years,Short-term on-the-job training,2025
+11-9071,Gambling managers,5600,3.6,600,93220,55960,72570,122990,164350,0,High school diploma or equivalent,Less than 5 years,None,2025
+11-9072,"Entertainment and recreation managers, except gambling",43900,6.0,5100,79520,46270,61060,104770,139110,0,Bachelor's degree,Less than 5 years,None,2025
+11-9081,Lodging managers,54800,3.8,5500,69250,40070,49530,94030,128880,0,High school diploma or equivalent,Less than 5 years,None,2025
+11-9111,Medical and health services managers,640400,24.2,62300,123860,73390,94700,166100,224340,0,Bachelor's degree,Less than 5 years,None,2025
+11-9121,Natural sciences managers,112200,8.2,9200,167220,79710,119430,221540,316850,0,Bachelor's degree,5 years or more,None,2025
+11-9131,Postmasters and mail superintendents,13300,-0.3,900,96660,85090,90650,102960,111740,0,High school diploma or equivalent,Less than 5 years,Moderate-term on-the-job training,2025
+11-9141,"Property, real estate, and community association managers",460400,3.7,36900,69990,41010,50720,97910,139680,0,High school diploma or equivalent,Less than 5 years,Short-term on-the-job training,2025
+11-9151,Social and community service managers,231000,7.2,18500,80390,53150,64290,103200,132260,0,Bachelor's degree,Less than 5 years,None,2025
+11-9161,Emergency management directors,14000,3.9,1100,93330,54210,67910,126490,166430,0,Bachelor's degree,5 years or more,None,2025
+11-9171,Funeral home managers,34800,4.1,2600,78790,49700,61890,103940,156400,0,Associate's degree,Less than 5 years,None,2025
+11-9179,"Personal service managers, all other",25500,6.2,2000,69770,44910,54130,94440,118710,0,High school diploma or equivalent,Less than 5 years,None,2025
+11-9199,"Managers, all other",1338800,4.9,100900,141900,74300,102880,186300,238270,0,Bachelor's degree,Less than 5 years,None,2025
+13-1011,"Agents and business managers of artists, performers, and athletes",26900,9.7,2400,82890,48010,63670,146430,284570,0,Bachelor's degree,Less than 5 years,None,2025
+13-1020,Buyers and purchasing agents,516100,6.0,47200,77710,48380,60800,100820,128870,0,Bachelor's degree,None,Moderate-term on-the-job training,2025
+13-1031,"Claims adjusters, examiners, and investigators",376100,-5.5,20900,78000,48850,61160,98030,117040,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+13-1032,"Insurance appraisers, auto damage",13500,-8.7,700,78240,58360,65050,91880,101590,0,Postsecondary nondegree award,None,Moderate-term on-the-job training,2025
+13-1041,Compliance officers,436400,3.8,32700,80730,48220,61280,109010,133720,0,Bachelor's degree,None,Moderate-term on-the-job training,2025
+13-1051,Cost estimators,226400,-3.1,17600,78740,48530,61150,101850,130820,0,Bachelor's degree,None,Moderate-term on-the-job training,2025
+13-1071,Human resources specialists,939700,6.4,73700,75940,47180,58610,99380,128720,0,Bachelor's degree,None,None,2025
+13-1074,Farm labor contractors,1900,7.4,100,58460,30930,35720,79590,84050,0,No formal educational credential,Less than 5 years,Short-term on-the-job training,2025
+13-1075,Labor relations specialists,66300,2.1,4800,95420,50490,71920,123420,156180,0,Bachelor's degree,Less than 5 years,None,2025
+13-1081,Logisticians,255100,17.6,26600,82320,50890,64440,106190,133160,0,Bachelor's degree,None,None,2025
+13-1082,Project management specialists,1094300,6.7,76500,102320,61580,78440,133100,167970,0,Bachelor's degree,None,None,2025
+13-1111,Management analysts,1077100,10.1,94100,101860,60640,77950,133370,171640,0,Bachelor's degree,Less than 5 years,None,2025
+13-1121,"Meeting, convention, and event planners",172100,5.8,16800,61160,36830,46970,78790,101700,0,Bachelor's degree,None,None,2025
+13-1131,Fundraisers,140900,5.5,10000,72550,46630,57480,92180,115820,0,Bachelor's degree,None,None,2025
+13-1141,"Compensation, benefits, and job analysis specialists",118100,6.0,9000,78210,49480,60890,100400,128920,0,Bachelor's degree,Less than 5 years,None,2025
+13-1151,Training and development specialists,472500,10.8,46000,69280,38760,50110,95050,123250,0,Bachelor's degree,Less than 5 years,None,2025
+13-1161,Market research analysts and marketing specialists,952700,7.0,82000,78760,43390,58350,108310,155480,0,Bachelor's degree,None,None,2025
+13-1199,"Business operations specialists, all other",1157600,3.9,98700,83050,47880,62640,114010,150010,0,Bachelor's degree,None,None,2025
+13-2011,Accountants and auditors,1595200,5.0,115300,83680,56020,67020,109810,144090,0,Bachelor's degree,None,None,2025
+13-2020,Property appraisers and assessors,68400,3.5,5200,67960,40030,50970,92760,122660,0,Bachelor's degree,None,Long-term on-the-job training,2025
+13-2031,Budget analysts,50400,1.9,2900,91640,62250,75320,114220,136660,0,Bachelor's degree,None,None,2025
+13-2041,Credit analysts,64700,-4.3,3100,83510,56250,65210,122460,169230,0,Bachelor's degree,None,None,2025
+13-2051,Financial and investment analysts,377200,7.2,24700,102740,63720,79290,133340,180860,0,Bachelor's degree,None,None,2025
+13-2052,Personal financial advisors,299400,1.4,17100,105070,50190,72440,176790,357020,0,Bachelor's degree,None,Long-term on-the-job training,2025
+13-2053,Insurance underwriters,125600,-3.8,6800,81370,55530,64620,110390,145160,0,Bachelor's degree,None,Moderate-term on-the-job training,2025
+13-2054,Financial risk specialists,66000,7.4,4800,117330,64820,83980,158250,196110,0,Bachelor's degree,None,None,2025
+13-2061,Financial examiners,70000,9.3,4500,94160,56230,70660,129600,174200,0,Bachelor's degree,None,Long-term on-the-job training,2025
+13-2071,Credit counselors,31200,3.3,2000,52230,38350,45720,64080,80440,0,Bachelor's degree,None,Moderate-term on-the-job training,2025
+13-2072,Loan officers,283000,1.1,17100,76690,39430,52730,104080,153180,0,Bachelor's degree,Less than 5 years,Moderate-term on-the-job training,2025
+13-2081,"Tax examiners and collectors, and revenue agents",60100,-1.0,4400,62370,42000,49450,83390,114550,0,Bachelor's degree,None,Moderate-term on-the-job training,2025
+13-2082,Tax preparers,95800,4.7,9400,54920,33760,38910,76300,99270,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+13-2099,"Financial specialists, all other",137800,4.1,9400,81100,48460,61290,110410,151490,0,Bachelor's degree,None,None,2025
+15-1211,Computer systems analysts,544400,7.9,32900,105850,67340,82860,134110,167710,0,Bachelor's degree,None,None,2025
+15-1212,Information security analysts,192900,21.0,14100,129180,75090,97810,163500,199850,0,Bachelor's degree,Less than 5 years,None,2025
+15-1221,Computer and information research scientists,38600,21.8,2900,140300,82200,103570,188700,230630,0,Master's degree,None,None,2025
+15-1231,Computer network support specialists,152500,1.2,9000,76220,47120,58240,98750,127780,0,Associate's degree,None,Moderate-term on-the-job training,2025
+15-1232,Computer user support specialists,750600,-3.5,39700,61860,40980,49000,79040,100540,0,"Some college, no degree",None,Moderate-term on-the-job training,2025
+15-1241,Computer network architects,181800,7.7,9600,134050,79900,104620,168200,202680,0,Bachelor's degree,5 years or more,None,2025
+15-1242,Database administrators,75000,-0.1,3300,104620,60230,79610,135460,163320,0,Bachelor's degree,None,None,2025
+15-1243,Database architects,69500,9.4,3900,139500,86240,109370,169290,204000,0,Bachelor's degree,Less than 5 years,None,2025
+15-1244,Network and computer systems administrators,323600,-4.1,13400,99130,62640,78010,126640,155050,0,Bachelor's degree,None,None,2025
+15-1251,Computer programmers,110800,-7.3,4400,100390,57710,75850,130680,160460,0,Bachelor's degree,None,None,2025
+15-1252,Software developers,1717800,10.2,95300,135980,82460,105210,171980,214670,0,Bachelor's degree,None,None,2025
+15-1253,Software quality assurance analysts and testers,187600,5.7,10700,104300,61440,80310,133180,167010,0,Bachelor's degree,None,None,2025
+15-1254,Web developers,87400,3.8,5300,92650,48100,64230,126230,162290,0,Bachelor's degree,None,None,2025
+15-1255,Web and digital interface designers,132700,6.0,8300,104000,53750,73290,158820,201550,0,Bachelor's degree,None,None,2025
+15-1299,"Computer occupations, all other",471200,5.1,27000,116580,55940,79370,157500,188470,0,Bachelor's degree,None,None,2025
+15-2011,Actuaries,31200,9.2,1500,130000,78570,97680,170650,215100,0,Bachelor's degree,None,Long-term on-the-job training,2025
+15-2021,Mathematicians,2200,0.6,100,126710,69240,88570,157020,195190,0,Master's degree,None,None,2025
+15-2031,Operations research analysts,113100,11.9,7500,88940,57060,68360,125990,159910,0,Bachelor's degree,None,None,2025
+15-2041,Statisticians,31300,11.0,1900,105650,64000,82220,141490,174050,0,Master's degree,None,None,2025
+15-2051,Data scientists,275600,34.6,24800,120230,67240,85660,158880,199130,0,Bachelor's degree,None,None,2025
+15-2099,"Mathematical science occupations, all other",4000,7.1,200,81490,47980,60750,107180,154580,0,Bachelor's degree,None,None,2025
+17-1011,"Architects, except landscape and naval",124600,4.3,6900,99280,62300,77960,126550,161420,0,Bachelor's degree,None,Internship/residency,2025
+17-1012,Landscape architects,23500,4.4,1700,79870,54770,64170,104090,130190,0,Bachelor's degree,None,Internship/residency,2025
+17-1021,Cartographers and photogrammetrists,14700,7.4,900,81390,53740,65670,101960,126950,0,Bachelor's degree,None,None,2025
+17-1022,Surveyors,52000,5.8,3100,75440,46880,58170,98130,125590,0,Bachelor's degree,None,Internship/residency,2025
+17-2011,Aerospace engineers,68700,8.3,3800,134960,86700,106110,169690,205890,0,Bachelor's degree,None,None,2025
+17-2021,Agricultural engineers,1500,6.9,100,98590,68060,82260,124880,166460,0,Bachelor's degree,None,None,2025
+17-2031,Bioengineers and biomedical engineers,23800,7.6,1200,109370,71850,86980,136600,168180,0,Bachelor's degree,None,None,2025
+17-2041,Chemical engineers,21900,4.7,1100,125040,79420,97820,157190,182880,0,Bachelor's degree,None,None,2025
+17-2051,Civil engineers,380600,6.4,22700,100840,68240,79930,129680,163220,0,Bachelor's degree,None,None,2025
+17-2061,Computer hardware engineers,76100,9.1,4100,161740,92940,126090,202990,225330,0,Bachelor's degree,None,None,2025
+17-2071,Electrical engineers,199700,9.9,11400,120630,76550,92830,152950,184300,0,Bachelor's degree,None,None,2025
+17-2072,"Electronics engineers, except computer",98200,3.7,4900,130220,81840,101680,167670,206960,0,Bachelor's degree,None,None,2025
+17-2081,Environmental engineers,39100,6.3,2300,107110,69990,83570,134420,162220,0,Bachelor's degree,None,None,2025
+17-2111,"Health and safety engineers, except mining safety engineers and inspectors",22300,5.4,1200,115160,68420,90930,142980,171250,0,Bachelor's degree,None,None,2025
+17-2112,Industrial engineers,365100,12.4,23100,102440,74370,83600,129250,159860,0,Bachelor's degree,None,None,2025
+17-2121,Marine engineers and naval architects,8400,6.7,500,112230,83010,99250,137690,173330,0,Bachelor's degree,None,None,2025
+17-2131,Materials engineers,23800,7.5,1300,112860,72300,88080,142720,175720,0,Bachelor's degree,None,None,2025
+17-2141,Mechanical engineers,298500,11.2,17800,104110,73990,84130,132590,164340,0,Bachelor's degree,None,None,2025
+17-2151,"Mining and geological engineers, including mining safety engineers",6200,3.8,300,106220,67490,85280,136590,169990,0,Bachelor's degree,None,None,2025
+17-2161,Nuclear engineers,16600,0.4,800,133970,92960,108690,163630,196290,0,Bachelor's degree,None,None,2025
+17-2171,Petroleum engineers,18500,2.0,1000,144910,81440,106270,197920,253200,0,Bachelor's degree,None,None,2025
+17-2199,"Engineers, all other",166700,3.7,8800,122930,66810,90970,158090,189950,0,Bachelor's degree,None,None,2025
+17-3011,Architectural and civil drafters,104100,5.2,9100,66150,46260,55650,80870,99710,0,Associate's degree,None,None,2025
+17-3012,Electrical and electronics drafters,18900,-3.4,1400,76870,50040,61430,96730,120290,0,Associate's degree,None,None,2025
+17-3013,Mechanical drafters,42100,-6.0,2900,71550,48360,58080,86120,106580,0,Associate's degree,None,None,2025
+17-3019,"Drafters, all other",15200,-7.3,1000,63520,43420,51650,79700,99380,0,Associate's degree,None,None,2025
+17-3021,Aerospace engineering and operations technologists and technicians,11600,11.9,1100,82890,59050,67680,111280,125160,0,Associate's degree,None,None,2025
+17-3022,Civil engineering technologists and technicians,70900,3.2,6100,64950,44220,51490,80650,98980,0,Associate's degree,None,None,2025
+17-3023,Electrical and electronic engineering technologists and technicians,96900,2.4,8100,78190,49510,61610,97650,115700,0,Associate's degree,None,None,2025
+17-3024,Electro-mechanical and mechatronics technologists and technicians,15700,2.6,1400,73900,47840,59780,88540,109890,0,Associate's degree,None,None,2025
+17-3025,Environmental engineering technologists and technicians,12500,3.1,1100,59920,39910,48200,75960,96660,0,Associate's degree,None,None,2025
+17-3026,Industrial engineering technologists and technicians,76700,3.1,6600,66120,47300,55760,80280,99150,0,Associate's degree,None,None,2025
+17-3027,Mechanical engineering technologists and technicians,36900,1.3,3100,74510,48400,59510,88110,106050,0,Associate's degree,None,None,2025
+17-3028,Calibration technologists and technicians,17000,4.8,1500,67820,46680,56380,92080,106550,0,Associate's degree,None,None,2025
+17-3029,"Engineering technologists and technicians, except drafters, all other",62400,2.8,5400,78350,47030,60390,99310,118330,0,Associate's degree,None,None,2025
+17-3031,Surveying and mapping technicians,58800,5.8,6900,54240,37520,45430,66700,81630,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+19-1011,Animal scientists,3400,5.8,200,68940,44350,49770,103300,166000,0,Bachelor's degree,None,None,2025
+19-1012,Food scientists and technologists,14100,6.2,1000,88720,52920,68810,116650,145280,0,Bachelor's degree,None,None,2025
+19-1013,Soil and plant scientists,19900,6.7,1400,78850,48680,61660,103740,138120,0,Bachelor's degree,None,None,2025
+19-1021,Biochemists and biophysicists,35200,12.3,2900,127410,74290,95000,163460,201110,0,Doctoral or professional degree,None,None,2025
+19-1022,Microbiologists,20100,6.2,1500,87990,54670,67100,122350,150000,0,Bachelor's degree,None,None,2025
+19-1023,Zoologists and wildlife biologists,19500,3.6,1400,76780,49100,61180,96100,126440,0,Bachelor's degree,None,None,2025
+19-1029,"Biological scientists, all other",59600,4.7,4300,98920,60430,76800,127670,168010,0,Bachelor's degree,None,None,2025
+19-1031,Conservation scientists,27700,5.3,2100,73010,47550,57700,91560,110410,0,Bachelor's degree,None,None,2025
+19-1032,Foresters,13200,2.2,900,76400,50790,62710,91640,109700,0,Bachelor's degree,None,None,2025
+19-1041,Epidemiologists,12800,18.7,800,87220,61270,71090,112640,138800,0,Master's degree,None,None,2025
+19-1042,"Medical scientists, except epidemiologists",181000,12.6,10500,103410,64800,79840,139380,177780,0,Doctoral or professional degree,None,None,2025
+19-1099,"Life scientists, all other",8000,6.3,400,93750,58670,68990,131910,186260,0,Bachelor's degree,None,None,2025
+19-2011,Astronomers,2400,7.8,100,128820,78010,99920,166000,195190,0,Doctoral or professional degree,None,None,2025
+19-2012,Physicists,23200,7.2,1300,172250,82110,111720,222760,274110,0,Doctoral or professional degree,None,None,2025
+19-2021,Atmospheric and space scientists,10700,2.6,800,99070,53060,73350,129960,161890,0,Bachelor's degree,None,None,2025
+19-2031,Chemists,84900,6.4,5900,91240,58460,69460,125550,160830,0,Bachelor's degree,None,None,2025
+19-2032,Materials scientists,8600,8.3,600,117790,66820,89990,150550,197290,0,Bachelor's degree,None,None,2025
+19-2041,"Environmental scientists and specialists, including health",93400,6.1,7300,82220,52520,64490,107970,140010,0,Bachelor's degree,None,None,2025
+19-2042,"Geoscientists, except hydrologists and geographers",25400,5.1,1800,101920,59330,75110,139380,200230,0,Bachelor's degree,None,None,2025
+19-2043,Hydrologists,6300,1.5,400,96600,64020,77210,122830,153130,0,Bachelor's degree,None,None,2025
+19-2099,"Physical scientists, all other",26600,2.1,1400,122570,67000,86620,161890,195190,0,Bachelor's degree,None,None,2025
+19-3011,Economists,18600,4.7,1100,124720,67360,89330,174720,238060,0,Master's degree,None,None,2025
+19-3022,Survey researchers,9800,-4.8,600,69460,39260,51270,99760,130860,0,Master's degree,None,None,2025
+19-3032,Industrial-organizational psychologists,4000,6.5,300,193950,79010,107310,222280,247220,0,Master's degree,None,Internship/residency,2025
+19-3033,Clinical and counseling psychologists,81300,11.7,4100,100580,55170,73210,135200,180960,0,Doctoral or professional degree,None,Internship/residency,2025
+19-3034,School psychologists,64000,0.8,3400,95990,63070,77470,120310,142330,0,Master's degree,None,Internship/residency,2025
+19-3039,"Psychologists, all other",60000,2.3,3500,110840,54990,68850,147240,168520,0,Master's degree,None,Internship/residency,2025
+19-3041,Sociologists,2700,3.8,200,106030,65160,82300,137420,172550,0,Master's degree,None,None,2025
+19-3051,Urban and regional planners,45800,3.9,3200,89320,60010,72020,110030,134490,0,Master's degree,None,None,2025
+19-3091,Anthropologists and archeologists,10200,6.0,800,70770,49050,59400,89670,108060,0,Master's degree,None,None,2025
+19-3092,Geographers,1500,-2.1,100,102040,66770,80290,121870,136660,0,Bachelor's degree,None,None,2025
+19-3093,Historians,3800,3.0,300,76750,42730,57290,99990,131810,0,Master's degree,None,None,2025
+19-3094,Political scientists,6100,-2.0,400,142080,83350,114030,174180,195190,0,Master's degree,None,None,2025
+19-3099,"Social scientists and related workers, all other",41500,-0.2,2700,101110,66120,80860,129960,160300,0,Bachelor's degree,None,None,2025
+19-4012,Agricultural technicians,19500,5.4,2800,49630,35980,40950,63630,76480,0,Associate's degree,None,Moderate-term on-the-job training,2025
+19-4013,Food science technicians,20800,4.8,3000,52130,39820,46020,63270,78820,0,Associate's degree,None,Moderate-term on-the-job training,2025
+19-4021,Biological technicians,74400,7.4,9400,57510,40330,48130,71520,84940,0,Bachelor's degree,None,None,2025
+19-4031,Chemical technicians,60000,4.9,7600,60390,41740,48530,75900,92040,0,Associate's degree,None,Moderate-term on-the-job training,2025
+19-4042,"Environmental science and protection technicians, including health",36400,6.9,5300,55090,38170,45820,69910,94160,0,Associate's degree,None,None,2025
+19-4043,"Geological technicians, except hydrologic technicians",7300,3.6,1000,53350,35770,44850,72110,99560,0,Associate's degree,None,Moderate-term on-the-job training,2025
+19-4044,Hydrologic technicians,3000,-1.3,400,64790,44950,52040,84680,100480,0,Associate's degree,None,Moderate-term on-the-job training,2025
+19-4051,Nuclear technicians,6700,1.1,900,110240,73150,99110,123990,133600,0,Associate's degree,None,Moderate-term on-the-job training,2025
+19-4061,Social science research assistants,38400,5.0,4900,61990,38090,48620,77760,102070,0,Bachelor's degree,None,None,2025
+19-4071,Forest and conservation technicians,32800,-2.1,3800,54560,40330,47360,68600,83630,0,Associate's degree,None,None,2025
+19-4092,Forensic science technicians,20100,13.3,2800,72060,48250,57830,94520,117250,0,Bachelor's degree,None,Moderate-term on-the-job training,2025
+19-4099,"Life, physical, and social science technicians, all other",89500,4.4,11200,62280,39000,48030,79780,102690,0,Associate's degree,None,None,2025
+19-5011,Occupational health and safety specialists,143100,18.5,17100,90150,55000,69560,111690,134950,0,Bachelor's degree,None,None,2025
+19-5012,Occupational health and safety technicians,31200,19.4,3800,61560,46280,52470,78850,100160,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+21-1012,"Educational, guidance, and career counselors and advisors",389500,2.9,27800,64330,45020,51270,82870,104770,0,Master's degree,None,None,2025
+21-1013,Marriage and family therapists,76300,13.5,6900,66940,44650,50070,93840,123730,0,Master's degree,None,Internship/residency,2025
+21-1015,Rehabilitation counselors,96900,2.2,8200,46850,35060,38770,59260,77170,0,Master's degree,None,None,2025
+21-1018,"Substance abuse, behavioral disorder, and mental health counselors",533400,18.4,50500,59350,38940,47100,76530,97590,0,Master's degree,None,Internship/residency,2025
+21-1019,"Counselors, all other",49800,5.9,4300,50860,36240,43680,66520,91940,0,Master's degree,None,None,2025
+21-1021,"Child, family, and school social workers",405100,4.4,33900,59550,42280,48270,76070,95530,0,Bachelor's degree,None,None,2025
+21-1022,Healthcare social workers,194800,8.5,16900,67880,46220,56710,82240,100360,0,Master's degree,None,Internship/residency,2025
+21-1023,Mental health and substance abuse social workers,138900,10.3,12500,60280,39740,47070,79730,104170,0,Master's degree,None,Internship/residency,2025
+21-1029,"Social workers, all other",77400,2.3,5800,71900,43620,51900,97040,115610,0,Bachelor's degree,None,None,2025
+21-1091,Health education specialists,70400,5.6,6900,64070,42990,50620,87130,118200,0,Bachelor's degree,None,None,2025
+21-1092,Probation officers and correctional treatment specialists,93700,3.0,7900,66270,46840,54250,84780,107790,0,Bachelor's degree,None,Moderate-term on-the-job training,2025
+21-1093,Social and human service assistants,463400,7.4,48900,45930,34200,38150,54350,63290,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+21-1094,Community health workers,64700,12.7,7000,51850,38810,45640,62540,77180,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+21-1099,"Community and social service specialists, all other",118600,5.5,11600,56730,37310,45920,69910,84210,0,Bachelor's degree,None,None,2025
+21-2011,Clergy,242000,2.4,19200,60810,37860,48260,76640,98890,0,Bachelor's degree,None,Moderate-term on-the-job training,2025
+21-2021,"Directors, religious activities and education",141900,3.3,13000,52100,34670,44010,73730,98310,0,Bachelor's degree,Less than 5 years,None,2025
+21-2099,"Religious workers, all other",113300,1.5,12100,45280,31200,35310,60390,93900,0,Bachelor's degree,None,None,2025
+23-1011,Lawyers,863700,4.7,28700,159670,78360,102990,221370,351600,0,Doctoral or professional degree,None,None,2025
+23-1012,Judicial law clerks,14000,2.8,1500,64920,46180,52870,80420,113140,0,Doctoral or professional degree,None,None,2025
+23-1021,"Administrative law judges, adjudicators, and hearing officers",17400,0.0,500,117860,61110,81140,159680,207480,0,Doctoral or professional degree,5 years or more,Short-term on-the-job training,2025
+23-1022,"Arbitrators, mediators, and conciliators",10500,4.7,300,75530,47220,57360,108000,155440,0,Bachelor's degree,Less than 5 years,Moderate-term on-the-job training,2025
+23-1023,"Judges, magistrate judges, and magistrates",25300,2.8,800,153990,46950,85710,194950,221710,0,Doctoral or professional degree,5 years or more,Short-term on-the-job training,2025
+23-2011,Paralegals and legal assistants,404900,-0.3,40800,62890,44740,50340,80080,101500,0,Associate's degree,None,None,2025
+23-2093,"Title examiners, abstractors, and searchers",59800,2.1,5300,58650,38170,47420,74810,90830,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+23-2099,"Legal support workers, all other",50200,-0.3,4700,72110,43800,54940,109360,179960,0,Associate's degree,None,None,2025
+25-1011,"Business teachers, postsecondary",103600,5.9,7600,99080,47180,64150,141710,209470,0,Doctoral or professional degree,None,None,2025
+25-1021,"Computer science teachers, postsecondary",43900,4.9,3200,96980,49460,66600,131320,170200,0,Doctoral or professional degree,None,None,2025
+25-1022,"Mathematical science teachers, postsecondary",57100,1.7,3900,79940,49180,61690,105000,139340,0,Doctoral or professional degree,None,None,2025
+25-1031,"Architecture teachers, postsecondary",9700,2.6,700,96870,58430,74970,128510,159030,0,Doctoral or professional degree,None,None,2025
+25-1032,"Engineering teachers, postsecondary",50900,7.8,3900,109270,61550,81570,150860,210370,0,Doctoral or professional degree,None,None,2025
+25-1041,"Agricultural sciences teachers, postsecondary",10900,2.9,800,98700,50870,66410,126850,163150,0,Doctoral or professional degree,None,None,2025
+25-1042,"Biological science teachers, postsecondary",62000,7.3,4700,84620,52150,64350,126770,169900,0,Doctoral or professional degree,None,None,2025
+25-1043,"Forestry and conservation science teachers, postsecondary",1800,2.8,100,101420,50100,77440,126930,148920,0,Doctoral or professional degree,None,None,2025
+25-1051,"Atmospheric, earth, marine, and space sciences teachers, postsecondary",12000,2.4,800,103170,59700,77260,135510,203190,0,Doctoral or professional degree,None,None,2025
+25-1052,"Chemistry teachers, postsecondary",24900,2.3,1700,93250,57870,68530,127280,172110,0,Doctoral or professional degree,None,None,2025
+25-1053,"Environmental science teachers, postsecondary",8400,2.7,600,94980,57780,69880,126900,164190,0,Doctoral or professional degree,None,None,2025
+25-1054,"Physics teachers, postsecondary",16400,2.4,1100,100310,60200,74050,132650,177850,0,Doctoral or professional degree,None,None,2025
+25-1061,"Anthropology and archeology teachers, postsecondary",6500,2.6,400,99650,57840,75200,128750,171310,0,Doctoral or professional degree,None,None,2025
+25-1062,"Area, ethnic, and cultural studies teachers, postsecondary",14300,2.7,1000,85020,52070,65660,110710,160420,0,Doctoral or professional degree,None,None,2025
+25-1063,"Economics teachers, postsecondary",14600,2.4,1000,123920,64060,86840,168770,224200,0,Doctoral or professional degree,None,None,2025
+25-1064,"Geography teachers, postsecondary",4100,2.7,300,97590,52550,74690,123900,165460,0,Doctoral or professional degree,None,None,2025
+25-1065,"Political science teachers, postsecondary",21500,2.5,1500,98070,56450,73260,129130,174660,0,Doctoral or professional degree,None,None,2025
+25-1066,"Psychology teachers, postsecondary",52300,4.0,3700,80340,49050,63400,105920,153600,0,Doctoral or professional degree,None,None,2025
+25-1067,"Sociology teachers, postsecondary",14600,2.2,1000,84290,49930,64990,110650,160140,0,Doctoral or professional degree,None,None,2025
+25-1069,"Social sciences teachers, postsecondary, all other",19600,1.6,1300,72990,40670,55910,102990,164420,0,Doctoral or professional degree,None,None,2025
+25-1071,"Health specialties teachers, postsecondary",278400,17.9,24900,107310,59270,75690,210370,322020,0,Doctoral or professional degree,Less than 5 years,None,2025
+25-1072,"Nursing instructors and teachers, postsecondary",96100,17.1,8500,80250,48800,63510,101090,129500,0,Doctoral or professional degree,Less than 5 years,None,2025
+25-1081,"Education teachers, postsecondary",77200,2.5,5300,75350,39530,53770,97590,126860,0,Doctoral or professional degree,Less than 5 years,None,2025
+25-1082,"Library science teachers, postsecondary",4500,2.7,300,80340,57200,64080,100910,129120,0,Doctoral or professional degree,None,None,2025
+25-1111,"Criminal justice and law enforcement teachers, postsecondary",15700,1.5,1100,76590,45000,60020,100870,140240,0,Doctoral or professional degree,None,None,2025
+25-1112,"Law teachers, postsecondary",25800,2.6,1800,128500,64250,88700,176490,287900,0,Doctoral or professional degree,Less than 5 years,None,2025
+25-1113,"Social work teachers, postsecondary",16000,2.6,1100,77570,48200,61170,100400,126790,0,Doctoral or professional degree,None,None,2025
+25-1121,"Art, drama, and music teachers, postsecondary",116900,2.2,8000,78620,47570,61620,103850,163350,0,Master's degree,None,None,2025
+25-1122,"Communications teachers, postsecondary",35800,2.1,2400,78580,47590,61250,102450,143720,0,Doctoral or professional degree,None,None,2025
+25-1123,"English language and literature teachers, postsecondary",69300,0.0,4500,78760,48270,60900,103130,137250,0,Doctoral or professional degree,None,None,2025
+25-1124,"Foreign language and literature teachers, postsecondary",24600,0.2,1600,79350,49060,62510,102730,136050,0,Doctoral or professional degree,None,None,2025
+25-1125,"History teachers, postsecondary",23200,0.0,1500,83820,48410,63920,112090,162160,0,Doctoral or professional degree,None,None,2025
+25-1126,"Philosophy and religion teachers, postsecondary",26800,2.0,1800,80260,49140,62600,104770,139580,0,Doctoral or professional degree,None,None,2025
+25-1192,"Family and consumer sciences teachers, postsecondary",3400,2.4,200,75870,47830,57410,99320,130790,0,Doctoral or professional degree,None,None,2025
+25-1193,"Recreation and fitness studies teachers, postsecondary",15200,2.2,1000,77270,44900,59990,101450,134890,0,Doctoral or professional degree,None,None,2025
+25-1194,"Career/technical education teachers, postsecondary",123100,-0.3,8000,63820,41960,50320,82360,108620,0,Bachelor's degree,Less than 5 years,None,2025
+25-1199,"Postsecondary teachers, all other",183200,2.0,12500,77640,44300,59290,106770,160700,0,Doctoral or professional degree,None,None,2025
+25-2011,"Preschool teachers, except special education",583200,4.5,66700,38140,28990,34530,47550,61390,0,Associate's degree,None,None,2025
+25-2012,"Kindergarten teachers, except special education",111200,-0.3,11900,62680,46990,52180,79910,101830,0,Bachelor's degree,None,None,2025
+25-2021,"Elementary school teachers, except special education",1419300,-0.4,87500,63970,47960,57710,81450,104340,0,Bachelor's degree,None,None,2025
+25-2022,"Middle school teachers, except special and career/technical education",630100,-0.4,38800,64370,48080,58530,80490,102540,0,Bachelor's degree,None,None,2025
+25-2023,"Career/technical education teachers, middle school",16600,-0.5,1000,65030,49200,58690,79990,101890,0,Bachelor's degree,Less than 5 years,None,2025
+25-2031,"Secondary school teachers, except special and career/technical education",1087500,-0.2,63500,72040,48780,59980,92570,107600,0,Bachelor's degree,None,None,2025
+25-2032,"Career/technical education teachers, secondary school",110500,-0.4,6400,66270,50040,60590,80060,101340,0,Bachelor's degree,Less than 5 years,None,2025
+25-2051,"Special education teachers, preschool",30500,2.4,2000,64830,45620,52210,91660,130040,0,Bachelor's degree,None,None,2025
+25-2052,"Special education teachers, kindergarten and elementary school",259100,-0.4,16400,65120,49350,59710,80280,103010,0,Bachelor's degree,None,None,2025
+25-2057,"Special education teachers, middle school",94800,-0.4,6000,66810,49420,60000,82800,102510,0,Bachelor's degree,None,None,2025
+25-2058,"Special education teachers, secondary school",164800,-0.2,10400,74260,49800,60180,93730,109100,0,Bachelor's degree,None,None,2025
+25-2059,"Special education teachers, all other",34800,1.9,2300,76580,48440,60930,99690,120080,0,Bachelor's degree,None,None,2025
+25-3011,"Adult basic education, adult secondary education, and english as a second language instructors",41100,-13.9,3800,61540,41810,49100,77690,98030,0,Bachelor's degree,None,None,2025
+25-3021,Self-enrichment teachers,419100,3.5,50000,46800,30050,36380,63210,92840,0,High school diploma or equivalent,Less than 5 years,None,2025
+25-3031,"Substitute teachers, short-term",556100,2.0,65000,41670,28560,34170,54890,65790,0,Bachelor's degree,None,None,2025
+25-3041,Tutors,208400,-0.2,34200,43350,29430,35000,54860,75990,0,"Some college, no degree",None,None,2025
+25-3099,"Teachers and instructors, all other",138600,-0.2,15700,66140,37010,48490,95890,118020,0,Bachelor's degree,None,None,2025
+25-4011,Archivists,10300,3.4,1100,64550,39970,50680,83020,110550,0,Master's degree,None,None,2025
+25-4012,Curators,14200,4.9,1600,63420,40470,48870,83080,107140,0,Master's degree,None,None,2025
+25-4013,Museum technicians and conservators,14000,3.6,1600,51440,33780,41050,67640,87530,0,Bachelor's degree,None,None,2025
+25-4022,Librarians and media collections specialists,142300,2.6,12600,68270,43660,56310,84480,103990,0,Master's degree,None,None,2025
+25-4031,Library technicians,72800,-6.4,10800,44580,29300,35740,52430,63080,0,Postsecondary nondegree award,None,None,2025
+25-9021,Farm and home management educators,9700,-3.2,800,60220,37650,46990,73130,85060,0,Master's degree,None,None,2025
+25-9031,Instructional coordinators,248700,1.6,23100,77440,47980,60780,98820,121670,0,Master's degree,5 years or more,None,2025
+25-9044,"Teaching assistants, postsecondary",205500,2.7,25700,42910,28600,35270,60510,76420,0,Bachelor's degree,None,None,2025
+25-9045,"Teaching assistants, except postsecondary",1463000,-0.3,176200,36780,27150,31060,45360,50040,0,"Some college, no degree",None,None,2025
+25-9099,"Educational instruction and library workers, all other",136800,1.8,12700,50890,25180,36050,73920,98740,0,Bachelor's degree,None,None,2025
+27-1011,Art directors,140200,4.2,12200,114850,64900,82480,162640,213050,0,Bachelor's degree,5 years or more,None,2025
+27-1012,Craft artists,11500,2.0,1000,46080,25960,35020,58240,71990,0,No formal educational credential,None,Long-term on-the-job training,2025
+27-1013,"Fine artists, including painters, sculptors, and illustrators",28900,-2.9,2200,55490,31630,37560,83200,144210,0,Bachelor's degree,None,Long-term on-the-job training,2025
+27-1014,Special effects artists and animators,51900,-0.3,4200,102030,58600,75490,139130,177110,0,Bachelor's degree,None,None,2025
+27-1019,"Artists and related workers, all other",13000,2.0,1100,71240,36580,42010,115150,136660,0,No formal educational credential,None,Long-term on-the-job training,2025
+27-1021,Commercial and industrial designers,35400,2.4,2800,83910,53460,66450,109050,139770,0,Bachelor's degree,None,None,2025
+27-1022,Fashion designers,32700,0.1,2500,80960,39490,51940,106470,146870,0,Bachelor's degree,None,None,2025
+27-1023,Floral designers,45200,-5.6,5200,37360,28600,32810,45700,51000,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+27-1024,Graphic designers,253100,-1.7,16000,62960,39520,49040,81830,104910,0,Bachelor's degree,None,None,2025
+27-1025,Interior designers,97100,2.7,7700,67190,41420,51840,85740,114140,0,Bachelor's degree,None,None,2025
+27-1026,Merchandise displayers and window trimmers,164800,2.7,17200,39390,30760,35130,47220,58370,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+27-1027,Set and exhibit designers,31600,1.4,2200,75240,41750,52830,104030,135410,0,Bachelor's degree,None,None,2025
+27-1029,"Designers, all other",29500,1.2,2100,64950,43030,51020,95860,129110,0,Bachelor's degree,None,None,2025
+27-2011,Actors,67500,0.0,6300,,,,,,0,"Some college, no degree",None,Long-term on-the-job training,2025
+27-2012,Producers and directors,181000,4.0,12100,90360,45780,62670,134800,198540,0,Bachelor's degree,Less than 5 years,None,2025
+27-2021,Athletes and sports competitors,22900,5.5,2200,66710,26500,36790,109880,742310,0,No formal educational credential,None,Long-term on-the-job training,2025
+27-2022,Coaches and scouts,298800,6.1,36400,47320,28790,35330,64710,98860,0,Bachelor's degree,None,None,2025
+27-2023,"Umpires, referees, and other sports officials",18200,5.2,4300,40710,26540,32260,57160,82960,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+27-2031,Dancers,13800,2.2,1600,,,,,,0,No formal educational credential,None,Long-term on-the-job training,2025
+27-2032,Choreographers,4700,3.1,600,55310,34090,41600,75710,138630,0,High school diploma or equivalent,5 years or more,Long-term on-the-job training,2025
+27-2041,Music directors and composers,51100,1.2,4200,73710,39880,53110,104090,165760,0,Bachelor's degree,Less than 5 years,None,2025
+27-2042,Musicians and singers,170400,0.3,17400,,,,,,0,No formal educational credential,None,Long-term on-the-job training,2025
+27-2091,"Disc jockeys, except radio",16900,3.8,1700,,,,,,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+27-2099,"Entertainers and performers, sports and related workers, all other",43700,4.7,4500,,,,,,0,No formal educational credential,None,Short-term on-the-job training,2025
+27-3011,Broadcast announcers and radio disc jockeys,21800,-7.6,2000,47340,28190,35360,75480,138440,0,Bachelor's degree,None,None,2025
+27-3023,"News analysts, reporters, and journalists",47100,-5.9,3400,62200,36240,45370,98450,144140,0,Bachelor's degree,None,None,2025
+27-3031,Public relations specialists,314500,1.8,23000,74750,44110,56260,100370,135150,0,Bachelor's degree,None,None,2025
+27-3041,Editors,105000,-1.1,7900,77920,41250,57300,106100,153700,0,Bachelor's degree,Less than 5 years,None,2025
+27-3042,Technical writers,46400,0.8,3200,90390,57440,70880,115510,145270,0,Bachelor's degree,Less than 5 years,Short-term on-the-job training,2025
+27-3043,Writers and authors,140300,-0.3,11900,76910,44310,58230,101950,139870,0,Bachelor's degree,None,Long-term on-the-job training,2025
+27-3091,Interpreters and translators,73900,2.0,6000,60170,37070,46530,80830,103660,0,Bachelor's degree,None,None,2025
+27-3092,Court reporters and simultaneous captioners,19900,-0.1,1800,72420,42130,53760,100780,130560,0,Postsecondary nondegree award,None,Short-term on-the-job training,2025
+27-3099,"Media and communication workers, all other",25500,3.9,2000,73620,39120,49790,103820,134270,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+27-4011,Audio and video technicians,87600,3.9,6600,58100,37990,46390,77560,100650,0,Postsecondary nondegree award,None,Short-term on-the-job training,2025
+27-4012,Broadcast technicians,24100,-3.1,1600,59570,31390,40320,83520,123670,0,Associate's degree,None,Short-term on-the-job training,2025
+27-4014,Sound engineering technicians,15000,-3.1,1000,73130,37570,49910,100280,137370,0,Postsecondary nondegree award,None,Short-term on-the-job training,2025
+27-4015,Lighting technicians,9900,-4.8,600,68060,42310,52770,95640,130760,0,Postsecondary nondegree award,None,Short-term on-the-job training,2025
+27-4021,Photographers,145000,-0.7,10700,44660,30820,36050,62740,91810,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+27-4031,"Camera operators, television, video, and film",32600,1.3,2500,74990,38520,50920,106660,135180,0,Bachelor's degree,None,None,2025
+27-4032,Film and video editors,39400,3.7,3100,75420,40280,52720,105310,148550,0,Bachelor's degree,None,None,2025
+27-4099,"Media and communication equipment workers, all other",14000,1.6,1000,70720,38870,49340,106780,135470,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+29-1011,Chiropractors,61700,8.7,2600,79200,43460,60070,105050,146080,0,Doctoral or professional degree,None,None,2025
+29-1021,"Dentists, general",141900,5.7,4200,170950,86250,125710,224040,319630,0,Doctoral or professional degree,None,None,2025
+29-1022,Oral and maxillofacial surgeons,5600,5.6,200,352220,86250,204610,428710,622640,0,Doctoral or professional degree,None,Internship/residency,2025
+29-1023,Orthodontists,7100,6.0,200,289140,99850,146580,342300,416000,0,Doctoral or professional degree,None,Internship/residency,2025
+29-1024,Prosthodontists,1000,5.8,0,311180,103510,252050,333480,344750,0,Doctoral or professional degree,None,Internship/residency,2025
+29-1029,"Dentists, all other specialists",5800,1.3,100,224990,104120,166130,280590,402700,0,Doctoral or professional degree,None,Internship/residency,2025
+29-1031,Dietitians and nutritionists,86300,7.7,5700,76400,49090,63080,89340,103720,0,Bachelor's degree,None,Internship/residency,2025
+29-1041,Optometrists,45100,9.5,2000,136570,74870,109400,165120,202180,0,Doctoral or professional degree,None,None,2025
+29-1051,Pharmacists,325200,5.2,12500,140910,99290,129380,161840,174230,0,Doctoral or professional degree,None,None,2025
+29-1071,Physician assistants,168900,21.1,11500,135880,99380,120670,163980,190280,0,Master's degree,None,None,2025
+29-1081,Podiatrists,10000,2.0,200,160300,66010,103730,225910,309670,0,Doctoral or professional degree,None,Internship/residency,2025
+29-1122,Occupational therapists,169600,14.8,10000,100330,71690,82510,116670,131950,0,Master's degree,None,None,2025
+29-1123,Physical therapists,283700,11.9,13400,102760,77140,86160,121160,135140,0,Doctoral or professional degree,None,None,2025
+29-1124,Radiation therapists,17400,2.8,700,105310,80560,92060,126340,156710,0,Associate's degree,None,None,2025
+29-1125,Recreational therapists,15600,4.8,1400,61960,40990,50240,79930,100420,0,Bachelor's degree,None,None,2025
+29-1126,Respiratory therapists,142000,8.5,8600,82280,63660,74520,98730,118050,0,Associate's degree,None,None,2025
+29-1127,Speech-language pathologists,193400,16.6,12500,97870,62900,77730,114570,134160,0,Master's degree,None,Internship/residency,2025
+29-1128,Exercise physiologists,21200,12.8,1400,59460,42760,49620,67230,80560,0,Bachelor's degree,None,None,2025
+29-1129,"Therapists, all other",56100,12.6,3600,77930,46540,58850,105760,152530,0,Bachelor's degree,None,None,2025
+29-1131,Veterinarians,91100,9.4,3100,130100,73920,101460,166120,215700,0,Doctoral or professional degree,None,None,2025
+29-1141,Registered nurses,3465400,5.6,180800,97550,68940,80330,112350,137470,0,Bachelor's degree,None,None,2025
+29-1151,Nurse anesthetists,54500,9.7,2400,236590,155250,206730,294350,339500,0,Master's degree,None,None,2025
+29-1161,Nurse midwives,8200,11.5,400,134040,93620,116510,157400,188320,0,Master's degree,None,None,2025
+29-1171,Nurse practitioners,336300,41.0,29400,132300,101340,117990,156700,174420,0,Master's degree,None,None,2025
+29-1181,Audiologists,14200,11.0,600,95780,64610,79340,111300,133120,0,Doctoral or professional degree,None,None,2025
+29-1211,Anesthesiologists,41500,3.6,1100,391490,101460,207000,490530,557130,0,Doctoral or professional degree,None,Internship/residency,2025
+29-1212,Cardiologists,18500,4.8,500,496010,107190,274280,610060,712130,0,Doctoral or professional degree,None,Internship/residency,2025
+29-1213,Dermatologists,12200,6.8,400,328730,102810,139990,452450,578560,0,Doctoral or professional degree,None,Internship/residency,2025
+29-1214,Emergency medicine physicians,34900,3.2,900,335550,103610,184830,418890,495910,0,Doctoral or professional degree,None,Internship/residency,2025
+29-1215,Family medicine physicians,114300,3.3,2900,244180,76830,162420,334270,428550,0,Doctoral or professional degree,None,Internship/residency,2025
+29-1216,General internal medicine physicians,73100,4.0,1900,256560,73570,124470,374850,475430,0,Doctoral or professional degree,None,Internship/residency,2025
+29-1217,Neurologists,11400,6.4,300,248560,83370,155990,357990,450780,0,Doctoral or professional degree,None,Internship/residency,2025
+29-1218,Obstetricians and gynecologists,22800,1.7,500,292910,94680,179810,369390,437300,0,Doctoral or professional degree,None,Internship/residency,2025
+29-1221,"Pediatricians, general",42200,1.5,1000,210040,91470,138290,273700,338500,0,Doctoral or professional degree,None,Internship/residency,2025
+29-1222,"Physicians, pathologists",11800,4.8,300,312400,92540,186300,372780,449970,0,Doctoral or professional degree,None,Internship/residency,2025
+29-1223,Psychiatrists,30000,7.2,900,281870,84060,154150,362740,446520,0,Doctoral or professional degree,None,Internship/residency,2025
+29-1224,Radiologists,28700,3.4,700,420860,89010,216800,506010,594410,0,Doctoral or professional degree,None,Internship/residency,2025
+29-1229,"Physicians, all other",367400,3.4,9400,265930,69170,102930,378770,452360,0,Doctoral or professional degree,None,Internship/residency,2025
+29-1241,"Ophthalmologists, except pediatric",9700,4.5,200,300080,100180,173650,421530,489710,0,Doctoral or professional degree,None,Internship/residency,2025
+29-1242,"Orthopedic surgeons, except pediatric",15500,4.0,400,358550,84170,180610,530700,659290,0,Doctoral or professional degree,None,Internship/residency,2025
+29-1243,Pediatric surgeons,1300,2.0,0,559030,215410,336380,583200,726660,0,Doctoral or professional degree,None,Internship/residency,2025
+29-1249,"Surgeons, all other",27500,4.0,700,414010,80320,134850,511420,655320,0,Doctoral or professional degree,None,Internship/residency,2025
+29-1291,Acupuncturists,14800,8.6,800,76040,38830,55380,102280,161470,0,Master's degree,None,None,2025
+29-1292,Dental hygienists,225300,8.0,15000,98100,74880,83570,108480,126050,0,Associate's degree,None,None,2025
+29-1299,"Healthcare diagnosing or treating practitioners, all other",39600,5.5,1900,115210,65210,83780,161470,195190,0,Master's degree,None,None,2025
+29-2010,Clinical laboratory technologists and technicians,343000,2.7,20800,62930,38910,47650,81450,100990,0,Bachelor's degree,None,None,2025
+29-2031,Cardiovascular technologists and technicians,64500,3.7,3400,74310,39000,47890,98110,121350,0,Associate's degree,None,None,2025
+29-2032,Diagnostic medical sonographers,92200,13.9,6000,96590,67820,80430,106930,129370,0,Associate's degree,None,None,2025
+29-2033,Nuclear medicine technologists,17400,4.4,800,101370,78080,86720,117120,134500,0,Associate's degree,None,None,2025
+29-2034,Radiologic technologists and technicians,234200,5.0,13000,80110,55980,64810,98750,118660,0,Associate's degree,None,None,2025
+29-2035,Magnetic resonance imaging technologists,43900,7.7,2300,95480,68890,81040,106340,127670,0,Associate's degree,Less than 5 years,None,2025
+29-2036,Medical dosimetrists,3500,5.0,200,147470,111670,132080,167030,185450,0,Bachelor's degree,None,None,2025
+29-2042,Emergency medical technicians,181900,5.8,13800,44470,34130,37960,50100,62500,0,Postsecondary nondegree award,None,None,2025
+29-2043,Paramedics,102200,5.7,4300,60600,44230,49660,73470,84850,0,Postsecondary nondegree award,Less than 5 years,None,2025
+29-2051,Dietetic technicians,32100,2.7,4200,37640,29720,33880,45750,54020,0,Associate's degree,None,None,2025
+29-2052,Pharmacy technicians,471200,6.4,44700,45750,36020,37850,49990,61040,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+29-2053,Psychiatric technicians,161500,22.3,17000,45130,35090,38430,50160,60750,0,Postsecondary nondegree award,Less than 5 years,Short-term on-the-job training,2025
+29-2055,Surgical technologists,118400,5.0,7100,64650,45940,54690,79750,96940,0,Postsecondary nondegree award,None,None,2025
+29-2056,Veterinary technologists and technicians,131400,9.4,13400,47380,35710,38910,57650,63180,0,Associate's degree,None,None,2025
+29-2057,Ophthalmic medical technicians,72500,21.4,11800,45570,35700,38170,51390,61940,0,Postsecondary nondegree award,None,None,2025
+29-2061,Licensed practical and licensed vocational nurses,666900,3.0,51800,64400,49740,59000,76030,83440,0,Postsecondary nondegree award,None,None,2025
+29-2072,Medical records specialists,200700,7.8,14000,51140,37000,43490,64820,81150,0,Postsecondary nondegree award,None,None,2025
+29-2081,"Opticians, dispensing",74300,4.2,5600,47260,35610,38820,61700,76750,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+29-2091,Orthotists and prosthetists,9500,12.9,700,81110,46350,61290,99990,119810,0,Master's degree,None,Internship/residency,2025
+29-2092,Hearing aid specialists,11200,19.4,900,65160,38400,48390,80010,94020,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+29-2099,"Health technologists and technicians, all other",185600,5.9,12400,50290,38180,44170,64340,85270,0,Postsecondary nondegree award,None,None,2025
+29-9021,Health information technologists and medical registrars,42000,15.9,3000,68020,39830,48940,95630,117420,0,Associate's degree,None,None,2025
+29-9091,Athletic trainers,35200,12.7,2400,62520,48180,55130,74630,88760,0,Master's degree,None,None,2025
+29-9092,Genetic counselors,4200,10.4,300,100040,78270,88900,116140,138760,0,Master's degree,None,None,2025
+29-9093,Surgical assistants,24400,6.1,1400,66800,39690,50170,88010,107610,0,Postsecondary nondegree award,None,None,2025
+29-9099,"Healthcare practitioners and technical workers, all other",39100,5.1,2200,65790,38660,47750,97000,129830,0,Postsecondary nondegree award,None,None,2025
+31-1120,Home health and personal care aides,4677100,18.1,760500,35800,27040,31920,39470,45040,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+31-1131,Nursing assistants,1505900,2.6,196200,42260,33940,37260,47220,51980,0,Postsecondary nondegree award,None,None,2025
+31-1132,Orderlies,52800,4.0,7200,38290,32240,35570,44560,50600,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+31-1133,Psychiatric aides,36900,1.9,4900,44910,32090,37750,49950,60440,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+31-2011,Occupational therapy assistants,52200,21.5,8100,72300,51490,61710,79160,89780,0,Associate's degree,None,None,2025
+31-2012,Occupational therapy aides,4400,3.6,600,39160,29430,35920,46780,70200,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+31-2021,Physical therapist assistants,114100,23.0,18500,68380,47750,59820,78680,89510,0,Associate's degree,None,None,2025
+31-2022,Physical therapist aides,49000,4.0,6400,35240,25360,30410,38810,47780,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+31-9011,Massage therapists,155400,15.3,20400,58450,33640,43480,78320,100200,0,Postsecondary nondegree award,None,None,2025
+31-9091,Dental assistants,388600,7.4,53000,48070,37130,44340,58090,62250,0,Postsecondary nondegree award,None,None,2025
+31-9092,Medical assistants,833900,12.9,109700,45690,36050,38470,49180,59310,0,Postsecondary nondegree award,None,None,2025
+31-9093,Medical equipment preparers,79900,10.8,10700,47700,36410,39800,58570,69950,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+31-9094,Medical transcriptionists,42000,-4.4,6200,40410,28250,34150,48000,55950,0,Postsecondary nondegree award,None,None,2025
+31-9095,Pharmacy aides,39200,-0.7,5100,37680,29820,34980,43640,56010,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+31-9096,Veterinary assistants and laboratory animal caretakers,132100,9.1,23200,38150,30120,35660,45710,49150,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+31-9097,Phlebotomists,143900,6.8,18000,45230,35780,38190,48930,58780,0,Postsecondary nondegree award,None,None,2025
+31-9099,"Healthcare support workers, all other",113900,4.8,14100,48430,34770,39470,59710,71470,0,High school diploma or equivalent,None,None,2025
+33-1011,First-line supervisors of correctional officers,56300,-2.5,3700,77970,52330,59890,103320,127780,0,High school diploma or equivalent,Less than 5 years,None,2025
+33-1012,First-line supervisors of police and detectives,160200,3.3,10600,106040,63350,81860,132620,165110,0,High school diploma or equivalent,Less than 5 years,Moderate-term on-the-job training,2025
+33-1021,First-line supervisors of firefighting and prevention workers,101600,3.7,6600,93530,53430,72140,119500,140010,0,Postsecondary nondegree award,Less than 5 years,Moderate-term on-the-job training,2025
+33-1091,First-line supervisors of security workers,82700,3.7,6800,55940,37300,45030,71950,92260,0,High school diploma or equivalent,Less than 5 years,None,2025
+33-1099,"First-line supervisors of protective service workers, all other",21600,1.9,1700,76400,41110,52400,92890,103420,0,High school diploma or equivalent,Less than 5 years,None,2025
+33-2011,Firefighters,355300,3.7,26800,59280,34910,44490,77250,101040,0,Postsecondary nondegree award,None,Long-term on-the-job training,2025
+33-2021,Fire inspectors and investigators,14700,4.2,1600,75920,46530,58690,95120,118750,0,Postsecondary nondegree award,5 years or more,Moderate-term on-the-job training,2025
+33-2022,Forest fire inspectors and prevention specialists,3000,13.1,400,56870,35420,43760,81500,105460,0,High school diploma or equivalent,Less than 5 years,Moderate-term on-the-job training,2025
+33-3011,Bailiffs,18000,-1.9,1600,56600,32140,43720,74630,96770,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+33-3012,Correctional officers and jailers,397800,-7.4,28400,58940,42760,48640,75850,93220,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+33-3021,Detectives and criminal investigators,120500,0.2,7800,93790,55390,69330,120520,160540,0,High school diploma or equivalent,Less than 5 years,Moderate-term on-the-job training,2025
+33-3031,Fish and game wardens,6200,-5.7,500,74060,50990,61430,89110,100980,0,Bachelor's degree,None,Moderate-term on-the-job training,2025
+33-3041,Parking enforcement workers,9400,-1.1,800,46730,35130,39870,60490,75340,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+33-3051,Police and sheriff's patrol officers,693200,3.5,51500,76210,47510,59290,97600,115120,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+33-3052,Transit and railroad police,4400,3.2,300,90230,57690,68990,119290,125910,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+33-9011,Animal control workers,13800,4.0,1500,45660,33090,37750,57060,68070,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+33-9021,Private detectives and investigators,39500,5.5,3200,51220,36740,40700,73990,97630,0,High school diploma or equivalent,Less than 5 years,Moderate-term on-the-job training,2025
+33-9031,Gambling surveillance officers and gambling investigators,9800,-1.8,1100,43370,32730,36270,49210,61970,0,High school diploma or equivalent,Less than 5 years,Moderate-term on-the-job training,2025
+33-9032,Security guards,1294300,0.9,156000,38020,30210,35210,46200,58840,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+33-9091,Crossing guards and flaggers,94800,3.5,17300,38100,30840,34430,47540,61690,0,No formal educational credential,None,Short-term on-the-job training,2025
+33-9092,"Lifeguards, ski patrol, and other recreational protective service workers",162000,5.5,45400,33580,25780,28880,37520,43970,0,No formal educational credential,None,Short-term on-the-job training,2025
+33-9093,Transportation security screeners,53500,-4.2,4500,66770,44700,57050,72820,78350,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+33-9094,School bus monitors,76700,-1.9,13400,35100,28130,31760,37760,43250,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+33-9099,"Protective service workers, all other",82100,3.0,22600,42540,32470,35420,54910,74590,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+35-1011,Chefs and head cooks,220300,6.6,25200,62470,37900,48440,78750,98560,0,High school diploma or equivalent,5 years or more,None,2025
+35-1012,First-line supervisors of food preparation and serving workers,1236400,5.4,171500,44080,29940,35980,54570,65570,0,High school diploma or equivalent,Less than 5 years,None,2025
+35-2011,"Cooks, fast food",640500,0.6,86400,30890,22580,27260,37260,42910,0,No formal educational credential,None,Short-term on-the-job training,2025
+35-2012,"Cooks, institution and cafeteria",454000,2.8,62900,37450,28480,32440,44800,49670,0,No formal educational credential,None,Short-term on-the-job training,2025
+35-2013,"Cooks, private household",35400,5.1,5000,47940,36090,40630,55450,91130,0,Postsecondary nondegree award,Less than 5 years,None,2025
+35-2014,"Cooks, restaurant",1417500,12.1,218600,37390,28700,34010,44620,47900,0,No formal educational credential,Less than 5 years,Moderate-term on-the-job training,2025
+35-2015,"Cooks, short order",138700,-5.2,17400,35880,23440,30610,42450,46460,0,No formal educational credential,None,Short-term on-the-job training,2025
+35-2019,"Cooks, all other",19700,5.2,2800,37690,27040,32150,43680,51140,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+35-2021,Food preparation workers,908500,-3.0,135700,35320,25810,29950,38550,45340,0,No formal educational credential,None,Short-term on-the-job training,2025
+35-3011,Bartenders,762600,5.0,121200,34340,20110,27400,47570,73770,0,No formal educational credential,None,Short-term on-the-job training,2025
+35-3023,Fast food and counter workers,3855900,5.8,827400,31200,22840,27700,36070,42650,0,No formal educational credential,None,Short-term on-the-job training,2025
+35-3031,Waiters and waitresses,2284400,2.0,423100,35230,18100,27750,47110,64720,0,No formal educational credential,None,Short-term on-the-job training,2025
+35-3041,"Food servers, nonrestaurant",296300,4.5,48800,35360,28030,31190,38500,46120,0,No formal educational credential,None,Short-term on-the-job training,2025
+35-9011,Dining room and cafeteria attendants and bartender helpers,546600,5.3,95300,33980,21300,28330,37250,46570,0,No formal educational credential,None,Short-term on-the-job training,2025
+35-9021,Dishwashers,480400,-1.0,68900,34810,26200,29690,37440,42860,0,No formal educational credential,None,Short-term on-the-job training,2025
+35-9031,"Hosts and hostesses, restaurant, lounge, and coffee shop",444200,3.4,107100,31200,22340,27570,36250,43990,0,No formal educational credential,None,Short-term on-the-job training,2025
+35-9099,"Food preparation and serving related workers, all other",85100,5.5,11800,35840,25470,31200,39880,47550,0,No formal educational credential,None,Short-term on-the-job training,2025
+37-1011,First-line supervisors of housekeeping and janitorial workers,265200,3.2,30800,49100,35520,40100,62600,76430,0,High school diploma or equivalent,Less than 5 years,None,2025
+37-1012,"First-line supervisors of landscaping, lawn service, and groundskeeping workers",243300,4.0,23900,58430,40560,47390,72590,85650,0,High school diploma or equivalent,Less than 5 years,None,2025
+37-2011,"Janitors and cleaners, except maids and housekeeping cleaners",2432600,2.2,321800,36840,28640,32240,44060,50270,0,No formal educational credential,None,Short-term on-the-job training,2025
+37-2012,Maids and housekeeping cleaners,1332100,0.6,175500,35510,27640,30350,39590,48570,0,No formal educational credential,None,Short-term on-the-job training,2025
+37-2019,"Building cleaning workers, all other",18600,2.0,2500,44040,32370,37440,50410,64030,0,No formal educational credential,None,Short-term on-the-job training,2025
+37-2021,Pest control workers,108700,5.5,13700,45250,34680,37440,49600,61890,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+37-3011,Landscaping and groundskeeping workers,1188600,4.7,149500,39150,31150,36190,46830,56730,0,No formal educational credential,None,Short-term on-the-job training,2025
+37-3012,"Pesticide handlers, sprayers, and applicators, vegetation",25700,3.9,3300,46340,35570,39160,51240,61420,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+37-3013,Tree trimmers and pruners,70600,4.2,7900,50960,37940,44840,63900,80310,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+37-3019,"Grounds maintenance workers, all other",14200,3.7,1800,46860,31650,37520,57820,74820,0,No formal educational credential,None,Short-term on-the-job training,2025
+39-1013,First-line supervisors of gambling services workers,27200,3.5,2600,63820,41400,51340,75770,84750,0,High school diploma or equivalent,Less than 5 years,None,2025
+39-1014,"First-line supervisors of entertainment and recreation workers, except gambling services",109300,5.3,10600,48560,34760,39400,62320,79060,0,High school diploma or equivalent,Less than 5 years,None,2025
+39-1022,First-line supervisors of personal service workers,122500,6.3,12000,48590,34010,39050,61100,75330,0,High school diploma or equivalent,Less than 5 years,None,2025
+39-2011,Animal trainers,47800,4.2,6500,39990,29600,33740,53580,75490,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+39-2021,Animal caretakers,365300,12.1,62800,35360,27250,29820,40050,50060,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+39-3011,Gambling dealers,88900,3.4,13300,34320,24040,25810,49180,77090,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+39-3012,Gambling and sports book writers and runners,9600,1.8,1400,34980,22090,28150,44840,48270,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+39-3019,"Gambling service workers, all other",15300,4.2,2300,36310,23160,28390,46330,65470,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+39-3021,Motion picture projectionists,1500,-6.2,300,38270,23390,30040,77730,88310,0,No formal educational credential,None,Short-term on-the-job training,2025
+39-3031,"Ushers, lobby attendants, and ticket takers",124500,0.9,27300,32910,23560,28310,36940,42470,0,No formal educational credential,None,Short-term on-the-job training,2025
+39-3091,Amusement and recreation attendants,408400,3.7,100400,32150,22350,27660,36590,42490,0,No formal educational credential,None,Short-term on-the-job training,2025
+39-3092,Costume attendants,6600,5.9,1700,50400,32150,38610,77680,109520,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+39-3093,"Locker room, coatroom, and dressing room attendants",16000,6.4,4000,36300,26590,31200,43880,54260,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+39-3099,"Entertainment attendants and related workers, all other",7200,4.0,1800,32640,23310,26790,38740,48440,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+39-4011,Embalmers,3900,0.7,700,58780,38310,48010,66130,77570,0,Associate's degree,None,Long-term on-the-job training,2025
+39-4012,Crematory operators,3000,3.1,500,43650,33270,37020,50380,62460,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+39-4021,Funeral attendants,31300,2.6,5400,35680,28070,30380,42870,48460,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+39-4031,"Morticians, undertakers, and funeral arrangers",26700,3.0,3000,55010,33350,42430,72010,88620,0,Associate's degree,None,Long-term on-the-job training,2025
+39-5011,Barbers,75800,3.3,6900,38210,28600,31570,58960,76460,0,Postsecondary nondegree award,None,None,2025
+39-5012,"Hairdressers, hairstylists, and cosmetologists",595000,7.7,73400,35790,27040,30120,48830,71190,0,Postsecondary nondegree award,None,None,2025
+39-5091,"Makeup artists, theatrical and performance",4300,6.1,600,97150,23360,34530,143230,167470,0,Postsecondary nondegree award,None,None,2025
+39-5092,Manicurists and pedicurists,201800,9.2,21900,35760,28920,34010,41650,50140,0,Postsecondary nondegree award,None,None,2025
+39-5093,Shampooers,15400,5.6,2200,32600,23110,28550,35550,38240,0,No formal educational credential,None,Short-term on-the-job training,2025
+39-5094,Skincare specialists,104200,8.8,14200,45330,29580,36040,59700,82050,0,Postsecondary nondegree award,None,None,2025
+39-6011,Baggage porters and bellhops,29200,-3.0,3800,37080,27040,31200,44130,51600,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+39-6012,Concierges,50200,2.6,6900,38950,31620,35660,47350,57570,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+39-7010,Tour and travel guides,62200,6.3,11900,38120,28520,32910,47700,60930,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+39-9011,Childcare workers,1010300,-2.0,150300,34980,24260,29360,38570,46010,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+39-9031,Exercise trainers and group fitness instructors,388400,7.3,68000,47160,28800,35280,61730,83100,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+39-9032,Recreation workers,346900,4.3,67000,36560,27600,31780,43470,50410,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+39-9041,Residential advisors,94100,3.5,16500,42240,29870,35510,49920,61060,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+39-9099,"Personal care and service workers, all other",94600,5.9,14400,41600,27480,34180,42710,48910,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+41-1011,First-line supervisors of retail sales workers,1419800,-3.7,113500,48520,33120,38590,62130,77080,0,High school diploma or equivalent,Less than 5 years,None,2025
+41-1012,First-line supervisors of non-retail sales workers,311900,0.5,21700,87520,50320,63940,122050,164070,0,High school diploma or equivalent,Less than 5 years,None,2025
+41-2011,Cashiers,3106300,-6.5,521300,32880,24530,28720,36330,40410,0,No formal educational credential,None,Short-term on-the-job training,2025
+41-2012,Gambling change persons and booth cashiers,22000,-1.9,3900,36220,24460,29630,41530,60330,0,No formal educational credential,None,Short-term on-the-job training,2025
+41-2021,Counter and rental clerks,409400,3.0,46100,41300,29800,35630,50190,65370,0,No formal educational credential,None,Short-term on-the-job training,2025
+41-2022,Parts salespersons,273300,3.0,30000,38630,28240,33110,49850,62890,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+41-2031,Retail salespersons,3998100,-0.3,520600,35410,27210,29900,38670,47890,0,No formal educational credential,None,Short-term on-the-job training,2025
+41-3011,Advertising sales agents,99300,-7.2,7800,64820,35240,47020,99990,146010,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+41-3021,Insurance sales agents,572600,3.3,43100,62280,37330,46870,96950,138140,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+41-3031,"Securities, commodities, and financial services sales agents",531000,1.4,35100,78660,48040,56540,129950,212880,0,Bachelor's degree,None,Moderate-term on-the-job training,2025
+41-3041,Travel agents,61500,0.2,5900,50160,34610,41950,63060,76660,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+41-3091,"Sales representatives of services, except advertising, insurance, financial services, and travel",1272700,2.7,115700,69990,37980,47670,100480,148840,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+41-4011,"Sales representatives, wholesale and manufacturing, technical and scientific products",292000,1.2,23600,104920,52600,75030,158160,200440,0,Bachelor's degree,None,Moderate-term on-the-job training,2025
+41-4012,"Sales representatives, wholesale and manufacturing, except technical and scientific products",1279400,-0.9,99800,72080,39090,50470,99640,137550,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+41-9011,Demonstrators and product promoters,70400,0.2,11400,39320,31200,35160,53640,63850,0,No formal educational credential,None,Short-term on-the-job training,2025
+41-9012,Models,4200,-2.1,700,48470,34190,35710,99320,131470,0,No formal educational credential,None,None,2025
+41-9021,Real estate brokers,103500,0.8,7800,73220,37110,46480,103360,143300,0,High school diploma or equivalent,Less than 5 years,None,2025
+41-9022,Real estate sales agents,427000,1.7,32600,52830,32970,40040,82020,123590,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+41-9031,Sales engineers,51600,2.8,3800,124900,73870,92890,161230,195270,0,Bachelor's degree,None,Moderate-term on-the-job training,2025
+41-9041,Telemarketers,60900,-21.4,5800,35450,27040,29640,40230,50350,0,No formal educational credential,None,Short-term on-the-job training,2025
+41-9091,"Door-to-door sales workers, news and street vendors, and related workers",50900,-10.4,4800,41380,32010,36470,47390,51470,0,No formal educational credential,None,Short-term on-the-job training,2025
+41-9099,"Sales and related workers, all other",115300,1.1,13100,48280,29720,36860,70650,97910,0,High school diploma or equivalent,None,None,2025
+43-1011,First-line supervisors of office and administrative support workers,1506100,0.1,127400,69500,45610,55950,85090,104710,0,High school diploma or equivalent,Less than 5 years,None,2025
+43-2011,"Switchboard operators, including answering service",35400,-26.0,3100,38630,29990,34820,46530,59470,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-2021,Telephone operators,3500,-27.6,200,41740,31510,36920,51510,62950,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-2099,"Communications equipment operators, all other",1200,1.0,100,54680,38900,46460,78470,94640,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-3011,Bill and account collectors,160200,-10.4,11200,47030,34400,39010,56740,65580,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+43-3021,Billing and posting clerks,418000,-0.1,37000,48500,37290,42840,58290,67710,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+43-3031,"Bookkeeping, accounting, and auditing clerks",1532400,-5.6,144100,50670,36000,43520,61470,74550,0,"Some college, no degree",None,Moderate-term on-the-job training,2025
+43-3041,Gambling cage workers,15000,-3.1,1200,37580,29100,34510,44680,49430,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-3051,Payroll and timekeeping clerks,159600,-15.9,11400,58260,39500,47990,69600,81350,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+43-3061,Procurement clerks,56900,-8.1,3700,50580,38040,43420,60080,68620,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+43-3071,Tellers,339200,-13.2,26800,43030,34360,37040,46580,49680,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-3099,"Financial clerks, all other",38500,0.0,3400,53830,40360,47510,62310,76290,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-4011,Brokerage clerks,36900,-7.6,3400,65750,50260,58620,79800,102010,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+43-4021,Correspondence clerks,4800,-5.6,500,46800,33300,38610,56090,64510,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-4031,"Court, municipal, and license clerks",187000,3.4,17100,48700,36300,40810,60840,73820,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+43-4041,"Credit authorizers, checkers, and clerks",12200,-7.4,900,50080,30260,40520,60860,72700,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+43-4051,Customer service representatives,2666000,-5.3,289500,44770,31750,36870,51780,63590,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-4061,"Eligibility interviewers, government programs",162800,1.6,12700,54210,38900,45910,63610,74690,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+43-4071,File clerks,76200,-15.8,5600,43600,31200,36420,51770,63490,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-4081,"Hotel, motel, and resort desk clerks",264600,1.8,35500,35070,27120,29810,38100,45470,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-4111,"Interviewers, except eligibility and loan",153600,-10.4,13200,45920,33900,38330,53090,62810,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-4121,"Library assistants, clerical",89500,-6.4,12300,36910,27730,31820,45620,55310,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-4131,Loan interviewers and clerks,169100,-2.4,10500,50020,37330,45120,60600,69770,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-4141,New accounts clerks,37900,-6.5,2300,47670,38180,43920,55100,60910,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+43-4151,Order clerks,78900,-17.5,6300,46170,35530,39660,54310,63530,0,"Some college, no degree",None,Short-term on-the-job training,2025
+43-4161,"Human resources assistants, except payroll and timekeeping",96500,-6.2,7900,50610,37340,44030,59800,68280,0,Associate's degree,None,None,2025
+43-4171,Receptionists and information clerks,947500,-1.7,105100,38010,28760,33960,45130,49950,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-4181,Reservation and transportation ticket agents and travel clerks,120100,2.5,11800,44390,32140,37850,59640,78150,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-4199,"Information and record clerks, all other",143100,0.8,15000,49500,33870,40910,59970,71420,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-5011,Cargo and freight agents,100300,6.2,9000,52260,38340,45710,63390,79810,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-5021,Couriers and messengers,228900,8.0,23800,39200,31550,36070,45280,50330,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-5031,Public safety telecommunicators,105600,3.7,9000,53040,37320,45210,64260,79830,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+43-5032,"Dispatchers, except police, fire, and ambulance",203500,-0.7,16000,50340,36030,42750,62450,78140,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+43-5041,"Meter readers, utilities",19700,-10.5,1400,48150,34720,39410,65750,85930,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-5051,Postal service clerks,70900,-0.3,5300,62130,42600,56740,70890,75030,0,No formal educational credential,None,Short-term on-the-job training,2025
+43-5052,Postal service mail carriers,316400,-0.3,19600,60550,42390,48940,81000,81040,0,No formal educational credential,None,Short-term on-the-job training,2025
+43-5053,"Postal service mail sorters, processors, and processing machine operators",101200,-5.3,7300,58470,45530,48880,75030,75280,0,No formal educational credential,None,Short-term on-the-job training,2025
+43-5061,"Production, planning, and expediting clerks",392100,-1.3,32600,59650,40080,47820,75000,86000,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+43-5071,"Shipping, receiving, and inventory clerks",827700,-7.6,61300,45260,34650,38200,51570,62190,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-5111,"Weighers, measurers, checkers, and samplers, recordkeeping",53600,-4.8,4700,46380,35290,39180,54850,60910,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-6011,Executive secretaries and executive administrative assistants,489300,0.0,43300,76590,50560,61390,94390,109850,0,High school diploma or equivalent,Less than 5 years,None,2025
+43-6012,Legal secretaries and administrative assistants,157600,-5.2,18100,55570,36500,44450,71970,91730,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+43-6013,Medical secretaries and administrative assistants,979000,4.8,89200,45930,35930,38570,50580,60530,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+43-6014,"Secretaries and administrative assistants, except legal, medical, and executive",1889800,-6.0,163900,47540,33280,38830,58000,66350,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-9021,Data entry keyers,131800,-25.5,7700,41340,31200,35760,48410,58790,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-9022,Word processors and typists,40400,-34.4,1900,49280,36810,40800,57670,65150,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-9031,Desktop publishers,4600,-14.5,300,55290,35680,43730,73840,96170,0,Associate's degree,None,Short-term on-the-job training,2025
+43-9041,Insurance claims and policy processing clerks,239100,-1.9,17500,49230,37560,44270,60490,73590,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+43-9051,"Mail clerks and mail machine operators, except postal service",57800,-7.2,4700,39280,30780,35470,46450,54820,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-9061,"Office clerks, general",2600000,-6.0,249000,45010,30310,36350,54300,64680,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-9071,"Office machine operators, except computer",25800,-14.9,2100,40960,31750,36090,47910,57960,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+43-9081,Proofreaders and copy markers,8500,-0.9,1100,51120,34510,41170,62390,79290,0,Bachelor's degree,None,None,2025
+43-9111,Statistical assistants,5100,-1.8,500,50330,35990,42840,63950,81990,0,Bachelor's degree,None,None,2025
+43-9199,"Office and administrative support workers, all other",231100,-7.3,19100,45670,31090,34320,58460,71940,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+45-1011,"First-line supervisors of farming, fishing, and forestry workers",57600,3.8,7200,59320,38990,46670,75290,91770,0,High school diploma or equivalent,Less than 5 years,None,2025
+45-2011,Agricultural inspectors,17800,2.3,2500,49940,37020,42330,64500,79580,0,Bachelor's degree,None,Moderate-term on-the-job training,2025
+45-2021,Animal breeders,6900,3.0,1000,51130,38480,44320,62080,90550,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+45-2041,"Graders and sorters, agricultural products",45400,-3.4,5800,35730,29580,34320,38260,44490,0,No formal educational credential,None,Short-term on-the-job training,2025
+45-2091,Agricultural equipment operators,66900,8.6,10100,41730,33500,36810,48100,58650,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+45-2092,"Farmworkers and laborers, crop, nursery, and greenhouse",546800,-2.4,72500,35660,32900,34320,38840,45690,0,No formal educational credential,None,Short-term on-the-job training,2025
+45-2093,"Farmworkers, farm, ranch, and aquacultural animals",202100,-3.2,26600,36670,27360,31020,45700,54080,0,No formal educational credential,None,Short-term on-the-job training,2025
+45-2099,"Agricultural workers, all other",9300,3.8,1300,39850,27760,33140,53290,76940,0,No formal educational credential,None,Short-term on-the-job training,2025
+45-3031,Fishing and hunting workers,28200,-4.2,3300,,,,,,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+45-4011,Forest and conservation workers,14700,-1.5,2200,43680,33780,37440,45760,57220,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+45-4021,Fallers,4300,-9.9,500,52100,35180,41360,63390,82360,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+45-4022,Logging equipment operators,29300,-3.8,3700,49740,35170,43970,61050,74300,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+45-4023,Log graders and scalers,4400,-2.2,600,46330,34950,37780,56250,62400,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+45-4029,"Logging workers, all other",2400,-7.6,300,50840,36380,41900,61450,69350,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+47-1011,First-line supervisors of construction trades and extraction workers,913300,5.0,67000,79920,53280,63400,101460,128260,0,High school diploma or equivalent,5 years or more,None,2025
+47-2011,Boilermakers,10200,-1.8,700,76410,50490,64760,95430,110370,0,High school diploma or equivalent,None,Apprenticeship,2025
+47-2021,Brickmasons and blockmasons,62400,1.1,4100,62120,44820,51110,79350,100010,0,High school diploma or equivalent,None,Apprenticeship,2025
+47-2022,Stonemasons,9300,-5.4,500,57390,39300,45450,71630,86180,0,High school diploma or equivalent,None,Apprenticeship,2025
+47-2031,Carpenters,889700,3.9,62800,60580,40410,48510,76830,99910,0,High school diploma or equivalent,None,Apprenticeship,2025
+47-2041,Carpet installers,17400,-16.4,700,50340,35450,41970,66320,82140,0,No formal educational credential,None,Short-term on-the-job training,2025
+47-2042,"Floor layers, except carpet, wood, and hard tiles",29800,9.0,2200,56460,37600,45660,73840,96700,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+47-2043,Floor sanders and finishers,4700,1.4,300,50440,37070,41600,59620,70340,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+47-2044,Tile and stone setters,45200,9.8,3300,55690,37140,45200,70220,86110,0,No formal educational credential,None,Long-term on-the-job training,2025
+47-2051,Cement masons and concrete finishers,204800,1.6,13600,57020,39190,47010,66870,85480,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+47-2053,Terrazzo workers and finishers,1200,-13.0,100,76170,46090,54830,114780,126130,0,High school diploma or equivalent,None,Apprenticeship,2025
+47-2061,Construction laborers,1489300,7.3,120000,47120,35090,38620,59740,78090,0,No formal educational credential,None,Short-term on-the-job training,2025
+47-2071,"Paving, surfacing, and tamping equipment operators",42300,-0.9,3100,53340,38230,45610,64720,92230,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+47-2072,Pile driver operators,2300,-5.7,200,73300,48790,58510,106430,124600,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+47-2073,Operating engineers and other construction equipment operators,489500,4.6,39200,59850,42190,48680,77170,101090,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+47-2081,Drywall and ceiling tile installers,102200,2.5,6600,58930,38460,47440,74230,102010,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+47-2082,Tapers,15800,-1.6,900,68270,43670,52730,88540,107110,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+47-2111,Electricians,821000,9.2,72700,63190,42640,49430,83940,108510,0,High school diploma or equivalent,None,Apprenticeship,2025
+47-2121,Glaziers,59200,1.9,3900,57080,37300,46320,66610,89790,0,High school diploma or equivalent,None,Apprenticeship,2025
+47-2131,"Insulation workers, floor, ceiling, and wall",45100,2.4,3000,49120,37030,43200,60980,78190,0,No formal educational credential,None,Short-term on-the-job training,2025
+47-2132,"Insulation workers, mechanical",26700,5.1,1800,58340,42470,48100,77360,100220,0,High school diploma or equivalent,None,Apprenticeship,2025
+47-2141,"Painters, construction and maintenance",326900,3.0,24900,49400,37440,44640,61660,78810,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+47-2142,Paperhangers,2300,4.3,200,52140,36020,44890,60180,69050,0,No formal educational credential,None,Long-term on-the-job training,2025
+47-2151,Pipelayers,33200,-3.1,2100,49000,37730,43980,61400,80170,0,No formal educational credential,None,Short-term on-the-job training,2025
+47-2152,"Plumbers, pipefitters, and steamfitters",510600,6.8,42000,63800,44150,50190,85110,108420,0,High school diploma or equivalent,None,Apprenticeship,2025
+47-2161,Plasterers and stucco masons,22900,2.8,1500,57660,39560,47970,71310,96710,0,No formal educational credential,None,Long-term on-the-job training,2025
+47-2171,Reinforcing iron and rebar workers,16600,-5.3,1000,58970,43310,47990,77320,104540,0,High school diploma or equivalent,None,Apprenticeship,2025
+47-2181,Roofers,166900,5.3,12000,55440,37460,46260,65390,81720,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+47-2211,Sheet metal workers,131100,2.5,9800,61800,38630,47830,81610,105650,0,High school diploma or equivalent,None,Apprenticeship,2025
+47-2221,Structural iron and steel workers,68300,3.1,5900,62780,44580,49880,82660,108260,0,High school diploma or equivalent,None,Apprenticeship,2025
+47-2231,Solar photovoltaic installers,31100,36.5,4200,53140,41600,46700,62870,79970,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+47-3011,"Helpers--brickmasons, blockmasons, stonemasons, and tile and marble setters",14100,-11.7,1100,47550,36230,40100,57980,70080,0,No formal educational credential,None,Short-term on-the-job training,2025
+47-3012,Helpers--carpenters,21900,-1.7,2000,43780,31660,36730,49400,57670,0,No formal educational credential,None,Short-term on-the-job training,2025
+47-3013,Helpers--electricians,65000,0.6,6100,42670,33020,36830,48470,58340,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+47-3014,"Helpers--painters, paperhangers, plasterers, and stucco masons",7600,1.5,700,40470,31200,36830,49090,52000,0,No formal educational credential,None,Short-term on-the-job training,2025
+47-3015,"Helpers--pipelayers, plumbers, pipefitters, and steamfitters",45300,2.4,4400,42360,33590,36940,47720,57780,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+47-3016,Helpers--roofers,6100,-0.1,600,44160,30140,37030,48970,62400,0,No formal educational credential,None,Short-term on-the-job training,2025
+47-3019,"Helpers, construction trades, all other",25200,-1.0,2300,42670,32900,37030,48880,60080,0,No formal educational credential,None,Short-term on-the-job training,2025
+47-4011,Construction and building inspectors,153900,0.0,14800,74690,47140,58860,94710,114200,0,High school diploma or equivalent,5 years or more,Moderate-term on-the-job training,2025
+47-4021,Elevator and escalator installers and repairers,24700,5.7,1900,109910,59270,79290,135720,158890,0,High school diploma or equivalent,None,Apprenticeship,2025
+47-4031,Fence erectors,30600,5.6,2500,47980,35810,40400,58610,70010,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+47-4041,Hazardous materials removal workers,52700,1.5,4300,49450,38460,44720,61530,82410,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+47-4051,Highway maintenance workers,161800,3.4,11800,50260,36230,43500,61040,71970,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+47-4061,Rail-track laying and maintenance equipment operators,17400,1.5,1200,70070,45640,51280,81670,87420,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+47-4071,Septic tank servicers and sewer pipe cleaners,31900,7.8,2800,49880,37040,43530,61060,73490,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+47-4090,Miscellaneous construction and related workers,29500,3.9,2400,49910,36510,42810,62440,78700,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+47-5011,"Derrick operators, oil and gas",10700,1.6,900,58620,43380,49880,71610,81800,0,No formal educational credential,Less than 5 years,Short-term on-the-job training,2025
+47-5012,"Rotary drill operators, oil and gas",12700,0.8,1100,67890,47010,53810,81360,101860,0,No formal educational credential,Less than 5 years,Moderate-term on-the-job training,2025
+47-5013,"Service unit operators, oil and gas",43800,1.1,3800,58160,38940,47480,73230,97560,0,No formal educational credential,Less than 5 years,Moderate-term on-the-job training,2025
+47-5022,"Excavating and loading machine and dragline operators, surface mining",34700,1.0,2400,57430,41600,47890,65730,82400,0,High school diploma or equivalent,Less than 5 years,Moderate-term on-the-job training,2025
+47-5023,"Earth drillers, except oil and gas",19500,3.6,1400,60190,44460,49900,72450,83800,0,High school diploma or equivalent,Less than 5 years,Long-term on-the-job training,2025
+47-5032,"Explosives workers, ordnance handling experts, and blasters",5200,0.0,400,61390,40480,49630,80370,99360,0,High school diploma or equivalent,Less than 5 years,Long-term on-the-job training,2025
+47-5041,Continuous mining machine operators,14000,3.2,1400,61810,46770,51610,77570,86210,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+47-5043,"Roof bolters, mining",2200,-18.9,100,78540,63750,71390,81860,92830,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+47-5044,"Loading and moving machine operators, underground mining",5900,-15.8,400,74500,52030,61410,79150,87730,0,No formal educational credential,None,Short-term on-the-job training,2025
+47-5049,"Underground mining machine operators, all other",3200,-1.0,300,70130,49020,51670,83120,85010,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+47-5051,"Rock splitters, quarry",3500,5.8,400,48740,37340,42670,60030,67710,0,No formal educational credential,None,Short-term on-the-job training,2025
+47-5071,"Roustabouts, oil and gas",45500,3.6,4100,46960,36420,38850,58120,64530,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+47-5081,Helpers--extraction workers,7100,1.7,700,47730,36960,41430,57920,68020,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+47-5099,"Extraction workers, all other",5900,3.4,600,57010,37530,44370,65380,82160,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+49-1011,"First-line supervisors of mechanics, installers, and repairers",629000,4.1,48900,79860,49600,62690,101360,126790,0,High school diploma or equivalent,Less than 5 years,None,2025
+49-2011,"Computer, automated teller, and office machine repairers",72100,-3.0,6100,47810,35910,38900,59870,71730,0,"Some college, no degree",None,Short-term on-the-job training,2025
+49-2021,"Radio, cellular, and tower equipment installers and repairers",11300,1.2,1000,63520,44460,50580,82370,103990,0,Associate's degree,None,Moderate-term on-the-job training,2025
+49-2022,"Telecommunications equipment installers and repairers, except line installers",143100,-3.3,11300,63890,44240,51830,81690,96730,0,Postsecondary nondegree award,None,Moderate-term on-the-job training,2025
+49-2091,Avionics technicians,19800,9.4,1700,82280,49410,63900,99110,113680,0,Postsecondary nondegree award,None,None,2025
+49-2092,"Electric motor, power tool, and related repairers",16100,4.4,1400,56210,37100,45190,69090,85200,0,High school diploma or equivalent,Less than 5 years,Moderate-term on-the-job training,2025
+49-2093,"Electrical and electronics installers and repairers, transportation equipment",6600,5.4,500,84890,50750,63560,98850,116810,0,Postsecondary nondegree award,None,Moderate-term on-the-job training,2025
+49-2094,"Electrical and electronics repairers, commercial and industrial equipment",65500,0.3,4700,74090,46840,60040,88710,105590,0,Postsecondary nondegree award,None,Long-term on-the-job training,2025
+49-2095,"Electrical and electronics repairers, powerhouse, substation, and relay",20900,9.7,1800,103020,65730,81860,118870,129920,0,Postsecondary nondegree award,Less than 5 years,Moderate-term on-the-job training,2025
+49-2096,"Electronic equipment installers and repairers, motor vehicles",8600,-14.5,400,48420,35590,43310,58500,70170,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+49-2097,Audiovisual equipment installers and repairers,22400,4.8,2200,52600,36760,44490,67300,84190,0,Postsecondary nondegree award,None,Short-term on-the-job training,2025
+49-2098,Security and fire alarm systems installers,86300,6.8,8500,60070,38800,47820,73690,81150,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+49-3011,Aircraft mechanics and service technicians,140000,5.4,11400,79870,48780,62630,99130,128890,0,Postsecondary nondegree award,None,None,2025
+49-3021,Automotive body and related repairers,163200,3.7,12600,54890,36910,45750,69200,87940,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+49-3022,Automotive glass installers and repairers,22600,5.7,1300,47630,35390,40110,59550,70650,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+49-3023,Automotive service technicians and mechanics,825800,5.0,66200,50620,34660,38900,70430,81790,0,Postsecondary nondegree award,None,Short-term on-the-job training,2025
+49-3031,Bus and truck mechanics and diesel engine specialists,316000,3.6,24400,61770,44530,50540,75470,88740,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+49-3041,Farm equipment mechanics and service technicians,41900,10.7,3700,56550,37470,46450,65580,78740,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+49-3042,"Mobile heavy equipment mechanics, except engines",180300,6.7,15000,65510,46820,56970,79270,94460,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+49-3043,Rail car repairers,20100,2.6,1600,67530,46800,54520,84570,95100,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+49-3051,Motorboat mechanics and service technicians,25000,4.9,2600,57550,36950,46750,66620,79330,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+49-3052,Motorcycle mechanics,14200,2.1,1400,48580,34770,39550,61510,74400,0,Postsecondary nondegree award,None,Short-term on-the-job training,2025
+49-3053,Outdoor power equipment and other small engine mechanics,38300,2.3,3800,47880,34670,40670,58560,67260,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+49-3091,Bicycle repairers,12200,-5.7,1200,42780,31220,36360,48020,55000,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+49-3092,Recreational vehicle service technicians,17500,9.7,2200,52000,36120,44920,63890,77960,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+49-3093,Tire repairers and changers,112200,3.4,12900,37710,30010,34690,45300,50230,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+49-9011,Mechanical door repairers,28400,6.4,2100,55720,38490,46610,65630,78260,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+49-9012,"Control and valve installers and repairers, except mechanical door",50400,4.3,3600,74340,45910,54950,97120,112500,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+49-9021,"Heating, air conditioning, and refrigeration mechanics and installers",440900,10.9,40600,61010,40050,48360,77060,95210,0,Postsecondary nondegree award,None,Long-term on-the-job training,2025
+49-9031,Home appliance repairers,40500,1.9,2800,50990,36190,43780,63390,80660,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+49-9041,Industrial machinery mechanics,446900,17.8,44400,64520,46120,55010,78780,95170,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+49-9043,"Maintenance workers, machinery",59700,-1.9,4400,60850,42000,48920,75200,88550,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+49-9044,Millwrights,40700,0.9,3200,65700,46290,56390,81500,93600,0,High school diploma or equivalent,None,Apprenticeship,2025
+49-9045,"Refractory materials repairers, except brickmasons",1100,-13.7,100,61290,40590,50050,75000,86510,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+49-9051,Electrical power-line installers and repairers,131900,10.3,10900,95320,51470,67270,109740,128690,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+49-9052,Telecommunications line installers and repairers,103400,-3.4,8000,74330,45310,54310,95850,103680,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+49-9061,Camera and photographic equipment repairers,1800,-15.5,100,52720,34320,41630,66070,83940,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+49-9062,Medical equipment repairers,71800,12.6,8200,61660,38490,47470,78500,98280,0,Associate's degree,None,Moderate-term on-the-job training,2025
+49-9063,Musical instrument repairers and tuners,6000,1.9,600,46420,31220,37670,58430,71600,0,High school diploma or equivalent,None,Apprenticeship,2025
+49-9064,Watch and clock repairers,1400,-0.3,100,67230,34240,47650,91490,109990,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+49-9069,"Precision instrument and equipment repairers, all other",10200,2.5,1000,68990,40140,51070,84390,102990,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+49-9071,"Maintenance and repair workers, general",1621800,4.2,148700,49590,35350,40840,62620,77180,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+49-9081,Wind turbine service technicians,11800,29.5,1500,64120,49230,58840,78010,92460,0,Postsecondary nondegree award,None,Long-term on-the-job training,2025
+49-9091,"Coin, vending, and amusement machine servicers and repairers",34700,-3.4,3800,47450,34320,39760,58110,66370,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+49-9092,Commercial divers,4000,4.8,400,72990,43330,54810,101550,157790,0,Postsecondary nondegree award,None,Moderate-term on-the-job training,2025
+49-9094,Locksmiths and safe repairers,18700,-11.7,1200,51320,35530,43160,64560,79400,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+49-9095,Manufactured building and mobile home installers,3500,5.8,300,45990,27120,35800,51970,60810,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+49-9096,Riggers,22500,3.9,1700,62640,40680,48210,80180,97850,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+49-9097,Signal and track switch repairers,8700,1.8,800,92460,62610,79720,99320,119550,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+49-9098,"Helpers--installation, maintenance, and repair workers",97100,5.3,13600,39630,29310,34910,46890,55890,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+49-9099,"Installation, maintenance, and repair workers, all other",205200,2.6,18300,49230,36080,42170,61900,77040,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-1011,First-line supervisors of production and operating workers,679900,1.8,61000,74450,47130,58630,91680,108750,0,High school diploma or equivalent,Less than 5 years,None,2025
+51-2011,"Aircraft structure, surfaces, rigging, and systems assemblers",34400,-5.6,3100,65380,47310,58600,83410,107500,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-2021,"Coil winders, tapers, and finishers",12900,-4.0,1200,48220,37540,42050,58770,63300,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-2028,"Electrical, electronic, and electromechanical assemblers, except coil winders, tapers, and finishers",246300,5.0,25900,45850,35350,38380,51670,62950,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-2031,Engine and other machine assemblers,33500,-17.0,2100,53710,38500,45230,74920,77750,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-2041,Structural metal fabricators and fitters,52300,-6.2,4800,51330,37960,45610,61250,72280,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-2051,Fiberglass laminators and fabricators,16300,4.6,1700,46880,36910,39430,54490,63760,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-2061,Timing device assemblers and adjusters,200,-6.1,0,62620,27880,29040,72740,78270,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-2090,Miscellaneous assemblers and fabricators,1403500,1.1,138700,44650,33280,37380,51200,64880,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-3011,Bakers,262400,5.5,36500,37160,28120,32660,44360,49020,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+51-3021,Butchers and meat cutters,138400,2.4,15100,40140,29460,35510,48050,58110,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+51-3022,"Meat, poultry, and fish cutters and trimmers",149800,5.7,17000,38300,29980,35350,44170,48150,0,No formal educational credential,None,Short-term on-the-job training,2025
+51-3023,Slaughterers and meat packers,71200,2.0,7700,40130,33340,36150,46870,51090,0,No formal educational credential,None,Short-term on-the-job training,2025
+51-3091,"Food and tobacco roasting, baking, and drying machine operators and tenders",21600,0.4,2500,44810,33250,37540,50680,62680,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+51-3092,Food batchmakers,176800,6.5,23100,42290,31990,36350,49670,58940,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-3093,Food cooking machine operators and tenders,31200,-0.3,3700,41590,31680,36190,47380,54410,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-3099,"Food processing workers, all other",67400,5.5,7400,39680,32210,36410,44130,47950,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+51-4021,"Extruding and drawing machine setters, operators, and tenders, metal and plastic",60900,0.7,5400,47720,36700,40450,56840,63710,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-4022,"Forging machine setters, operators, and tenders, metal and plastic",8900,-17.2,600,49030,36800,42440,60130,68720,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-4023,"Rolling machine setters, operators, and tenders, metal and plastic",25300,-8.3,1900,50140,37690,44020,61880,70310,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-4031,"Cutting, punching, and press machine setters, operators, and tenders, metal and plastic",171000,-10.5,13200,46330,35760,38870,55410,65510,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-4032,"Drilling and boring machine tool setters, operators, and tenders, metal and plastic",4700,-9.5,400,49080,36300,41710,57940,68410,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-4033,"Grinding, lapping, polishing, and buffing machine tool setters, operators, and tenders, metal and plastic",68500,-10.8,4500,46550,36110,39390,54290,62600,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-4034,"Lathe and turning machine tool setters, operators, and tenders, metal and plastic",16700,-11.3,1400,50620,36670,43250,60700,69700,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-4035,"Milling and planing machine setters, operators, and tenders, metal and plastic",12400,-13.2,1000,52800,37840,45210,64900,81030,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-4041,Machinists,288300,1.0,26100,58750,39200,47570,67700,80010,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+51-4051,Metal-refining furnace operators and tenders,16800,-2.9,1400,54430,39200,46080,62810,74470,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-4052,"Pourers and casters, metal",4600,-5.0,400,51810,38480,45190,61700,72040,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-4061,"Model makers, metal and plastic",2600,-17.3,200,63340,39760,47360,86740,99010,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-4062,"Patternmakers, metal and plastic",1500,-22.8,100,58000,42460,49070,69960,82590,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-4071,Foundry mold and coremakers,12700,-23.0,800,48110,37160,41870,57350,62640,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-4072,"Molding, coremaking, and casting machine setters, operators, and tenders, metal and plastic",150000,-3.4,13800,44350,34170,37270,51020,61600,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-4081,"Multiple machine tool setters, operators, and tenders, metal and plastic",127100,0.6,11600,47180,35780,39420,57800,74450,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-4111,Tool and die makers,56700,-9.2,4300,64050,44680,51490,78770,92680,0,Postsecondary nondegree award,None,Long-term on-the-job training,2025
+51-4121,"Welders, cutters, solderers, and brazers",437700,2.4,40300,53750,39240,46790,63010,77530,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-4122,"Welding, soldering, and brazing machine setters, operators, and tenders",32900,-8.9,2500,47920,36860,40560,57390,66540,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-4191,"Heat treating equipment setters, operators, and tenders, metal and plastic",14400,-9.5,1100,48750,35180,40660,58400,66350,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-4192,"Layout workers, metal and plastic",6200,-3.4,500,63870,39980,50910,79470,93860,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-4193,"Plating machine setters, operators, and tenders, metal and plastic",33300,-9.7,2500,43960,33790,37260,49600,60370,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-4194,"Tool grinders, filers, and sharpeners",5800,-6.8,500,50060,35350,40800,62150,77170,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-4199,"Metal workers and plastic workers, all other",16300,-7.1,1300,45950,35350,39190,54100,65510,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-5111,Prepress technicians and workers,24700,-15.3,2100,48690,35810,40930,58580,66080,0,Postsecondary nondegree award,None,None,2025
+51-5112,Printing press operators,144000,-8.7,12100,45780,33330,37390,55740,63520,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-5113,Print binding and finishing workers,32300,-17.5,2300,42290,32220,36910,49130,59150,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-6011,Laundry and dry-cleaning workers,204900,4.3,28200,34890,27440,30360,37560,43190,0,No formal educational credential,None,Short-term on-the-job training,2025
+51-6021,"Pressers, textile, garment, and related materials",26300,-15.7,2200,35060,27180,29870,37940,43050,0,No formal educational credential,None,Short-term on-the-job training,2025
+51-6031,Sewing machine operators,117200,-15.1,9800,36670,27860,31960,42830,47840,0,No formal educational credential,None,Short-term on-the-job training,2025
+51-6041,Shoe and leather workers and repairers,10300,-6.5,1000,37800,28210,31270,45670,52550,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-6042,Shoe machine operators and tenders,4600,-6.9,400,35650,26560,29090,43090,47700,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+51-6051,"Sewers, hand",5300,-12.0,600,36480,27680,33330,40720,47570,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+51-6052,"Tailors, dressmakers, and custom sewers",33200,-8.8,3700,41640,29920,35230,50200,63670,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+51-6061,Textile bleaching and dyeing machine operators and tenders,5700,-12.5,600,38180,30300,35680,45280,48100,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+51-6062,"Textile cutting machine setters, operators, and tenders",9400,-13.6,900,38760,28650,34230,45220,49420,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-6063,"Textile knitting and weaving machine setters, operators, and tenders",13900,-13.7,1300,39530,29960,36390,45220,49130,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+51-6064,"Textile winding, twisting, and drawing out machine setters, operators, and tenders",23500,-10.3,2400,38670,31790,36420,42940,49420,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-6091,"Extruding and forming machine setters, operators, and tenders, synthetic and glass fibers",13500,-3.3,1100,46350,35890,39360,57280,63910,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-6092,Fabric and apparel patternmakers,3000,-15.0,200,62750,33790,42620,93930,123540,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-6093,Upholsterers,22700,-2.3,1700,46340,31690,37340,54580,63770,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-6099,"Textile, apparel, and furnishings workers, all other",14100,-13.4,900,37280,31270,34320,44620,52730,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+51-7011,Cabinetmakers and bench carpenters,81800,-2.9,6900,46680,35650,38830,55760,63720,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-7021,Furniture finishers,15900,-3.5,1500,44540,32160,37670,49730,61020,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+51-7031,"Model makers, wood",700,-3.3,100,56550,34800,37660,87150,98050,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-7032,"Patternmakers, wood",600,-2.0,100,49630,37600,41170,59350,83780,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-7041,"Sawing machine setters, operators, and tenders, wood",41200,-1.0,4500,42770,30890,36510,48620,58170,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-7042,"Woodworking machine setters, operators, and tenders, except sawing",60900,-2.5,5300,43380,32110,37100,48720,56830,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-7099,"Woodworkers, all other",15400,-2.3,1700,44530,30510,36320,55180,64150,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-8011,Nuclear power reactor operators,5200,-5.9,400,122890,98640,109440,130490,149310,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+51-8012,Power distributors and dispatchers,8600,1.2,700,106730,72440,90200,130940,154270,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+51-8013,Power plant operators,29800,-5.1,2300,102040,61790,79690,119080,131940,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+51-8021,Stationary engineers and boiler operators,31200,3.1,3200,78620,50590,63160,101150,125390,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+51-8031,Water and wastewater treatment plant and system operators,131000,-5.7,10000,60020,39110,48040,74780,91060,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+51-8091,Chemical plant and system operators,16700,-5.2,1300,78120,48400,60330,98660,111930,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-8092,Gas plant operators,18200,-6.0,1400,87820,61350,76870,100870,115520,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+51-8093,"Petroleum pump system operators, refinery operators, and gaugers",32900,-1.9,2700,96710,57110,77510,106320,115880,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-8099,"Plant and system operators, all other",14300,2.3,1200,62470,40700,48900,78480,94560,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-9011,Chemical equipment operators and tenders,140800,3.6,13900,58040,37440,45970,74080,92250,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-9012,"Separating, filtering, clarifying, precipitating, and still machine setters, operators, and tenders",61400,-5.7,5200,51610,36200,44410,63930,79750,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-9021,"Crushing, grinding, and polishing machine setters, operators, and tenders",26600,-1.7,2300,48540,36520,40430,60040,69240,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-9022,"Grinding and polishing workers, hand",10800,-19.2,700,42660,33480,37450,49980,60810,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+51-9023,"Mixing and blending machine setters, operators, and tenders",97300,-6.1,7900,48990,36790,42850,59860,70200,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-9031,"Cutters and trimmers, hand",5900,-18.9,500,38020,26630,34050,47850,57870,0,No formal educational credential,None,Short-term on-the-job training,2025
+51-9032,"Cutting and slicing machine setters, operators, and tenders",45900,-0.9,5400,46570,35930,39440,53800,61120,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-9041,"Extruding, forming, pressing, and compacting machine setters, operators, and tenders",58300,1.5,5200,45760,34630,38360,52580,63450,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-9051,"Furnace, kiln, oven, drier, and kettle operators and tenders",14500,2.6,1800,48040,35960,41130,59830,69800,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-9061,"Inspectors, testers, sorters, samplers, and weighers",602000,2.5,66700,48570,35510,39890,61440,77860,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-9071,Jewelers and precious stone and metal workers,32800,-3.2,3700,52540,35580,39520,69810,87540,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+51-9081,Dental laboratory technicians,34400,-5.9,3600,49610,36660,40420,62070,76940,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-9082,Medical appliance technicians,11300,3.5,1300,48030,36510,42210,60580,75740,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-9083,Ophthalmic laboratory technicians,18600,2.2,2200,39460,33530,36470,47010,57380,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-9111,Packaging and filling machine operators and tenders,377700,4.1,41400,43220,33390,36850,49070,60030,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-9123,"Painting, coating, and decorating workers",8200,1.3,700,41600,31470,37030,50360,60820,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+51-9124,"Coating, painting, and spraying machine setters, operators, and tenders",164800,2.5,15300,48250,36260,40590,59680,74730,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-9141,Semiconductor processing technicians,31200,8.2,3400,51430,37690,45640,65010,82540,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-9151,Photographic process workers and processing machine operators,5300,-5.6,600,40610,30090,35170,50150,68800,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+51-9161,Computer numerically controlled tool operators,170000,-9.4,12500,50690,38140,44930,61760,73890,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-9162,Computer numerically controlled tool programmers,28600,5.9,2700,68120,47530,58270,81890,100320,0,Postsecondary nondegree award,None,Moderate-term on-the-job training,2025
+51-9191,Adhesive bonding machine operators and tenders,12100,1.3,1300,46460,31460,37220,53610,60810,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-9192,"Cleaning, washing, and metal pickling equipment operators and tenders",16200,3.4,1700,43530,33790,37310,49320,58570,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-9193,Cooling and freezing equipment operators and tenders,7700,5.9,800,41330,33430,36380,49550,62340,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-9194,Etchers and engravers,8900,-0.7,800,43310,32210,37400,53050,63360,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-9195,"Molders, shapers, and casters, except metal and plastic",43000,5.8,5100,46170,35850,39280,53000,61530,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+51-9196,"Paper goods machine setters, operators, and tenders",96100,-3.6,9000,50270,37300,44920,60180,70320,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-9197,Tire builders,20300,0.8,1900,57390,40150,47900,64380,74680,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+51-9198,Helpers--production workers,167400,-8.2,20900,39070,31140,35220,45990,53410,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+51-9199,"Production workers, all other",275700,0.8,27300,40110,31200,36030,49010,61530,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+53-1041,Aircraft cargo handling supervisors,9700,9.2,900,58170,41690,49820,78530,92160,0,High school diploma or equivalent,Less than 5 years,None,2025
+53-1047,"First-line supervisors of transportation and material moving workers, except aircraft cargo handling supervisors",621500,3.0,54900,62890,43360,50070,78160,96150,0,High school diploma or equivalent,Less than 5 years,None,2025
+53-2011,"Airline pilots, copilots, and flight engineers",104600,8.3,11200,232140,106710,182280,384440,463830,0,Bachelor's degree,Less than 5 years,Moderate-term on-the-job training,2025
+53-2012,Commercial pilots,50400,5.2,5200,123220,58850,84540,190440,266620,0,Postsecondary nondegree award,None,Moderate-term on-the-job training,2025
+53-2021,Air traffic controllers,24000,1.7,2100,148080,78420,104520,190570,215610,0,Associate's degree,None,Long-term on-the-job training,2025
+53-2022,Airfield operations specialists,15300,7.8,1500,56850,35870,42000,77340,102120,0,High school diploma or equivalent,None,Long-term on-the-job training,2025
+53-2031,Flight attendants,133700,8.8,18500,63580,35110,51760,95640,136430,0,High school diploma or equivalent,Less than 5 years,Moderate-term on-the-job training,2025
+53-3011,"Ambulance drivers and attendants, except emergency medical technicians",14300,-1.3,1400,35450,27350,30750,38410,45960,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+53-3031,Driver/sales workers,442900,7.9,45500,38770,22590,30200,49000,59980,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+53-3032,Heavy and tractor-trailer truck drivers,2221200,3.8,214500,58640,40140,47960,69120,79380,0,Postsecondary nondegree award,None,Short-term on-the-job training,2025
+53-3033,Light truck drivers,1068500,6.3,107200,44860,30800,37270,52310,80310,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+53-3051,"Bus drivers, school",396800,0.7,56500,47920,29240,38650,58430,65730,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+53-3052,"Bus drivers, transit and intercity",166400,4.1,21100,59050,40030,47530,70700,84700,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+53-3053,Shuttle drivers and chauffeurs,251500,7.1,35500,37290,28090,32710,45700,55070,0,No formal educational credential,None,Short-term on-the-job training,2025
+53-3054,Taxi drivers,204200,11.5,20400,42100,34650,37790,60960,75800,0,No formal educational credential,None,Short-term on-the-job training,2025
+53-3099,"Motor vehicle operators, all other",54500,2.8,6900,37180,26540,31220,48980,66500,0,No formal educational credential,None,Short-term on-the-job training,2025
+53-4011,Locomotive engineers,27400,0.5,2000,81410,60680,75190,93260,109220,0,High school diploma or equivalent,Less than 5 years,Moderate-term on-the-job training,2025
+53-4013,"Rail yard engineers, dinkey operators, and hostlers",3500,0.8,300,60600,44540,52780,80360,100270,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+53-4022,"Railroad brake, signal, and switch operators and locomotive firers",10700,0.8,900,68840,45660,57820,76590,86590,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+53-4031,Railroad conductors and yardmasters,38900,0.9,3000,78000,58740,65610,83820,109770,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+53-4041,Subway and streetcar operators,10500,3.7,900,86380,55180,61980,90140,90140,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+53-4099,"Rail transportation workers, all other",1100,4.4,100,56360,40080,47570,74090,83190,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+53-5011,Sailors and marine oilers,33000,3.2,3600,51520,34560,41430,67590,83620,0,No formal educational credential,None,Moderate-term on-the-job training,2025
+53-5021,"Captains, mates, and pilots of water vessels",41300,4.0,3800,92460,47420,63880,127180,170640,0,Postsecondary nondegree award,Less than 5 years,None,2025
+53-5022,Motorboat operators,2800,4.9,300,47520,34510,42760,69010,84530,0,Postsecondary nondegree award,Less than 5 years,None,2025
+53-5031,Ship engineers,8800,2.7,900,109530,57870,82130,135760,165490,0,Postsecondary nondegree award,Less than 5 years,None,2025
+53-6011,Bridge and lock tenders,3100,-2.3,300,57700,28090,38640,69620,75360,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+53-6021,Parking attendants,139200,2.0,16400,35150,27040,29960,37670,44550,0,No formal educational credential,None,Short-term on-the-job training,2025
+53-6031,Automotive and watercraft service attendants,102400,3.8,12900,35670,28630,31300,39320,46060,0,No formal educational credential,None,Short-term on-the-job training,2025
+53-6032,Aircraft service attendants,31200,5.6,4000,40450,33830,35740,46830,57610,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+53-6041,Traffic technicians,8100,4.0,900,59090,39090,46440,75850,85130,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+53-6051,Transportation inspectors,25100,2.2,2300,92100,40330,58780,108890,138670,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+53-6061,Passenger attendants,27200,6.0,4300,37720,27970,31240,41680,46590,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+53-6099,"Transportation workers, all other",13700,4.0,1600,45650,33080,38240,60400,79540,0,High school diploma or equivalent,None,Short-term on-the-job training,2025
+53-7011,Conveyor operators and tenders,29000,-2.6,2200,42420,36180,38180,48530,59470,0,No formal educational credential,None,Short-term on-the-job training,2025
+53-7021,Crane and tower operators,42900,3.8,3500,68080,42640,52600,83200,103570,0,High school diploma or equivalent,Less than 5 years,Moderate-term on-the-job training,2025
+53-7031,Dredge operators,1300,0.7,100,49640,41080,46430,62070,74140,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+53-7041,Hoist and winch operators,3200,0.2,300,56450,35640,42690,94350,118210,0,No formal educational credential,None,Short-term on-the-job training,2025
+53-7051,Industrial truck and tractor operators,765200,1.5,64700,46420,36840,40030,54770,62520,0,No formal educational credential,None,Short-term on-the-job training,2025
+53-7061,Cleaners of vehicles and equipment,419500,3.9,51500,35830,27380,30420,41040,47610,0,No formal educational credential,None,Short-term on-the-job training,2025
+53-7062,"Laborers and freight, stock, and material movers, hand",2940300,1.8,340500,40240,31270,36090,46920,55140,0,No formal educational credential,None,Short-term on-the-job training,2025
+53-7063,Machine feeders and offbearers,41800,-13.1,4000,41220,32220,36420,48480,58160,0,No formal educational credential,None,Short-term on-the-job training,2025
+53-7064,"Packers and packagers, hand",555500,-5.0,61800,36280,27890,32220,43060,47100,0,No formal educational credential,None,Short-term on-the-job training,2025
+53-7065,Stockers and order fillers,2804300,8.9,430700,37330,30110,34450,44650,49260,0,No formal educational credential,None,Short-term on-the-job training,2025
+53-7071,Gas compressor and gas pumping station operators,3500,2.1,300,77320,46180,58580,91020,99510,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+53-7072,"Pump operators, except wellhead pumpers",9800,4.3,1000,61770,39420,47560,77210,91820,0,High school diploma or equivalent,None,Moderate-term on-the-job training,2025
+53-7073,Wellhead pumpers,18400,-2.0,1700,69960,44100,52330,82200,98170,0,High school diploma or equivalent,Less than 5 years,Moderate-term on-the-job training,2025
+53-7081,Refuse and recyclable material collectors,156400,2.1,15500,49690,33590,39080,62020,75900,0,No formal educational credential,None,Short-term on-the-job training,2025
+53-7121,"Tank car, truck, and ship loaders",12800,2.8,1300,58870,39460,46300,70060,83160,0,No formal educational credential,None,Short-term on-the-job training,2025
+53-7199,"Material moving workers, all other",27800,2.7,2800,41800,34330,36600,50220,62820,0,No formal educational credential,None,Short-term on-the-job training,2025
