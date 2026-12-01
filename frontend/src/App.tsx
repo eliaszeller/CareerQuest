@@ -387,9 +387,12 @@ export function App() {
   const screen = (): ReactNode => {
     if (view === "/sources") return <Sources onBack={() => go("/")} />;
     if (view === "/survey") {
-      return <Survey state={survey} onChange={(next) => patch({ survey: next })} onExit={() => go(state.surveyReturn)} onChoose={(career) => {
+      return <Survey state={survey} onChange={(next) => patch({ survey: next })} onExit={() => go(state.surveyReturn)} onChoose={(career, job) => {
         const field = FIELDS.find((item) => item === career);
-        patch(field ? { selectedCareer: career, prefs: { ...prefs, field, query: "" } } : { selectedCareer: career });
+        // An example job searches every field by its title: a job can sit in another field's
+        // occupation codes (a training specialist is a business code, for example).
+        if (job) patch({ selectedCareer: career, prefs: { ...prefs, field: null, query: job } });
+        else patch(field ? { selectedCareer: career, prefs: { ...prefs, field, query: "" } } : { selectedCareer: career });
         go(approved || hasPlan ? "/destination" : "/start");
       }} />;
     }

@@ -1,6 +1,6 @@
 # CareerQuest career compass — MVP survey
 
-Version: careerquest-survey-1.0
+Version: careerquest-survey-1.2. This page lists the 1.0 statements plus the 1.2 work-style questions; version 1.1 added q31 to q34 for Technology, Engineering, Science and Arts. The full, current set is backend/app/data/survey.v1.json.
 
 Original exploration questionnaire. Not the Myers-Briggs or O*NET assessment; not a validated aptitude test.
 
@@ -64,6 +64,20 @@ Choose what feels like you today. There are no better or worse personalities.
 
 20. I enjoy practical tasks where I can see a concrete result of my work.
 
+## Work style (added in 1.2)
+
+Pick the option that sounds more like you most days. Neither is better, and these answers do not change your career directions. Each also offers Not sure yet.
+
+35. After a demanding day, what usually helps you recharge? Time with other people / Time on my own
+
+36. When you tackle an unfamiliar problem, what do you notice first? Concrete facts and examples / Patterns and possibilities
+
+37. When two reasonable choices conflict, what usually carries more weight for you? Applying consistent criteria / What matters most to the people involved
+
+38. How do you prefer to start a project? Set milestones and decide the order of work / Keep the plan open and decide as I go
+
+Adapted from Oliver's questionnaire. The results show the option each person chose in their own words. They never name a personality type or group, because this is not a Myers-Briggs or 16-type assessment.
+
 ## Learning preferences
 
 These are preferences, not fixed learning types. Different tasks may call for different approaches.
@@ -100,7 +114,9 @@ The first 20 items use explicit category weights in backend/app/data/survey.v1.j
 
 Ranking requires at least 12 known responses among the first 20, seven available category scores, a maximum of at least 60, and a spread of at least 10. Otherwise categories appear alphabetically without a top match. Tied top scores receive the same label. Positive explanations quote up to three relevant answers rated 4 or 5, prioritized by weight.
 
-Learning and location responses are displayed separately. They never change career rankings, assign a fixed learning type, or exclude careers. Personality questions describe work preferences, not diagnostic types.
+Each field lists three example jobs (the `roles` in survey.v1.json), worded like O*NET occupation titles. Selecting one opens the destination search for that title across every field.
+
+Work-style, learning and location responses are displayed separately. They never change career rankings, assign a fixed learning type, or exclude careers. Personality questions describe work preferences, not diagnostic types.
 
 Answers live in page memory and are submitted to POST /api/v1/survey/results. The endpoint does not persist them or call an AI provider and responds with Cache-Control: no-store. Users can download their report; refresh clears the session. Survey responses remain separate from the approved character schema.
 

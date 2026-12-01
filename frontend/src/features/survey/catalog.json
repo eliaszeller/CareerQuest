@@ -1,5 +1,5 @@
 {
-  "version": "careerquest-survey-1.1",
+  "version": "careerquest-survey-1.2",
   "title": "Find your direction",
   "sections": [
     {
@@ -25,6 +25,12 @@
       "title": "Your working personality",
       "domain": "Personality & work preferences",
       "description": "Choose what feels like you today. There are no better or worse personalities."
+    },
+    {
+      "id": "workstyle",
+      "title": "How you like to work",
+      "domain": "Work style",
+      "description": "Pick the option that sounds more like you most days. Neither is better, and these answers do not change your career directions."
     },
     {
       "id": "learning",
@@ -317,6 +323,46 @@
       }
     },
     {
+      "id": "q35",
+      "section": "workstyle",
+      "text": "After a demanding day, what usually helps you recharge?",
+      "options": [
+        "Time with other people",
+        "Time on my own"
+      ],
+      "weights": {}
+    },
+    {
+      "id": "q36",
+      "section": "workstyle",
+      "text": "When you tackle an unfamiliar problem, what do you notice first?",
+      "options": [
+        "Concrete facts and examples",
+        "Patterns and possibilities"
+      ],
+      "weights": {}
+    },
+    {
+      "id": "q37",
+      "section": "workstyle",
+      "text": "When two reasonable choices conflict, what usually carries more weight for you?",
+      "options": [
+        "Applying consistent criteria",
+        "What matters most to the people involved"
+      ],
+      "weights": {}
+    },
+    {
+      "id": "q38",
+      "section": "workstyle",
+      "text": "How do you prefer to start a project?",
+      "options": [
+        "Set milestones and decide the order of work",
+        "Keep the plan open and decide as I go"
+      ],
+      "weights": {}
+    },
+    {
       "id": "q21",
       "section": "learning",
       "text": "Reading a clear explanation or seeing a diagram helps me get started.",
@@ -386,6 +432,11 @@
         "Medical laboratory work",
         "Health information"
       ],
+      "roles": [
+        "Registered Nurse",
+        "Physical Therapist Assistant",
+        "Medical Records Specialist"
+      ],
       "next_step": "Talk to someone in a healthcare role about their everyday tasks and training."
     },
     {
@@ -395,6 +446,11 @@
         "Operations",
         "Marketing",
         "Accounting"
+      ],
+      "roles": [
+        "Management Analyst",
+        "Accountant",
+        "Market Research Analyst"
       ],
       "next_step": "Plan a small project: define the customer, cost, timeline, and intended benefit."
     },
@@ -406,6 +462,11 @@
         "Training and development",
         "Student support"
       ],
+      "roles": [
+        "Elementary School Teacher",
+        "Instructional Designer",
+        "Training and Development Specialist"
+      ],
       "next_step": "Explain a topic you enjoy to someone else and ask what helped them understand."
     },
     {
@@ -415,6 +476,11 @@
         "Logistics",
         "Communications",
         "Technical maintenance"
+      ],
+      "roles": [
+        "Command and Control Center Specialist",
+        "Air Crew Member",
+        "Infantry"
       ],
       "next_step": "Research different service roles, commitments, and eligibility requirements using official sources."
     },
@@ -426,6 +492,11 @@
         "Legal research",
         "Legal practice"
       ],
+      "roles": [
+        "Paralegal",
+        "Lawyer",
+        "Compliance Officer"
+      ],
       "next_step": "Compare two accounts of a public legal issue and separate claims from supporting evidence."
     },
     {
@@ -435,6 +506,11 @@
         "Electrical work",
         "Carpentry",
         "HVAC"
+      ],
+      "roles": [
+        "Electrician",
+        "Plumber",
+        "Industrial Machinery Mechanic"
       ],
       "next_step": "Explore a local apprenticeship or observe a qualified tradesperson working safely."
     },
@@ -446,6 +522,11 @@
         "Policy research",
         "Community organizing"
       ],
+      "roles": [
+        "Political Scientist",
+        "Urban and Regional Planner",
+        "Legislator"
+      ],
       "next_step": "Attend or watch a local public meeting and identify one issue you would like to understand."
     },
     {
@@ -455,6 +536,11 @@
         "Software development",
         "Data analysis",
         "IT support and security"
+      ],
+      "roles": [
+        "Software Developer",
+        "Data Scientist",
+        "Information Security Analyst"
       ],
       "next_step": "Build something small, such as a script, a web page, or a data chart, and show it to someone who works in technology."
     },
@@ -466,6 +552,11 @@
         "Mechanical engineering",
         "Drafting and design"
       ],
+      "roles": [
+        "Civil Engineer",
+        "Mechanical Engineer",
+        "Drafter"
+      ],
       "next_step": "Join a robotics, engineering, or build team, or ask an engineer what a normal project looks like."
     },
     {
@@ -476,6 +567,11 @@
         "Environmental science",
         "Psychology"
       ],
+      "roles": [
+        "Environmental Scientist",
+        "Chemist",
+        "Psychologist"
+      ],
       "next_step": "Run a small investigation of your own, or ask a science teacher about research or lab opportunities."
     },
     {
@@ -485,6 +581,11 @@
         "Graphic design",
         "Writing and journalism",
         "Music and performance"
+      ],
+      "roles": [
+        "Graphic Designer",
+        "Writer",
+        "Musician"
       ],
       "next_step": "Make one piece of work you can show, and ask someone in the field for feedback on it."
     }

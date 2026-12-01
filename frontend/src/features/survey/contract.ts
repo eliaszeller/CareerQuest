@@ -13,7 +13,7 @@ export type Preference = {
 };
 
 export type SurveyResult = {
-  version: "careerquest-survey-1.1";
+  version: "careerquest-survey-1.2";
   answered_count: number;
   not_sure_count: number;
   has_direction: boolean;
@@ -21,4 +21,5 @@ export type SurveyResult = {
   careers: Array<CareerSignal>;
   learning: Array<Preference>;
   location: Array<Preference>;
+  work_style: Array<Preference>;
 };

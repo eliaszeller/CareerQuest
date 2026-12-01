@@ -7,6 +7,8 @@ to 0-100. "Not sure yet" answers are left out, never treated as neutral.
 
 Version 1.1 added Technology, Engineering, Science and Arts, which the first survey could
 not reach: existing statements were reweighted and four were added (q31 to q34).
+Version 1.2 added four either/or work-style questions (q35 to q38). Like learning and
+location, they carry no weights: they are shown back to the person, never scored.
 
 **When the answers do not point anywhere, the result says so.** Too few answers, or answers
 that are all much the same (every statement "neutral", or every statement "agree"), give
@@ -101,4 +103,5 @@ def score_survey(submission: SurveySubmission) -> SurveyResult:
         careers=careers,
         learning=preferences("learning"),
         location=preferences("location"),
+        work_style=preferences("workstyle"),
     )

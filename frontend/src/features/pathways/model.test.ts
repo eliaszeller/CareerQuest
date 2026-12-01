@@ -310,7 +310,7 @@ describe("profile text, skills and survey scores", () => {
 
   it("sends only the survey categories that have a score", () => {
     expect(surveyScores(null)).toBeUndefined();
-    const result = { version: "careerquest-survey-1.1" as const, answered_count: 2, not_sure_count: 0, has_direction: true, note: "", learning: [], location: [], careers: [
+    const result = { version: "careerquest-survey-1.2" as const, answered_count: 2, not_sure_count: 0, has_direction: true, note: "", learning: [], location: [], work_style: [], careers: [
       { category: "Healthcare" as const, score: 0.8, answered_items: 3, reasons: [] }, { category: "Law" as const, score: null, answered_items: 0, reasons: [] },
     ] };
     expect(surveyScores(result)).toEqual({ Healthcare: 0.8 });

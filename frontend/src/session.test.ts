@@ -149,14 +149,21 @@ describe("work in progress kept in sessionStorage", () => {
 
   it("keeps a finished survey only when its result is complete", () => {
     const result = {
-      version: "careerquest-survey-1.1", answered_count: 28, not_sure_count: 2, has_direction: true, note: "",
+      version: "careerquest-survey-1.2", answered_count: 28, not_sure_count: 2, has_direction: true, note: "",
       careers: [{ category: "Healthcare", score: 0.8, answered_items: 3, reasons: ["You like helping people."] }, { category: "Law", score: null, answered_items: 0, reasons: [] }],
       learning: [{ question_id: "q21", text: "I learn best by doing.", response: 4 }], location: [{ question_id: "q26", text: "I want to stay near home.", response: null }],
+      work_style: [{ question_id: "q35", text: "After a demanding day, what usually helps you recharge?", response: 2 }],
     };
-    const survey = { answers: { q01: 5 }, step: 5, result };
+    const survey = { answers: { q01: 5, q35: 2 }, step: 6, result };
     expect((parseSession({ ...inProgress(), survey }) as SessionState).survey).toEqual(survey);
-    for (const broken of [{ ...result, version: "2" }, { ...result, careers: [{ ...result.careers[0], category: "Wizardry" }] }, { ...result, learning: undefined }, { ...result, careers: [] }]) {
+    for (const broken of [{ ...result, version: "2" }, { ...result, careers: [{ ...result.careers[0], category: "Wizardry" }] }, { ...result, learning: undefined }, { ...result, work_style: undefined }, { ...result, version: "careerquest-survey-1.1" }, { ...result, careers: [] }]) {
       expect((parseSession({ ...inProgress(), survey: { ...survey, result: broken } }) as SessionState).survey.result).toBeNull();
     }
+  });
+
+  it("drops an either/or answer past its options and a step past the last section", () => {
+    const restored = (parseSession({ ...inProgress(), survey: { answers: { q01: 5, q35: 2, q36: 3 }, step: 7, result: null } }) as SessionState).survey;
+    expect(restored.answers).toEqual({ q01: 5, q35: 2 });
+    expect(restored.step).toBe(0);
   });
 });

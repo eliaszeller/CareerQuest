@@ -8,10 +8,17 @@ import { emptyQuickDraft, type QuickDraft } from "./features/character/quickStar
 import type { AdvisorPreference, Grade, Living, Rating, StudyOption } from "./features/pathways/contract";
 import { defaultPrefs, emptySession, readCheckin, readPreference, readPrefs, type CheckinSession, type DestinationPrefs } from "./features/pathways/drafts";
 import { isGrade, isKey, isRecord, LIVING_IDS, RATING_IDS, STUDY_IDS } from "./features/pathways/guards";
+import surveyCatalog from "./features/survey/catalog.json";
 import type { CareerSignal, Preference, SurveyResult } from "./features/survey/contract";
 import { isRoute, type RoutePath } from "./router";
 
 export const SESSION_KEY = "careerquest.session.v1";
+
+/** The highest answer each survey question takes: 5 on the agree scale, the option count for an either/or. */
+const SURVEY_MAX: Record<string, number> = Object.fromEntries(
+  surveyCatalog.questions.map((q) => [q.id, "options" in q && Array.isArray(q.options) ? q.options.length : 5]),
+);
+const SURVEY_LAST_STEP = surveyCatalog.sections.length - 1;
 
 /** Same shape as SurveyState in features/survey/Survey.tsx. */
 export type SurveyDraft = { answers: Record<string, number | null>; step: number; result: SurveyResult | null };
@@ -97,7 +104,7 @@ function readPreferences(value: unknown): Preference[] | null {
   return items;
 }
 function readSurveyResult(value: unknown): SurveyResult | null {
-  if (!isRecord(value) || value.version !== "careerquest-survey-1.1" || !Array.isArray(value.careers)) return null;
+  if (!isRecord(value) || value.version !== "careerquest-survey-1.2" || !Array.isArray(value.careers)) return null;
   if (!isCount(value.answered_count) || !isCount(value.not_sure_count) || typeof value.has_direction !== "boolean") return null;
   const careers: CareerSignal[] = [];
   for (const item of value.careers.slice(0, 20)) {
@@ -107,16 +114,17 @@ function readSurveyResult(value: unknown): SurveyResult | null {
   }
   const learning = readPreferences(value.learning);
   const location = readPreferences(value.location);
-  if (!careers.length || !learning || !location) return null;
-  return { version: "careerquest-survey-1.1", answered_count: value.answered_count, not_sure_count: value.not_sure_count, has_direction: value.has_direction, note: typeof value.note === "string" ? value.note : "", careers, learning, location };
+  const work_style = readPreferences(value.work_style);
+  if (!careers.length || !learning || !location || !work_style) return null;
+  return { version: "careerquest-survey-1.2", answered_count: value.answered_count, not_sure_count: value.not_sure_count, has_direction: value.has_direction, note: typeof value.note === "string" ? value.note : "", careers, learning, location, work_style };
 }
 function readSurvey(value: unknown): SurveyDraft {
   const survey: SurveyDraft = { answers: {}, step: 0, result: null };
   if (!isRecord(value) || !isRecord(value.answers)) return survey;
   for (const [id, answer] of Object.entries(value.answers).slice(0, 100)) {
-    if (/^q\d{1,3}$/.test(id) && (answer === null || (isCount(answer) && answer >= 1 && answer <= 5))) survey.answers[id] = answer;
+    if (/^q\d{1,3}$/.test(id) && (answer === null || (isCount(answer) && answer >= 1 && answer <= (SURVEY_MAX[id] ?? 5)))) survey.answers[id] = answer;
   }
-  if (isCount(value.step) && Number.isInteger(value.step) && value.step >= 0 && value.step <= 5) survey.step = value.step;
+  if (isCount(value.step) && Number.isInteger(value.step) && value.step >= 0 && value.step <= SURVEY_LAST_STEP) survey.step = value.step;
   survey.result = readSurveyResult(value.result);
   return survey;
 }
