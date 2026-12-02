@@ -100,6 +100,8 @@ test("quick start, destination, trail map, check-in, My plan, the chat, and comi
   await expect(page.getByRole("heading", { name: "Maya’s plan." })).toBeFocused();
   await expect(page).toHaveURL(/#\/plan$/);
   await expect(page.getByRole("heading", { name: "Before your next check-in: three things" })).toBeVisible();
+  // Secondary sections start folded: open "This term" to see the schedule.
+  await page.getByText("This term", { exact: true }).click();
   await expect(page.getByText("ENGL 102 College Writing II")).toBeVisible();
   await page.getByRole("checkbox", { name: "Finish the nursing prerequisites" }).first().check();
   await expect(page.getByText("1 of 7 done")).toBeVisible();

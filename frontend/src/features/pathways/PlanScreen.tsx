@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { GUIDANCE_NOTE } from "../careers/Sources";
 import type { Ask, StudyOption, Trail, TrailsResponse } from "./contract";
 import { MilestoneList } from "./MilestoneList";
@@ -62,6 +63,13 @@ export function PlanScreen({ data, trail, studentName, study, pricedFor, done, o
     window.setTimeout(() => document.getElementById("pw-next-three")?.focus({ preventScroll: true }), 0);
   };
 
+  // Folded sections open for printing, so a printed plan has everything.
+  useEffect(() => {
+    const openAll = () => document.querySelectorAll<HTMLDetailsElement>(".pw-fold").forEach((fold) => { fold.open = true; });
+    window.addEventListener("beforeprint", openAll);
+    return () => window.removeEventListener("beforeprint", openAll);
+  }, []);
+
   return <main id="main" className="paths-page pw-page pw-plan">
     <div className="paths-heading-row">
       <div><p className="kicker">Step 4 · My plan</p><h1 tabIndex={-1}>{studentName ? `${studentName}’s plan.` : "My plan."}</h1>
@@ -76,7 +84,7 @@ export function PlanScreen({ data, trail, studentName, study, pricedFor, done, o
         At your {last.term} check-in you set out {setLastTime === 1 ? "one thing" : `${setLastTime} things`}:{" "}
         {stillOpen.length === 0 ? "all done." : `${setLastTime - stillOpen.length} done, ${stillOpen.length} still open. ${stillOpen.length === 1 ? "It is" : "They are"} marked “from last time” below.`}
       </p>}
-      {next.length > 0 && <p className="pw-note pw-no-print">Turn over each John Business card to see your next step. Tick it when it’s done and the next card is dealt.</p>}
+      {next.length > 0 && <p className="pw-note pw-no-print">Turn a card over to see the step. Tick it when it’s done and the next one is dealt.</p>}
       {next.length > 0 && <StepCards idPrefix="pw-next" milestones={next} done={done} onToggle={tickNext} carried={carried.map((item) => item.id)} />}
       {allDone && <p className="pw-saved">Every milestone on this trail is ticked. Start a check-in to plan the term ahead, or look again at the trail map.</p>}
       {milestones.length === 0 && <p>We don’t have step-by-step milestones for this trail yet. Start with this term’s check-in, and use the stages on your trail map as the outline.</p>}
@@ -86,44 +94,48 @@ export function PlanScreen({ data, trail, studentName, study, pricedFor, done, o
       </div>
     </section>
 
-    <div className="pw-plan-grid">
-      {milestones.length > 0 && <section className="pw-panel pw-plan-all" aria-labelledby="pw-all-title">
-        <div className="pw-panel-head"><h2 id="pw-all-title">Every milestone on this trail</h2><span role="status">{ticked} of {milestones.length} done</span></div>
+    {/* The plan at a glance: three numbers. Everything else is folded away below until asked for. */}
+    <dl className="pw-glance">
+      <div><dt>Milestones</dt><dd>{milestones.length > 0 ? `${ticked} of ${milestones.length} done` : "None yet"}</dd></div>
+      <div><dt>First paycheck in the field</dt><dd>{formatStart(trail.years_to_start)}</dd></div>
+      <div><dt>Tuition and fees</dt><dd>{cost ? cost.tuition : "No figure"}{cost?.estimate && cost.tuition !== "None counted" && <small> estimate</small>}</dd></div>
+    </dl>
+
+    <div className="pw-folds">
+      {milestones.length > 0 && <details className="pw-fold" aria-labelledby="pw-all-title">
+        <summary><h2 id="pw-all-title">Every milestone on this trail</h2><span>The whole route, step by step, with tick boxes</span></summary>
         <MilestoneList idPrefix="pw-all" milestones={milestones} done={done} onToggle={onToggle} carried={carried.map((item) => item.id)} />
         <p className="pw-guidance">{note} Dates, scores and fees are set by schools, testing bodies and state boards: confirm each one with them.</p>
-      </section>}
+      </details>}
 
-      <div className="pw-plan-side">
-        <section className="pw-panel" aria-labelledby="pw-term-plan">
-          <h2 id="pw-term-plan">This term</h2>
-          {last && last.schedule.length > 0 ? <>
-            <p><strong>{last.term}</strong> · saved {formatSavedDate(last.saved_at)} · usual load {formatLoad(last.load_credits, last.load_unit ?? "credits")}</p>
-            <ol className="pw-plan-schedule">{last.schedule.map((item, index) => <li key={index}>{item}</li>)}</ol>
-            <p className="pw-note">A suggested schedule, not a registration. Confirm it with your {last.load_unit === "classes" ? "school counsellor" : "advisor"} first.</p>
-          </> : last ? <p><strong>{last.term}</strong> check-in saved {formatSavedDate(last.saved_at)}, with no class schedule.</p>
-            : <p>No check-in yet. Bring this term’s classes to a check-in and the suggested schedule appears here.</p>}
-        </section>
+      <details className="pw-fold" aria-labelledby="pw-term-plan">
+        <summary><h2 id="pw-term-plan">This term</h2><span>{last ? `${last.term} check-in, ${last.schedule.length ? `${last.schedule.length} classes` : "no class schedule"}` : "No check-in yet"}</span></summary>
+        {last && last.schedule.length > 0 ? <>
+          <p><strong>{last.term}</strong> · saved {formatSavedDate(last.saved_at)} · usual load {formatLoad(last.load_credits, last.load_unit ?? "credits")}</p>
+          <ol className="pw-plan-schedule">{last.schedule.map((item, index) => <li key={index}>{item}</li>)}</ol>
+          <p className="pw-note">A suggested schedule, not a registration. Confirm it with your {last.load_unit === "classes" ? "school counsellor" : "advisor"} first.</p>
+        </> : last ? <p><strong>{last.term}</strong> check-in saved {formatSavedDate(last.saved_at)}, with no class schedule.</p>
+          : <p>Bring this term’s classes to a check-in and the suggested schedule appears here.</p>}
+      </details>
 
-        <section className="pw-panel" aria-labelledby="pw-price-title">
-          <h2 id="pw-price-title">The trail and its price</h2>
-          <p><RatingBadge rating={trail.rating} /> <strong>{trail.name}</strong></p>
-          <dl className="pw-plan-facts">
-            <div><dt>First paycheck in the field</dt><dd>{formatStart(trail.years_to_start)}{trail.years_to_full_pay ? `; full pay ${formatStart(trail.years_to_full_pay).toLowerCase()}` : ""}</dd></div>
-            <div><dt>Tuition and fees</dt><dd>{cost ? cost.tuition : "No figure"}{cost?.estimate && cost.tuition !== "None counted" && <small> estimate</small>}</dd></div>
-            <div><dt>Living costs</dt><dd>{cost ? cost.living : "No figure"}{cost?.estimate && cost.living !== "Not counted" && <small> estimate</small>}</dd></div>
-          </dl>
-          <p className="pw-note">Priced for: {pricedFor}. Sticker prices before grants, scholarships and loans: each school’s net price calculator gives a closer figure for you.</p>
-          {data.sources.map((source) => <p className="cq-market-source" key={source.name}>{source.attribution}</p>)}
-          <button type="button" className="pw-link pw-no-print" onClick={onTrailMap}>Change the trail or the pricing on the trail map</button>
-        </section>
+      <details className="pw-fold" aria-labelledby="pw-price-title">
+        <summary><h2 id="pw-price-title">The trail and its price</h2><span><RatingBadge rating={trail.rating} compact /> {trail.name}</span></summary>
+        <dl className="pw-plan-facts">
+          <div><dt>First paycheck in the field</dt><dd>{formatStart(trail.years_to_start)}{trail.years_to_full_pay ? `; full pay ${formatStart(trail.years_to_full_pay).toLowerCase()}` : ""}</dd></div>
+          <div><dt>Tuition and fees</dt><dd>{cost ? cost.tuition : "No figure"}{cost?.estimate && cost.tuition !== "None counted" && <small> estimate</small>}</dd></div>
+          <div><dt>Living costs</dt><dd>{cost ? cost.living : "No figure"}{cost?.estimate && cost.living !== "Not counted" && <small> estimate</small>}</dd></div>
+        </dl>
+        <p className="pw-note">Priced for: {pricedFor}. Sticker prices before grants, scholarships and loans: each school’s net price calculator gives a closer figure for you.</p>
+        {data.sources.map((source) => <p className="cq-market-source" key={source.name}>{source.attribution}</p>)}
+        <button type="button" className="pw-link pw-no-print" onClick={onTrailMap}>Change the trail or the pricing on the trail map</button>
+      </details>
 
-        <section className="pw-panel" aria-labelledby="pw-ask-title">
-          <h2 id="pw-ask-title">Who to ask</h2>
-          {whoToAsk.length > 0 ? <AskList items={whoToAsk} />
-            : <p>Your check-in adds questions here, each with the right office to take it to. Until then, start with your school counsellor or academic advisor: they can see your records, and we can’t.</p>}
-          <p className="pw-note">We can’t see your school’s rules, your grades or your financial aid. These are the people who can.</p>
-        </section>
-      </div>
+      <details className="pw-fold" aria-labelledby="pw-ask-title">
+        <summary><h2 id="pw-ask-title">Who to ask</h2><span>{whoToAsk.length > 0 ? `${whoToAsk.length} question${whoToAsk.length === 1 ? "" : "s"} for the right office` : "Your school counsellor or advisor, to start"}</span></summary>
+        {whoToAsk.length > 0 ? <AskList items={whoToAsk} />
+          : <p>Your check-in adds questions here, each with the right office to take it to. Until then, start with your school counsellor or academic advisor: they can see your records, and we can’t.</p>}
+        <p className="pw-note">We can’t see your school’s rules, your grades or your financial aid. These are the people who can.</p>
+      </details>
     </div>
 
     <div className="quest-footer pw-footer pw-no-print">

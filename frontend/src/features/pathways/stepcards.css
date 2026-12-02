@@ -57,3 +57,31 @@
   .jb-card-back { display: none; }
   .jb-card-front { position: static; transform: none; overflow: visible; box-shadow: none; }
 }
+
+/* Three card slots, always: a hand of one or two keeps the same card width. */
+.jb-hand { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .jb-hand { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .jb-hand { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- My plan, calmer: the hand first, then three numbers, then folded sections. */
+.pw-plan .pw-next { padding: 1.4rem 1.5rem 1.3rem; }
+.pw-plan .pw-next h2 { font-size: clamp(1.4rem, 2.4vw, 1.9rem); }
+.pw-glance { max-width: 1380px; margin: 1.6rem auto 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.pw-glance div { padding: .9rem 1.1rem; background: #12182a; color: #fff8e4; border: 3px solid #12182a; border-radius: 8px; }
+.pw-glance dt { font-family: "Pixelify Sans", "Courier New", monospace; font-size: .95rem; color: #ffe066; }
+.pw-glance dd { margin: .25rem 0 0; font-size: 1.25rem; font-weight: 800; }
+.pw-glance small { font-weight: 500; font-size: .8rem; color: #9aa6c0; }
+.pw-folds { max-width: 1380px; margin: 1.2rem auto; display: grid; gap: 10px; }
+.pw-fold { border: 3px solid #23344e; border-radius: 8px; background: #fffdf6; box-shadow: 4px 4px 0 #23344e1f; }
+.pw-fold > summary { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; padding: .95rem 1.2rem; cursor: pointer; list-style: none; }
+.pw-fold > summary::-webkit-details-marker { display: none; }
+.pw-fold > summary::before { content: "▶"; font-size: .75rem; color: #285aaf; transition: transform .15s; }
+.pw-fold[open] > summary::before { transform: rotate(90deg); }
+.pw-fold > summary h2 { margin: 0; font-size: 1.15rem; }
+.pw-fold > summary > span { color: #5e7069; font-size: .92rem; }
+.pw-fold > summary:hover h2 { color: #285aaf; }
+.pw-fold > summary:focus-visible { outline: 3px solid #285aaf; outline-offset: 2px; }
+.pw-fold > :not(summary) { margin-left: 1.2rem; margin-right: 1.2rem; }
+.pw-fold > :last-child { margin-bottom: 1.1rem; }
+@media (max-width: 700px) { .pw-glance { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .pw-fold > summary::before { transition: none; } }
