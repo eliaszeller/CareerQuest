@@ -73,6 +73,9 @@ describe("landing page and quick start", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: /pick a destination/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Your quest, in four stages." })).toBeInTheDocument();
+    expect(within(screen.getByRole("group", { name: "Choose how to start" })).getAllByRole("button").map((item) => item.textContent)).toEqual([
+      expect.stringContaining("Plan a career path"), expect.stringContaining("Find my direction"),
+    ]);
     expect(screen.getAllByRole("article").map((item) => within(item).getByRole("heading").textContent)).toEqual(["Destination", "Trail map", "Check-in", "My plan"]);
   });
 

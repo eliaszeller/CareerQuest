@@ -80,3 +80,27 @@ main .mascot-invite > .primary-button { margin-left: 4px; }
 
 @media (prefers-reduced-motion: reduce) { .node.is-current span { animation: none; } }
 body.jb-docked { padding-bottom: 200px; }
+
+/* ---- Mode select: the two ways in, like a game's start menu. */
+.ms-screen { max-width: 920px; margin: 2.4rem auto 0; padding: 26px 26px 18px; text-align: left; background: #12182a; color: #fff8e4; border: 5px solid #fff8e4; outline: 4px solid #12182a; box-shadow: 10px 10px 0 #23344e44;
+  background-image: repeating-linear-gradient(0deg, transparent 0 3px, #ffffff06 3px 4px); }
+.ms-header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.ms-header h2 { margin: 0; font-family: "Press Start 2P", "Courier New", monospace !important; font-weight: 400 !important; font-size: clamp(.9rem, 2vw, 1.15rem); letter-spacing: .06em !important; color: #ffe066; }
+.ms-header p { margin: 0; font-family: "Pixelify Sans", "Courier New", monospace; color: #9aa6c0; }
+.ms-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.ms-mode { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 22px 22px 20px 22px; text-align: left; font: inherit; color: #fff8e4; background: #1c2540; border: 4px solid #3a4668; cursor: pointer; transition: transform .08s steps(2), box-shadow .08s steps(2); }
+.ms-mode.is-active { background: #233056; border-color: #ffe066; transform: translate(-3px, -3px); box-shadow: 6px 6px 0 #ffe066; }
+.ms-mode:focus-visible { outline: 3px solid #fff8e4; outline-offset: 4px; }
+.ms-cursor { position: absolute; right: 18px; top: 18px; color: #ffe066; font-size: 1.1rem; visibility: hidden; }
+.ms-mode.is-active .ms-cursor { visibility: visible; animation: ms-blink 1s steps(1) infinite; }
+.ms-icon { width: auto; height: 64px; margin-bottom: 4px; }
+.ms-title { font-family: "Press Start 2P", "Courier New", monospace; font-size: clamp(.85rem, 1.6vw, 1.05rem); line-height: 1.5; letter-spacing: .04em; }
+.ms-who { font-family: "Pixelify Sans", "Courier New", monospace; font-size: 1.05rem; color: #dbe97a; }
+.ms-detail { font-size: .95rem; line-height: 1.5; color: #d6dbe8; }
+.ms-time { margin-top: auto; padding: 3px 10px; font-family: "Pixelify Sans", "Courier New", monospace; font-size: .9rem; border: 2px solid #8a97b5; color: #c6cde0; }
+.ms-mode.is-active .ms-time { border-color: #ffe066; color: #ffe066; }
+.ms-hint { margin: 16px 0 0; text-align: center; font-family: "Pixelify Sans", "Courier New", monospace; color: #8a97b5; font-size: .9rem; }
+.ms-how { margin-top: 1.2rem; }
+@keyframes ms-blink { 0% { opacity: 1; } 50% { opacity: 0; } }
+@media (max-width: 700px) { .ms-modes { grid-template-columns: 1fr; } .ms-screen { padding: 18px 14px 14px; } .ms-hint { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ms-mode { transition: none; } .ms-mode.is-active .ms-cursor { animation: none; } }

@@ -6,6 +6,7 @@ import { CharacterProfile, emptyProfile, toJourneyProfile } from "./features/cha
 import { QuickStart, type QuickStartResult } from "./features/character/QuickStart";
 import { RetroLandscape, JohnToken } from "./features/character/RetroLandscape";
 import { JohnGuide } from "./features/guide/JohnGuide";
+import { ModeSelect } from "./features/guide/ModeSelect";
 import { ChatDrawer } from "./features/pathways/ChatDrawer";
 import { CheckInScreen, type SaveResult } from "./features/pathways/CheckInScreen";
 import type { Grade, LifeStage, Living, Rating, StudyOption, Trail, TrailsRequest, TrailsResponse } from "./features/pathways/contract";
@@ -344,10 +345,13 @@ export function App() {
           <p className="hero-copy">
             CareerQuest shows you jobs that could suit you, the routes into one with their time and price, which classes to take this term, and what to do next. It says where its numbers come from, and who to ask about the rest.
           </p>
-          <div className="hero-actions">
-            <button className="primary-button" type="button" onClick={() => go(approved ? "/destination" : "/start")}>{approved ? "Choose a destination" : "Get started: three quick questions"} <span aria-hidden="true">→</span></button>
-            <button className="text-button" type="button" onClick={scrollToHow}>See how it works <span aria-hidden="true">↓</span></button>
-          </div>
+          <ModeSelect modes={[
+            { id: "path", icon: "mountain", title: "Plan a career path", who: "I have a job in mind, or want to browse", time: approved ? "Your character is ready" : "3 questions · about 1 min",
+              detail: "Pick a job, then compare the routes into it with their time and price.", onStart: () => go(approved ? "/destination" : "/start") },
+            { id: "direction", icon: "compass", title: "Find my direction", who: "I’m not sure what I want yet", time: "Short survey · about 7 min",
+              detail: "Rate what you enjoy and get career fields worth exploring, with example jobs.", onStart: openSurvey },
+          ]} />
+          <button className="text-button ms-how" type="button" onClick={scrollToHow}>See how it works <span aria-hidden="true">↓</span></button>
           <p className="microcopy">No account · No résumé needed · Your plan is kept in this browser only</p>
           <StorageNotes plans={plans} />
           {activePlan && <WelcomeBack plan={activePlan} others={listPlans(store).filter((item) => item.soc !== activePlan.soc)} name={store.profile?.name ?? ""}
@@ -355,8 +359,7 @@ export function App() {
             onSwitch={(soc) => { plans.update((current) => setActive(current, soc)); }} onClear={() => clearSavedPlan(activePlan.soc)} />}
 
           <div className="mascot-invite">
-            <JohnBusiness>{["No idea what you want to do? That’s a fine place to start.", "I’m John Business, your CareerQuest guide. I’ll be with you on every stage.", "The survey takes about seven minutes and turns what you enjoy into fields to explore."]}</JohnBusiness>
-            <button className="primary-button" onClick={openSurvey}>Find my direction: take the survey <span aria-hidden="true">→</span></button>
+            <JohnBusiness>{["No idea what you want to do? That’s a fine place to start.", "I’m John Business, your CareerQuest guide. I’ll be with you on every stage.", "Not sure yet? Choose Find my direction above. Know the job? Plan a career path."]}</JohnBusiness>
           </div>
 
           <div className="quest-card" aria-label="The four stages of CareerQuest">

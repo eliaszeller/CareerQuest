@@ -85,10 +85,17 @@ export function DialogueBox({ lines, onDone, onHide, floating = false }: Props) 
       setShown(prefersReducedMotion() ? Number.MAX_SAFE_INTEGER : 0);
       return;
     }
-    onDone?.();
+    // Past the last line: close, or, where John stays on the page, start his lines again.
+    if (onDone) onDone();
+    else restart();
   }, [typing, last, line.length, onDone]);
 
-  const nextLabel = typing ? "Skip" : last ? (onDone ? "Got it" : null) : "Next";
+  function restart() {
+    setIndex(0);
+    setShown(prefersReducedMotion() ? Number.MAX_SAFE_INTEGER : 0);
+  }
+
+  const nextLabel = typing ? "Skip" : !last ? "Next" : onDone ? "Got it" : lines.length > 1 ? "Talk again" : null;
 
   return <section className={floating ? "jb-box floating" : "jb-box"} aria-label="John Business, your guide">
     <div className="jb-frame" onClick={(event) => { if ((event.target as HTMLElement).closest("button, a")) return; advance(); }}>

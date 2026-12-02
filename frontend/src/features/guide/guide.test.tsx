@@ -21,6 +21,17 @@ describe("John's dialogue box", () => {
   });
 });
 
+describe("John on the page", () => {
+  it("can be heard again after his last line", () => {
+    render(<DialogueBox lines={["One.", "Two."]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+    fireEvent.click(screen.getByRole("button", { name: /Next/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+    fireEvent.click(screen.getByRole("button", { name: /Talk again/ }));
+    expect(screen.getByText("One.", { selector: "[aria-live]" })).toBeInTheDocument();
+  });
+});
+
 describe("John's mouth", () => {
   it("opens on vowels, half opens on consonants and shuts on spaces, punctuation and before he starts", () => {
     const line = "Hi, go.";
