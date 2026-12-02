@@ -90,6 +90,6 @@ export function JohnGuide({ path, context }: { path: RoutePath; context: GuideCo
 
   if (open) return <div className="jb-dock"><DialogueBox floating lines={lines} onDone={done} onHide={hide} /></div>;
   return <button type="button" className="jb-summon" onClick={talk}>
-    <TalkingHead talking={false} decorative /><span>Talk to John</span>
+    <TalkingHead decorative /><span>Talk to John</span>
   </button>;
 }

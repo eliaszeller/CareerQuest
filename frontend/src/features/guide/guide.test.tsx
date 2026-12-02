@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DialogueBox } from "./DialogueBox";
+import { DialogueBox, mouthOpenAfter } from "./DialogueBox";
 import { guideLines, JohnGuide } from "./JohnGuide";
 
 afterEach(() => vi.useRealTimers());
@@ -18,6 +18,18 @@ describe("John's dialogue box", () => {
     for (let tick = 0; tick < 40; tick += 1) act(() => { vi.advanceTimersByTime(50); });
     fireEvent.click(screen.getByRole("button", { name: /Got it/ }));
     expect(done).toHaveBeenCalledOnce();
+  });
+});
+
+describe("John's mouth", () => {
+  it("opens on letters and shuts on spaces, punctuation and before he starts", () => {
+    const line = "Hi, go.";
+    expect(mouthOpenAfter(line, 0)).toBe(false);
+    expect(mouthOpenAfter(line, 2)).toBe(true); // "i"
+    expect(mouthOpenAfter(line, 3)).toBe(false); // ","
+    expect(mouthOpenAfter(line, 4)).toBe(false); // " "
+    expect(mouthOpenAfter(line, 6)).toBe(true); // "o"
+    expect(mouthOpenAfter(line, 7)).toBe(false); // "."
   });
 });
 

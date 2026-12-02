@@ -8,7 +8,7 @@ const QUESTIONS = catalog.questions.length;
 test("survey preserves responses, shows every direction, and supports review", async ({ page }, info) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Career survey", exact: true }).click();
-  await expect(page.getByAltText(/John Business/)).toBeVisible();
+  await expect(page.getByRole("img", { name: /John Business/ })).toBeVisible();
   await page.getByRole("button", { name: "Next section" }).click();
   await expect(page.getByRole("alert")).toContainText("Choose a response");
   for (let section = 0; section < SECTIONS; section++) {
