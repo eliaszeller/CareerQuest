@@ -11,9 +11,9 @@
   body.jb-docked { padding-bottom: 0 !important; }
   main.pw-plan { padding: 0 !important; margin: 0 !important; background: none !important; max-width: none !important; }
 
-  .pw-print-sheet { display: block; font: 10.5pt/1.4 "DM Sans", Arial, sans-serif; color: #000; }
-  .pw-print-sheet h1 { margin: 0 0 2pt; font: 700 18pt/1.2 "DM Sans", Arial, sans-serif !important; letter-spacing: 0 !important; }
-  .pw-print-sheet h2 { margin: 12pt 0 5pt; padding-bottom: 2pt; border-bottom: 1pt solid #000; font: 700 12pt/1.2 "DM Sans", Arial, sans-serif !important; letter-spacing: 0 !important; break-after: avoid; }
+  .pw-print-sheet { display: block; font: 10.5pt/1.4 "Times New Roman", Times, serif; color: #000; }
+  .pw-print-sheet h1 { margin: 0 0 2pt; font: 700 18pt/1.2 "Times New Roman", Times, serif !important; letter-spacing: 0 !important; }
+  .pw-print-sheet h2 { margin: 12pt 0 5pt; padding-bottom: 2pt; border-bottom: 1pt solid #000; font: 700 12pt/1.2 "Times New Roman", Times, serif !important; letter-spacing: 0 !important; break-after: avoid; }
   .pw-print-sheet p { margin: 0; }
   .pp-head p { margin-top: 2pt; }
   .pp-meta, .pp-small { font-size: 8.5pt; color: #333; }
@@ -31,6 +31,5 @@
   .pp-step-no { font-weight: 400; font-size: 8.5pt; color: #333; margin-right: 4pt; }
   .pp-step-meta { font-size: 8.5pt; color: #333; }
   .pp-step-detail { font-size: 9pt; margin-top: 1pt !important; }
-  .pp-steps li.done .pp-step-title { text-decoration: line-through; }
   .pp-foot { margin-top: 12pt !important; padding-top: 4pt; border-top: .5pt solid #999; }
 }

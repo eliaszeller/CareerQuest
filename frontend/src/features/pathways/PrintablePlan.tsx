@@ -7,7 +7,6 @@ type Props = {
   career: string;
   trail: Trail;
   milestones: Milestone[];
-  done: readonly string[];
   firstPaycheck: string;
   tuition: string;
   living: string;
@@ -19,17 +18,16 @@ type Props = {
 };
 
 /**
- * My plan as a printed sheet: black on white, every step with a box to tick by hand, the key
+ * My plan as a printed sheet: black on white, every step with an empty box to tick by hand, the key
  * numbers, this term's classes and who to ask. Only shown when printing; the screen never sees it.
  */
-export function PrintablePlan({ studentName, career, trail, milestones, done, firstPaycheck, tuition, living, pricedFor, last, whoToAsk, note, today }: Props) {
+export function PrintablePlan({ studentName, career, trail, milestones, firstPaycheck, tuition, living, pricedFor, last, whoToAsk, note, today }: Props) {
   const total = milestones.length;
-  const ticked = milestones.filter((item) => done.includes(item.id)).length;
   return <section className="pw-print-sheet">
     <header className="pp-head">
       <h1>{studentName ? `${studentName}’s career plan` : "My career plan"}</h1>
       <p>Toward <strong>{career}</strong> by the {RATINGS[trail.rating].label.toLowerCase()} trail: {trail.name}</p>
-      <p className="pp-meta">Printed {today} from CareerQuest · {ticked} of {total} steps done</p>
+      <p className="pp-meta">Printed {today} from CareerQuest</p>
     </header>
 
     <dl className="pp-numbers">
@@ -43,9 +41,8 @@ export function PrintablePlan({ studentName, career, trail, milestones, done, fi
       <h2>Steps on this trail</h2>
       <ol className="pp-steps">
         {milestones.map((item, index) => {
-          const isDone = done.includes(item.id);
-          return <li key={item.id} className={isDone ? "done" : undefined}>
-            <span className="pp-box">{isDone ? "✓" : ""}</span>
+          return <li key={item.id}>
+            <span className="pp-box" />
             <div>
               <p className="pp-step-title"><span className="pp-step-no">Step {index + 1} of {total}</span> {item.label}</p>
               <p className="pp-step-meta">{MILESTONE_KINDS[item.kind].label}{item.timing ? ` · ${item.timing}` : ""}</p>

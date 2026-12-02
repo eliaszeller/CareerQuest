@@ -153,7 +153,7 @@ export function PlanScreen({ data, trail, studentName, study, pricedFor, done, o
         <button className="text-button" type="button" onClick={() => window.print()}>Print my plan</button>
       </div>
     </div>
-    {printing && <PrintablePlan studentName={studentName} career={data.occupation.title} trail={trail} milestones={milestones} done={done}
+    {printing && <PrintablePlan studentName={studentName} career={data.occupation.title} trail={trail} milestones={milestones}
       firstPaycheck={`${formatStart(trail.years_to_start)}${trail.years_to_full_pay ? `; full pay ${formatStart(trail.years_to_full_pay).toLowerCase()}` : ""}`}
       tuition={cost ? `${cost.tuition}${cost.estimate && cost.tuition !== "None counted" ? " (estimate)" : ""}` : "No figure"}
       living={cost ? `${cost.living}${cost.estimate && cost.living !== "Not counted" ? " (estimate)" : ""}` : "No figure"}
