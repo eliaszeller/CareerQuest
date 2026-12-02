@@ -11,10 +11,10 @@ const steps: Milestone[] = [
 describe("John Business cards", () => {
   it("deals steps face down and turns one over to show it", () => {
     const toggle = vi.fn();
-    render(<StepCards idPrefix="t" milestones={steps} done={[]} onToggle={toggle} carried={["money-fafsa"]} />);
-    const back = screen.getByRole("button", { name: "Turn over card 1: Try it first" });
+    render(<StepCards idPrefix="t" milestones={steps} done={[]} onToggle={toggle} carried={["money-fafsa"]} route={["class-prereqs", "experience-shadow", "money-fafsa", "application-program"]} />);
+    const back = screen.getByRole("button", { name: "Turn over Step 2 of 4: Try it first" });
     expect(back).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByRole("button", { name: "Turn over card 2: Money, from last time" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Turn over Step 3 of 4: Money, from last time" })).toBeInTheDocument();
     fireEvent.click(back);
     expect(back).toHaveAttribute("aria-expanded", "true");
     expect(back.closest("li")).toHaveClass("face-up");

@@ -85,7 +85,7 @@ export function PlanScreen({ data, trail, studentName, study, pricedFor, done, o
         {stillOpen.length === 0 ? "all done." : `${setLastTime - stillOpen.length} done, ${stillOpen.length} still open. ${stillOpen.length === 1 ? "It is" : "They are"} marked “from last time” below.`}
       </p>}
       {next.length > 0 && <p className="pw-note pw-no-print">Turn a card over to see the step. Tick it when it’s done and the next one is dealt.</p>}
-      {next.length > 0 && <StepCards idPrefix="pw-next" milestones={next} done={done} onToggle={tickNext} carried={carried.map((item) => item.id)} />}
+      {next.length > 0 && <StepCards idPrefix="pw-next" milestones={next} done={done} onToggle={tickNext} carried={carried.map((item) => item.id)} route={milestones.map((item) => item.id)} />}
       {allDone && <p className="pw-saved">Every milestone on this trail is ticked. Start a check-in to plan the term ahead, or look again at the trail map.</p>}
       {milestones.length === 0 && <p>We don’t have step-by-step milestones for this trail yet. Start with this term’s check-in, and use the stages on your trail map as the outline.</p>}
       <div className="pw-inline-actions pw-no-print">

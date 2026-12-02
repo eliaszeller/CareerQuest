@@ -85,3 +85,6 @@
 .pw-fold > :last-child { margin-bottom: 1.1rem; }
 @media (max-width: 700px) { .pw-glance { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .pw-fold > summary::before { transition: none; } }
+/* Where this step sits in the whole route: a thin bar under "Step N of M". */
+.jb-back-route { width: 60%; height: 8px; border: 2px solid #fff8e4; background: #12182a; }
+.jb-back-route span { display: block; height: 100%; background: #ffe066; }
