@@ -7,6 +7,7 @@ import { QuickStart, type QuickStartResult } from "./features/character/QuickSta
 import { RetroLandscape, JohnToken } from "./features/character/RetroLandscape";
 import { JohnGuide } from "./features/guide/JohnGuide";
 import { ModeSelect } from "./features/guide/ModeSelect";
+import { RaceLine } from "./features/guide/RaceLine";
 import { ChatDrawer } from "./features/pathways/ChatDrawer";
 import { CheckInScreen, type SaveResult } from "./features/pathways/CheckInScreen";
 import type { Grade, LifeStage, Living, Rating, StudyOption, Trail, TrailsRequest, TrailsResponse } from "./features/pathways/contract";
@@ -161,6 +162,7 @@ export function App() {
   const [trailsData, setTrailsData] = useState<TrailsResponse | null>(null);
   const [notice, setNotice] = useState<{ path: RoutePath; text: string } | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
+  const [startLine, setStartLine] = useState<Trail | null>(null);
   useEffect(() => { writeSession(state); }, [state]);
   useEffect(() => { if (returning) navigate("/plan", { replace: true }); }, [returning, navigate]);
   const patch = useCallback((change: Partial<SessionState>) => setState((current) => ({ ...current, ...change })), []);
@@ -265,7 +267,8 @@ export function App() {
   const continueWithTrail = (chosen: Trail) => {
     selectTrail(chosen.id);
     savePlan(chosen.id);
-    go("/checkin");
+    // Choosing a trail starts the plan: the student crosses the start line, then on to the first check-in.
+    setStartLine(chosen);
   };
   const saveCheckin = (entry: SavedCheckin): SaveResult => {
     const fields = trailId ? planFields(trailId) : null;
@@ -498,6 +501,8 @@ export function App() {
       {shownNotice && <p className="pw-redirect">{shownNotice}</p>}
       {exploring && <aside className="survey-selection"><strong>Exploring {state.selectedCareer}.</strong> Your destination list starts in this field. You can still choose any direction. <button className="text-button" onClick={openSurvey} disabled={navigationLocked}>Review survey</button></aside>}
       {screen()}
+      {startLine && destination && <RaceLine kind="start" career={destination.title} trail={startLine.name}
+        onCross={() => { setStartLine(null); go("/checkin"); }} onHome={() => { setStartLine(null); go("/"); }} onClose={() => setStartLine(null)} />}
       {view !== "/" && view !== "/survey" && <JohnGuide path={view} context={{ name: profile.name.trim(), destination: destination?.title ?? null }} />}
 
       <footer>

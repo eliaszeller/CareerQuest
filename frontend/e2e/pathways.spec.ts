@@ -24,6 +24,7 @@ async function toCheckin(page: Page, color = "blue") {
   await page.getByRole("button", { name: /See the trails to Registered Nurses/ }).click();
   await page.getByRole("button", { name: `Choose the ${color} trail` }).click();
   await page.getByRole("button", { name: /Continue to this term’s check-in/ }).click();
+  await page.getByRole("button", { name: /Cross the start line/ }).click();
   await expect(page.getByRole("heading", { name: "What to take next." })).toBeVisible();
 }
 
@@ -71,6 +72,7 @@ test("quick start, destination, trail map, check-in, My plan, the chat, and comi
   await accessible(page);
   await page.screenshot({ path: info.outputPath("trail-map.png"), fullPage: true });
   await page.getByRole("button", { name: /Continue to this term’s check-in/ }).click();
+  await page.getByRole("button", { name: /Cross the start line/ }).click();
 
   await expect(page.getByRole("heading", { name: "What to take next." })).toBeFocused();
   await expect(page).toHaveURL(/#\/checkin$/);

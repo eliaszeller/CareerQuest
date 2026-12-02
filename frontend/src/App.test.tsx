@@ -68,6 +68,13 @@ async function chooseBlueTrail() {
   fireEvent.click(await screen.findByRole("button", { name: "Choose the blue trail" }));
 }
 
+/** Choosing a trail opens the start line: cross it, then wait for the check-in screen. */
+async function crossStartLine() {
+  fireEvent.click(screen.getByRole("button", { name: /cross the start line/i }));
+  await screen.findByRole("heading", { name: /what to take next/i }, { timeout: 3000 });
+  expect(screen.queryByRole("dialog", { name: "On your marks." })).toBeNull();
+}
+
 describe("landing page and quick start", () => {
   it("introduces CareerQuest and its four stages", () => {
     render(<App />);
@@ -129,7 +136,9 @@ describe("landing page and quick start", () => {
     expect(window.localStorage.getItem(PLANS_KEY)).toBeNull();
     expect(sent("/pathways/trails")[0]).toEqual({ soc: NURSE, life_stage: "college", college_years_completed: 1 });
     fireEvent.click(screen.getByRole("button", { name: /continue to this term’s check-in/i }));
-    expect(screen.getByRole("heading", { name: /what to take next/i })).toBeInTheDocument();
+    const startLine = screen.getByRole("dialog", { name: "On your marks." });
+    expect(within(startLine).getByRole("button", { name: /home/i })).toBeInTheDocument();
+    await crossStartLine();
     expect(savedPlans().active).toBe(NURSE);
     expect(planFor(savedPlans(), NURSE)).toMatchObject({ soc: NURSE, title: "Registered Nurses", trail_id: "blue", study: "public_in_state", living: "campus",
       life_stage: "college", college_years_completed: 1, milestones_done: [], shortlist: [], checkins: [] });
@@ -368,6 +377,7 @@ describe("addresses, Back and reload", () => {
     expect(screen.getByRole("heading", { name: /trails to the summit/i })).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "✓ Chosen trail" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /continue to this term’s check-in/i }));
+    await crossStartLine();
     fireEvent.change(screen.getByLabelText("Paste the classes you can choose from"), { target: { value: "BIOL 201 Human Anatomy 4 credits" } });
     fireEvent.click(screen.getByRole("button", { name: "Read my list" }));
     await screen.findByDisplayValue("Human Anatomy");

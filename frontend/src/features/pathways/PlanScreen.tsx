@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { RaceLine } from "../guide/RaceLine";
 import { flushSync } from "react-dom";
 import { GUIDANCE_NOTE } from "../careers/Sources";
 import type { Ask, StudyOption, Trail, TrailsResponse } from "./contract";
@@ -39,6 +40,17 @@ type Props = {
 /** How long after a check-in its three things count as "last time". */
 const RETURN_AFTER_MS = 12 * 60 * 60 * 1000;
 
+const FINISHED_KEY = "careerquest.finished";
+function finishedBefore(key: string): boolean {
+  try { return (JSON.parse(localStorage.getItem(FINISHED_KEY) ?? "[]") as string[]).includes(key); } catch { return false; }
+}
+function rememberFinished(key: string) {
+  try {
+    const seen = JSON.parse(localStorage.getItem(FINISHED_KEY) ?? "[]") as string[];
+    if (!seen.includes(key)) localStorage.setItem(FINISHED_KEY, JSON.stringify([...seen, key]));
+  } catch { /* a browser that won't keep it shows the finish line again next time */ }
+}
+
 function uniqueAsks(items: Ask[]): Ask[] {
   const seen = new Set<string>();
   return items.filter((item) => { const key = `${item.who}|${item.question}`.toLowerCase(); return !seen.has(key) && Boolean(seen.add(key)); });
@@ -65,6 +77,13 @@ export function PlanScreen({ data, trail, studentName, study, pricedFor, done, o
     onToggle(id);
     window.setTimeout(() => document.getElementById("pw-next-three")?.focus({ preventScroll: true }), 0);
   };
+
+  // The finish line: shown once, the first time every step on this trail is ticked. It can be crossed again from the plan.
+  const finishKey = `${data.occupation.soc}:${trail.id}`;
+  const [finishOpen, setFinishOpen] = useState(() => allDone && !finishedBefore(finishKey));
+  useEffect(() => { if (allDone && !finishedBefore(finishKey)) setFinishOpen(true); }, [allDone, finishKey]);
+  const closeFinish = () => { rememberFinished(finishKey); setFinishOpen(false); };
+  const printAfterFinish = () => { closeFinish(); window.setTimeout(() => window.print(), 50); };
 
   // Printing swaps the screen for a plain checklist sheet. It is built only while printing, so
   // the page never holds its content twice.
@@ -94,7 +113,10 @@ export function PlanScreen({ data, trail, studentName, study, pricedFor, done, o
       </p>}
       {next.length > 0 && <p className="pw-note pw-no-print">Turn a card over to see the step. Tick it when it’s done and the next one is dealt.</p>}
       {next.length > 0 && <StepCards idPrefix="pw-next" milestones={next} done={done} onToggle={tickNext} carried={carried.map((item) => item.id)} route={milestones.map((item) => item.id)} />}
-      {allDone && <p className="pw-saved">Every milestone on this trail is ticked. Start a check-in to plan the term ahead, or look again at the trail map.</p>}
+      {allDone && <div className="pw-finish-flag pw-no-print">
+        <p>Every step on this trail is ticked. You crossed the finish line.</p>
+        <button type="button" onClick={() => setFinishOpen(true)}>See the finish line</button>
+      </div>}
       {milestones.length === 0 && <p>We don’t have step-by-step milestones for this trail yet. Start with this term’s check-in, and use the stages on your trail map as the outline.</p>}
       <div className="pw-inline-actions pw-no-print">
         <button type="button" className="primary-button" onClick={onCheckIn}>Start this term’s check-in <span aria-hidden="true">→</span></button>
@@ -153,6 +175,13 @@ export function PlanScreen({ data, trail, studentName, study, pricedFor, done, o
         <button className="text-button" type="button" onClick={() => window.print()}>Print my plan</button>
       </div>
     </div>
+    {finishOpen && <RaceLine kind="finish" career={data.occupation.title} trail={trail.name}
+      recap={[
+        { label: "Steps done", value: `${ticked} of ${milestones.length}` },
+        { label: "Check-ins", value: String(checkins.length) },
+        { label: "Finished", value: today },
+      ]}
+      onCross={closeFinish} onClose={closeFinish} onHome={() => { rememberFinished(finishKey); onHome(); }} onPrint={printAfterFinish} />}
     {printing && <PrintablePlan studentName={studentName} career={data.occupation.title} trail={trail} milestones={milestones}
       firstPaycheck={`${formatStart(trail.years_to_start)}${trail.years_to_full_pay ? `; full pay ${formatStart(trail.years_to_full_pay).toLowerCase()}` : ""}`}
       tuition={cost ? `${cost.tuition}${cost.estimate && cost.tuition !== "None counted" ? " (estimate)" : ""}` : "No figure"}

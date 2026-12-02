@@ -1,0 +1,80 @@
+/* The start and finish lines: a pixel race track on the mode-select screen's night palette. */
+.rl-layer { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 18px; background: #12182acc; overflow-y: auto; }
+body.rl-open .jb-dock, body.rl-open .jb-summon { visibility: hidden; }
+.rl-screen { position: relative; width: min(760px, 100%); padding: 22px 26px 24px; text-align: left; background: #12182a; color: #fff8e4; border: 5px solid #fff8e4; outline: 4px solid #12182a; box-shadow: 10px 10px 0 #00000055; animation: rl-in .24s steps(4) both; }
+@keyframes rl-in { from { transform: translateY(16px); opacity: 0; } }
+
+.rl-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rl-kicker { margin: 0; font-family: "Pixelify Sans", "Courier New", monospace; font-size: 1rem; color: #dbe97a; }
+.rl-home { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; font-family: "Press Start 2P", "Courier New", monospace; font-size: .62rem; letter-spacing: .08em; color: #fff8e4; background: transparent; border: 3px solid #8a97b5; cursor: pointer; }
+.rl-home span { font-size: 1rem; line-height: 1; }
+.rl-home:hover, .rl-home:focus-visible { border-color: #ffe066; color: #ffe066; }
+.rl-title { margin: 14px 0 6px; font-family: "Press Start 2P", "Courier New", monospace !important; font-weight: 400 !important; font-size: clamp(1.05rem, 3vw, 1.6rem) !important; line-height: 1.4 !important; letter-spacing: .04em !important; color: #ffe066; }
+.rl-sub { margin: 0; font-family: "Pixelify Sans", "Courier New", monospace; font-size: 1.1rem; color: #c6cde0; }
+.rl-sub strong { color: #fff8e4; font-weight: 600; }
+
+/* The track. The line sits at --line; John runs from the left to --past. */
+.rl-track { --line: 52%; --past: 74%; position: relative; height: 150px; margin: 22px 0 14px; overflow: hidden; background: #3a4668; border: 4px solid #fff8e4;
+  background-image: repeating-linear-gradient(90deg, transparent 0 46px, #8a97b544 46px 50px); }
+.rl-finish .rl-track { --line: 78%; --past: 90%; }
+.rl-lane { position: absolute; left: 0; right: 0; top: 50%; height: 4px; background: repeating-linear-gradient(90deg, #fff8e4 0 18px, transparent 18px 34px); opacity: .5; }
+.rl-line { position: absolute; top: 0; bottom: 0; left: var(--line); width: 24px; transform: translateX(-50%); cursor: pointer;
+  background: repeating-conic-gradient(#fff8e4 0 25%, #12182a 0 50%) 0 0 / 12px 12px; }
+.rl-banner { position: absolute; top: 8px; left: var(--line); transform: translateX(-50%); padding: 5px 9px 4px; font-family: "Press Start 2P", "Courier New", monospace; font-size: .6rem; letter-spacing: .14em; color: #12182a; background: #ffe066; border: 3px solid #12182a; z-index: 2; }
+.rl-finish .rl-banner { background: #e0533f; color: #fff8e4; }
+.rl-runner { --s: 64px; position: absolute; left: 6%; bottom: 18px; z-index: 3; transition: left 1s steps(10); animation: rl-bob .5s steps(2) infinite; }
+.rl-runner .jb-head { border-width: 3px; box-shadow: 4px 4px 0 #12182a; }
+@keyframes rl-bob { 50% { transform: translateY(-4px); } }
+.is-crossed .rl-runner { left: min(var(--past), calc(100% - 80px)); }
+
+/* The finish tape breaks in two as John goes through. */
+.rl-tape { position: absolute; top: 58%; left: var(--line); width: 0; z-index: 2; }
+.rl-tape i { position: absolute; top: 0; width: 70px; height: 6px; background: #e0533f; border: 2px solid #12182a; transition: transform .3s steps(3) .55s; }
+.rl-tape i:first-child { right: 0; transform-origin: right center; }
+.rl-tape i:last-child { left: 0; transform-origin: left center; }
+.is-crossed .rl-tape i:first-child { transform: rotate(-38deg) scaleX(.6); }
+.is-crossed .rl-tape i:last-child { transform: rotate(38deg) scaleX(.6); }
+
+/* Confetti: a burst from the line once John is over it. */
+.rl-burst { position: absolute; left: var(--line); top: 50%; z-index: 4; }
+.rl-burst i { position: absolute; width: 8px; height: 8px; opacity: 0; }
+.is-crossed .rl-burst i { animation: rl-pop .9s steps(6) .75s both; }
+@keyframes rl-pop { 0% { opacity: 1; transform: translate(0, 0); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 40px)); } }
+
+.rl-john { min-height: 2.2em; margin: 0 0 14px; padding-left: 2.2em; text-indent: -2.2em; font-family: "Press Start 2P", "Courier New", monospace; font-size: clamp(.68rem, 1.4vw, .82rem); line-height: 2; letter-spacing: .08em; }
+
+.rl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.rl-button { padding: 12px 18px; font-family: "Press Start 2P", "Courier New", monospace; font-size: .7rem; letter-spacing: .06em; color: #12182a; background: #ffe066; border: 4px solid #fff8e4; box-shadow: 4px 4px 0 #000; cursor: pointer; }
+.rl-button:hover:not(:disabled), .rl-button:focus-visible { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #000; }
+.rl-button:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000; }
+.rl-button:disabled { opacity: .5; cursor: default; }
+.rl-cross { font-size: .8rem; padding: 14px 22px; }
+.rl-quiet { color: #fff8e4; background: transparent; border-color: #8a97b5; box-shadow: none; }
+.rl-quiet:hover:not(:disabled), .rl-quiet:focus-visible { border-color: #ffe066; color: #ffe066; box-shadow: none; }
+.rl-screen :focus-visible { outline: 3px solid #76c9f2; outline-offset: 3px; }
+
+.rl-recap h3 { margin: 0 0 12px; font-family: "Pixelify Sans", "Courier New", monospace !important; font-size: 1.4rem !important; color: #dbe97a; }
+.rl-recap h3:focus { outline: none; }
+.rl-recap dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 18px; }
+.rl-recap dl div { padding: 10px 12px; border: 3px solid #3a4668; }
+.rl-recap dt { font-family: "Pixelify Sans", "Courier New", monospace; color: #9aa6c0; font-size: .95rem; }
+.rl-recap dd { margin: 4px 0 0; font-family: "Press Start 2P", "Courier New", monospace; font-size: .78rem; line-height: 1.6; color: #fff8e4; }
+
+/* The finish line's way back in, on My plan once every step is ticked. */
+.pw-finish-flag { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px 16px; background: #12182a; color: #fff8e4; border: 4px solid #12182a; }
+.pw-finish-flag::before { content: ""; width: 28px; height: 28px; flex-shrink: 0; background: repeating-conic-gradient(#fff8e4 0 25%, #12182a 0 50%) 0 0 / 14px 14px; border: 2px solid #fff8e4; }
+.pw-finish-flag p { flex: 1 1 260px; margin: 0; font-family: "Pixelify Sans", "Courier New", monospace; font-size: 1.05rem; }
+.pw-finish-flag button { padding: 9px 14px; font-family: "Press Start 2P", "Courier New", monospace; font-size: .62rem; color: #12182a; background: #ffe066; border: 3px solid #fff8e4; cursor: pointer; }
+
+@media (max-width: 560px) {
+  .rl-screen { padding: 16px 14px 18px; }
+  .rl-track { height: 120px; }
+  .rl-runner { --s: 48px; }
+  .rl-actions .rl-button { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rl-screen, .rl-runner { animation: none; }
+  .rl-runner, .rl-tape i { transition: none; }
+  .is-crossed .rl-burst i { animation: none; }
+}
+@media print { .rl-layer { display: none !important; } }
