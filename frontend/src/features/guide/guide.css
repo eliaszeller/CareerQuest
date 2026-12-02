@@ -1,0 +1,88 @@
+@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap');
+
+/* John's dialogue box: a night-black panel with a chunky cream border, like an old RPG text box. */
+.jb-box { --jb-night: #12182a; --jb-paper: #fff8e4; --jb-lime: #dbe97a; --jb-ink: #23344e; --s: 112px; text-align: left; }
+.jb-frame { display: flex; gap: 20px; align-items: flex-start; padding: 18px 22px 16px 18px; background: var(--jb-night); color: var(--jb-paper); border: 4px solid var(--jb-paper); outline: 4px solid var(--jb-night); box-shadow: 8px 8px 0 #23344e55; cursor: pointer; }
+.jb-words { flex: 1; min-width: 0; }
+.jb-name { margin: 0 0 6px; font-family: "Pixelify Sans", "Courier New", monospace; font-weight: 600; font-size: .95rem; color: var(--jb-lime); }
+.jb-line { margin: 0; min-height: 3.2em; font-family: "Pixelify Sans", "Courier New", monospace; font-size: clamp(1.05rem, 1.6vw, 1.3rem); line-height: 1.45; letter-spacing: .01em; }
+.jb-rest { visibility: hidden; }
+.jb-controls { display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin-top: 10px; font-family: "Pixelify Sans", "Courier New", monospace; }
+.jb-count { margin-right: auto; color: #9aa6c0; font-size: .85rem; }
+.jb-next, .jb-hide { font: inherit; cursor: pointer; background: none; border: 0; color: var(--jb-paper); padding: 4px 6px; }
+.jb-next { font-size: 1rem; display: inline-flex; align-items: center; gap: 8px; }
+.jb-hide { color: #9aa6c0; font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; }
+.jb-next:hover, .jb-hide:hover { color: var(--jb-lime); }
+.jb-next:focus-visible, .jb-hide:focus-visible, .jb-summon:focus-visible { outline: 3px solid var(--jb-lime); outline-offset: 2px; }
+.jb-caret { font-size: .7rem; color: var(--jb-lime); animation: jb-bob .8s steps(2) infinite; }
+
+/* The head: the full portrait, scaled and cropped to John's face. */
+.jb-head { position: relative; flex-shrink: 0; width: var(--s); height: var(--s); overflow: hidden; background: #76c9f2; border: 4px solid var(--jb-paper); image-rendering: pixelated; }
+.jb-head img { position: absolute; max-width: none; width: calc(var(--s) * 1209 / 360); left: calc(var(--s) * -450 / 360); top: calc(var(--s) * -195 / 360); image-rendering: pixelated; }
+.jb-mouth { position: absolute; left: calc(var(--s) * .43); top: calc(var(--s) * .6); width: calc(var(--s) * .27); height: calc(var(--s) * .1); background: #3b1418; border-top: calc(var(--s) * .03) solid #f4f1ea; border-radius: 1px 1px 40% 40%; transform: rotate(-9deg); opacity: 0; }
+.jb-head.talking .jb-mouth { animation: jb-talk .16s steps(1) infinite; }
+.jb-head.talking img { animation: jb-nod .32s steps(1) infinite; }
+.jb-glint { position: absolute; left: calc(var(--s) * .2); top: calc(var(--s) * .34); width: calc(var(--s) * .08); height: calc(var(--s) * .08); background: white; opacity: 0; box-shadow: calc(var(--s) * .3) calc(var(--s) * -.02) 0 white; }
+.jb-head:not(.talking) .jb-glint { animation: jb-glint 5s steps(1) infinite 1.2s; }
+
+@keyframes jb-talk { 0% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes jb-nod { 0% { transform: translateY(0); } 50% { transform: translateY(1px); } }
+@keyframes jb-bob { 0% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+@keyframes jb-glint { 0%, 92% { opacity: 0; } 94% { opacity: .9; } 97% { opacity: 0; } }
+
+/* Docked at the foot of the screen on every step after the home page. */
+.jb-dock { position: fixed; left: 50%; bottom: 18px; z-index: 30; width: min(760px, calc(100% - 28px)); transform: translateX(-50%); animation: jb-rise .22s steps(4) both; }
+.jb-box.floating { --s: 96px; }
+@keyframes jb-rise { from { transform: translate(-50%, 24px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+
+.jb-summon { --s: 44px; --jb-paper: #fff8e4; --jb-lime: #dbe97a; position: fixed; left: 18px; bottom: 18px; z-index: 30; display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; background: #12182a; color: #fff8e4; border: 3px solid #fff8e4; outline: 3px solid #12182a; box-shadow: 5px 5px 0 #23344e55; font-family: "Pixelify Sans", "Courier New", monospace; font-size: 1rem; cursor: pointer; }
+.jb-summon .jb-head { border-width: 2px; }
+.jb-summon:hover { color: #dbe97a; }
+
+/* On the home page and the survey John sits in the page instead. */
+main .mascot-invite { max-width: 820px; margin: 3.5rem auto 3rem; padding: 0; text-align: left; }
+main .mascot-invite .jb-box { margin-bottom: 22px; }
+main .mascot-invite > .primary-button { margin-left: 4px; }
+
+@media (max-width: 640px) {
+  .jb-box { --s: 76px; }
+  .jb-box.floating { --s: 64px; }
+  .jb-frame { gap: 12px; padding: 12px 12px 10px; }
+  .jb-line { font-size: 1rem; }
+  .jb-dock { bottom: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jb-caret, .jb-head.talking .jb-mouth, .jb-head.talking img, .jb-glint, .jb-dock { animation: none !important; }
+}
+
+/* ---- The home page as a quest: map nodes and the quest log show how far the student has got. */
+.node small { font-family: "Pixelify Sans", "Courier New", monospace; font-size: .78rem; color: #8e9bb5; }
+.node.is-current small { color: #dbe97a; }
+.node.is-cleared small { color: #a8d9c7; }
+.node.is-current span { box-shadow: 0 0 0 4px #dbe97a; animation: jb-pulse 1.6s steps(2) infinite; }
+.node.is-locked span { filter: grayscale(.85) brightness(.7); }
+@keyframes jb-pulse { 0% { box-shadow: 0 0 0 4px #dbe97a; } 50% { box-shadow: 0 0 0 8px #dbe97a55; } }
+
+.journey-section .quest-log { list-style: none; padding: 0; counter-reset: none; background: transparent; border: 0; gap: 18px; }
+.quest-log > li { display: flex; }
+.quest-log article { flex: 1; display: flex; flex-direction: column; min-height: 250px; padding: 1.25rem 1.3rem 1.2rem; background: #fff8e4; border: 3px solid #23344e; box-shadow: 6px 6px 0 #23344e22; }
+.quest-log .stage-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 1.4rem; }
+.quest-log .step-number { font-family: "Pixelify Sans", "Courier New", monospace; font-size: 1rem; font-weight: 600; color: #a83b2e; }
+.quest-log .stage-status { font-family: "Pixelify Sans", "Courier New", monospace; font-size: .85rem; padding: 2px 8px; border: 2px solid currentColor; color: #6c7c77; }
+.quest-log h3 { margin: 0 0 .5rem; font-size: 1.35rem; }
+.quest-log .stage-objective { margin: 0; color: #3d4f67; font-size: .95rem; line-height: 1.5; }
+.quest-log .stage-reward { margin: auto 0 0; padding-top: 1rem; border-top: 2px dashed #23344e33; font-size: .88rem; line-height: 1.45; color: #23344e; }
+.quest-log .stage-reward span { display: block; font-family: "Pixelify Sans", "Courier New", monospace; color: #285aaf; font-size: .9rem; margin-bottom: 2px; }
+.quest-log .is-current article { background: #12182a; color: #fff8e4; border-color: #12182a; box-shadow: 6px 6px 0 #dbe97a; }
+.quest-log .is-current h3, .quest-log .is-current .stage-objective, .quest-log .is-current .stage-reward { color: #fff8e4; }
+.quest-log .is-current .stage-status { color: #dbe97a; }
+.quest-log .is-current .step-number { color: #efb686; }
+.quest-log .is-current .stage-reward { border-top-color: #fff8e433; }
+.quest-log .is-current .stage-reward span { color: #dbe97a; }
+.quest-log .is-cleared .stage-status { color: #2f7a57; }
+.quest-log .is-locked article { background: #f1ede0; box-shadow: none; border-style: dashed; }
+.quest-log .is-locked h3, .quest-log .is-locked .stage-objective { color: #6c7c77; }
+.quest-continue { margin-top: 2.2rem; }
+
+@media (prefers-reduced-motion: reduce) { .node.is-current span { animation: none; } }
+body.jb-docked { padding-bottom: 200px; }

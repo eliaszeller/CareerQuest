@@ -69,10 +69,10 @@ async function chooseBlueTrail() {
 }
 
 describe("landing page and quick start", () => {
-  it("introduces CareerQuest and its four screens", () => {
+  it("introduces CareerQuest and its four stages", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: /pick a destination/i })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Four screens. One purpose each." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Your quest, in four stages." })).toBeInTheDocument();
     expect(screen.getAllByRole("article").map((item) => within(item).getByRole("heading").textContent)).toEqual(["Destination", "Trail map", "Check-in", "My plan"]);
   });
 

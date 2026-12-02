@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import catalog from "./catalog.json";
 import type { SurveyResult } from "./contract";
-import john from "../../assets/john-business.png";
+import { DialogueBox } from "../guide/DialogueBox";
 import "./survey.css";
 
 export type SurveyState = { answers: Record<string, number | null>; step: number; result: SurveyResult | null };
@@ -22,8 +22,8 @@ const answersFor = (q: Question): { label: string; value: number | null }[] => {
     : choices.map((label, index) => ({ label, value: index === 5 ? null : index + 1 }));
 };
 
-export function JohnBusiness({ children }: { children: ReactNode }) {
-  return <aside className="john-coach"><div className="john-portrait"><img src={john} alt="John Business, CareerQuest’s pixel-art mascot wearing sunglasses and a suit" /></div><div><p className="kicker">Meet your guide · John Business</p><p>{children}</p></div></aside>;
+export function JohnBusiness({ children }: { children: string | string[] }) {
+  return <DialogueBox lines={typeof children === "string" ? [children] : children} />;
 }
 
 const PREFERENCE_TITLES = { work_style: "How you like to work", learning: "Learning preferences", location: "Location preferences" } as const;

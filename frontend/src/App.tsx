@@ -5,6 +5,7 @@ import { CharacterBuilder, NavigationLock, ProfileSummary } from "./features/cha
 import { CharacterProfile, emptyProfile, toJourneyProfile } from "./features/character/model";
 import { QuickStart, type QuickStartResult } from "./features/character/QuickStart";
 import { RetroLandscape, JohnToken } from "./features/character/RetroLandscape";
+import { JohnGuide } from "./features/guide/JohnGuide";
 import { ChatDrawer } from "./features/pathways/ChatDrawer";
 import { CheckInScreen, type SaveResult } from "./features/pathways/CheckInScreen";
 import type { Grade, LifeStage, Living, Rating, StudyOption, Trail, TrailsRequest, TrailsResponse } from "./features/pathways/contract";
@@ -21,13 +22,16 @@ import type { ProgressChoice } from "./features/pathways/TrailControls";
 import { resolveRoute, useHashRoute, type RoutePath } from "./router";
 import { emptySessionState, readSession, writeSession, type SessionState } from "./session";
 
-// One purpose per screen.
+// The four stages of the quest, in order: what the student does on each, and what they get for it.
 const journey = [
-  { number: "01", label: "Destination", text: "The job. Search, browse a field or take the short survey. Every card shows real pay, entry schooling and outlook." },
-  { number: "02", label: "Trail map", text: "The route and its price. The ways into that job side by side, each with its time and its cost before aid." },
-  { number: "03", label: "Check-in", text: "This term’s classes. Bring what’s on offer and see which ones build toward the job, and what to ask your school." },
-  { number: "04", label: "My plan", text: "What to do next. Three things before your next check-in, every milestone on the way, and who to ask." },
+  { label: "Destination", objective: "Choose the job you’re aiming for. Search, browse a field or take the survey.", reward: "Pay, entry schooling and outlook for every career" },
+  { label: "Trail map", objective: "Compare the routes into that job side by side, then pick one.", reward: "Each route’s time, and its cost before aid" },
+  { label: "Check-in", objective: "Bring the classes on offer this term.", reward: "Which classes build toward the job, and what to ask your school" },
+  { label: "My plan", objective: "Collect your plan and bring it back every term.", reward: "Three next steps, every milestone, and who to ask" },
 ];
+const NODE_ICONS = ["▲", "●■◆", "✎", "✓"];
+type StageStatus = "cleared" | "current" | "locked";
+const STATUS_TEXT: Record<StageStatus, string> = { cleared: "Cleared", current: "You are here", locked: "Locked" };
 
 /** What each screen is called in the browser tab and when a screen reader announces a move. */
 const TITLES: Record<RoutePath, string> = {
@@ -314,6 +318,25 @@ export function App() {
   const scrollToHow = () => document.querySelector("#how")?.scrollIntoView({ behavior: "smooth" });
   const hasPlan = (destination !== null && trailId !== null) || activePlan !== null;
 
+  // ---- how far through the quest the student is, for the quest map and quest log
+  const questPlan = plan ?? activePlan;
+  const clearedStages = [
+    destination !== null || activePlan !== null,
+    trailId !== null || activePlan !== null,
+    (questPlan?.checkins.length ?? 0) > 0,
+    (questPlan?.milestones_done.length ?? 0) > 0,
+  ];
+  const currentStage = clearedStages.findIndex((cleared) => !cleared);
+  const stageStatus = (index: number): StageStatus => clearedStages[index] ? "cleared" : index === currentStage ? "current" : "locked";
+  const continueQuest = () => {
+    if (currentStage === 0) go(approved ? "/destination" : "/start");
+    else if (currentStage === 1 && destination) go("/trails");
+    else if (currentStage === 2) { if (destination && trailId) go("/checkin"); else if (activePlan) resumePlan(activePlan, "/checkin"); else go("/destination"); }
+    else openMyPlan();
+  };
+  const questButton = currentStage === 0 ? (approved ? "Start stage 1: choose a destination" : "Start stage 1: three quick questions")
+    : currentStage === -1 ? "Open my plan" : `Continue stage ${currentStage + 1}: ${journey[currentStage].label}`;
+
   const landing = <main id="main">
         <section className="hero" id="top">
           <div className="eyebrow"><span /> A career advisor you can come back to</div>
@@ -331,20 +354,24 @@ export function App() {
             onPlan={() => resumePlan(activePlan, "/plan")} onCheckIn={() => resumePlan(activePlan, "/checkin")}
             onSwitch={(soc) => { plans.update((current) => setActive(current, soc)); }} onClear={() => clearSavedPlan(activePlan.soc)} />}
 
-          <div className="quest-card" aria-label="The four screens of CareerQuest">
+          <div className="mascot-invite">
+            <JohnBusiness>{["No idea what you want to do? That’s a fine place to start.", "I’m John Business, your CareerQuest guide. I’ll be with you on every stage.", "The survey takes about seven minutes and turns what you enjoy into fields to explore."]}</JohnBusiness>
+            <button className="primary-button" onClick={openSurvey}>Find my direction: take the survey <span aria-hidden="true">→</span></button>
+          </div>
+
+          <div className="quest-card" aria-label="The four stages of CareerQuest">
             <div className="card-topline">
-              <span>How it goes</span>
+              <span>Quest map</span>
               <span className="status"><i /> About a minute to start</span>
             </div>
             <div className="path-map" aria-hidden="true">
               <div className="path-line" />
-              <div className="node node-one"><span>▲</span><b>Destination</b></div>
-              <div className="node node-two"><span>●■◆</span><b>Trail map</b></div>
-              <div className="node node-three"><span>✎</span><b>Check-in</b></div>
-              <div className="node node-four"><span>✓</span><b>My plan</b></div>
+              {journey.map((item, index) => <div key={item.label} className={`node node-${["one", "two", "three", "four"][index]} is-${stageStatus(index)}`}>
+                <span>{stageStatus(index) === "cleared" ? "✓" : NODE_ICONS[index]}</span><b>{item.label}</b><small>{STATUS_TEXT[stageStatus(index)]}</small>
+              </div>)}
             </div>
             <div className="resource-strip">
-              <span>You leave with</span>
+              <span>Loot you leave with</span>
               <ul>
                 <li>A destination</li><li>A route and its price</li><li>This term’s classes</li><li>Three next steps</li><li>Who to ask</li>
               </ul>
@@ -352,22 +379,25 @@ export function App() {
           </div>
         </section>
 
-        <section className="mascot-invite"><JohnBusiness>No idea what you want to do? That’s a fine place to start. I’m John Business, your CareerQuest guide. The survey takes about seven minutes and turns what you enjoy into fields to explore.</JohnBusiness><button className="primary-button" onClick={openSurvey}>Find my direction · Take the survey →</button></section>
         <section className="journey-section" id="how">
           <div className="section-heading">
             <p className="kicker">How it works</p>
-            <h2>Four screens. One purpose each.</h2>
-            <p>Three quick questions get you in. Then CareerQuest pairs public career data with a plan you can bring back every term.</p>
+            <h2>Your quest, in four stages.</h2>
+            <p>Clear each stage to open the next. Three quick questions get you to the start line, and your progress is kept in this browser.</p>
           </div>
-          <div className="journey-grid">
-            {journey.map((item) => (
-              <article key={item.number}>
-                <span className="step-number">{item.number}</span>
-                <h3>{item.label}</h3>
-                <p>{item.text}</p>
-              </article>
+          <ol className="journey-grid quest-log">
+            {journey.map((item, index) => (
+              <li key={item.label} className={`is-${stageStatus(index)}`}>
+                <article aria-label={`Stage ${index + 1}, ${item.label}: ${STATUS_TEXT[stageStatus(index)]}`}>
+                  <div className="stage-top"><span className="step-number">Stage {index + 1}</span><span className="stage-status">{STATUS_TEXT[stageStatus(index)]}</span></div>
+                  <h3>{item.label}</h3>
+                  <p className="stage-objective">{item.objective}</p>
+                  <p className="stage-reward"><span>Reward</span>{item.reward}</p>
+                </article>
+              </li>
             ))}
-          </div>
+          </ol>
+          <div className="quest-continue"><button className="primary-button" type="button" onClick={continueQuest}>{questButton} <span aria-hidden="true">→</span></button></div>
         </section>
 
         <section className="trust-section" id="trust">
@@ -465,6 +495,7 @@ export function App() {
       {shownNotice && <p className="pw-redirect">{shownNotice}</p>}
       {exploring && <aside className="survey-selection"><strong>Exploring {state.selectedCareer}.</strong> Your destination list starts in this field. You can still choose any direction. <button className="text-button" onClick={openSurvey} disabled={navigationLocked}>Review survey</button></aside>}
       {screen()}
+      {view !== "/" && view !== "/survey" && <JohnGuide path={view} context={{ name: profile.name.trim(), destination: destination?.title ?? null }} />}
 
       <footer>
         <span>CareerQuest</span>
