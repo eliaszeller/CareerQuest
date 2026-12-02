@@ -1,8 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Press+Start+2P&display=swap');
 
 /* John's dialogue box: plain black, a thick white border, white pixel type and a one-bit head. */
-.jb-box { --jb-night: #000; --jb-paper: #fff; --jb-lime: #dbe97a; --s: 104px; text-align: left; }
-.jb-frame { display: flex; gap: 26px; align-items: flex-start; padding: 22px 26px 16px 22px; background: #000; color: #fff; border: 6px solid #fff; outline: 3px solid #000; box-shadow: 8px 8px 0 #23344e44; cursor: pointer; }
+.jb-box { --jb-night: #000; --jb-paper: #fff; --jb-lime: #dbe97a; --s: 84px; text-align: left; }
+.jb-frame { display: flex; gap: 22px; align-items: flex-start; padding: 22px 26px 16px 22px; background: #000; color: #fff; border: 6px solid #fff; outline: 3px solid #000; box-shadow: 8px 8px 0 #23344e44; cursor: pointer; }
 .jb-words { flex: 1; min-width: 0; }
 .jb-line { margin: 4px 0 0; min-height: 4.2em; padding-left: 2.2em; text-indent: -2.2em; font-family: "Press Start 2P", "Courier New", monospace; font-size: clamp(.8rem, 1.3vw, 1rem); line-height: 2; letter-spacing: .12em; word-spacing: .2em; }
 .jb-star { display: inline-block; width: 2.2em; text-indent: 0; }
@@ -16,22 +16,23 @@
 .jb-next:focus-visible, .jb-hide:focus-visible, .jb-summon:focus-visible { outline: 3px solid #ffe066; outline-offset: 2px; }
 .jb-caret { font-size: .55rem; animation: jb-bob .8s steps(2) infinite; }
 
-/* The head: one-bit pixel art on black. Two mouth frames take turns while he talks. */
-.jb-head { flex-shrink: 0; width: var(--s); height: var(--s); }
-.jb-head svg { display: block; width: 100%; height: 100%; fill: #fff; }
-.jb-open { visibility: hidden; }
-.jb-head.talking .jb-shut { animation: jb-talk .18s steps(1) infinite reverse; }
-.jb-head.talking .jb-open { animation: jb-talk .18s steps(1) infinite; }
-.jb-glint { opacity: 0; fill: #000; }
-.jb-head:not(.talking) .jb-glint { animation: jb-glint 4s steps(1) infinite 1s; }
+/* The head: John's full-colour portrait, scaled and cropped to his face, with a white pixel frame. */
+.jb-head { position: relative; flex-shrink: 0; width: var(--s); height: var(--s); overflow: hidden; background: #76c9f2; border: 3px solid #fff; image-rendering: pixelated; }
+.jb-head img { position: absolute; max-width: none; width: calc(var(--s) * 1209 / 360); left: calc(var(--s) * -450 / 360); top: calc(var(--s) * -195 / 360); image-rendering: pixelated; }
+.jb-mouth { position: absolute; left: calc(var(--s) * .43); top: calc(var(--s) * .6); width: calc(var(--s) * .27); height: calc(var(--s) * .1); background: #3b1418; border-top: calc(var(--s) * .03) solid #f4f1ea; border-radius: 1px 1px 40% 40%; transform: rotate(-9deg); opacity: 0; }
+.jb-head.talking .jb-mouth { animation: jb-talk .16s steps(1) infinite; }
+.jb-head.talking img { animation: jb-nod .32s steps(1) infinite; }
+.jb-glint { position: absolute; left: calc(var(--s) * .2); top: calc(var(--s) * .34); width: calc(var(--s) * .08); height: calc(var(--s) * .08); background: white; opacity: 0; box-shadow: calc(var(--s) * .3) calc(var(--s) * -.02) 0 white; }
+.jb-head:not(.talking) .jb-glint { animation: jb-glint 5s steps(1) infinite 1.2s; }
 
-@keyframes jb-talk { 0% { visibility: hidden; } 50% { visibility: visible; } }
+@keyframes jb-talk { 0% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes jb-nod { 0% { transform: translateY(0); } 50% { transform: translateY(1px); } }
 @keyframes jb-bob { 0% { transform: translateY(0); } 50% { transform: translateY(3px); } }
 @keyframes jb-glint { 0%, 90% { opacity: 0; } 92% { opacity: 1; } 96% { opacity: 0; } }
 
 /* Docked at the foot of the screen on every step after the home page. */
 .jb-dock { position: fixed; left: 50%; bottom: 18px; z-index: 30; width: min(760px, calc(100% - 28px)); transform: translateX(-50%); animation: jb-rise .22s steps(4) both; }
-.jb-box.floating { --s: 88px; }
+.jb-box.floating { --s: 72px; }
 @keyframes jb-rise { from { transform: translate(-50%, 24px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
 
 .jb-summon { --s: 40px; position: fixed; left: 18px; bottom: 18px; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 6px 14px 6px 8px; background: #000; color: #fff; border: 4px solid #fff; outline: 3px solid #000; box-shadow: 5px 5px 0 #23344e55; font-family: "Press Start 2P", "Courier New", monospace; font-size: .62rem; letter-spacing: .1em; cursor: pointer; }
@@ -43,14 +44,14 @@ main .mascot-invite .jb-box { margin-bottom: 22px; }
 main .mascot-invite > .primary-button { margin-left: 4px; }
 
 @media (max-width: 640px) {
-  .jb-box { --s: 76px; }
-  .jb-box.floating { --s: 64px; }
+  .jb-box { --s: 64px; }
+  .jb-box.floating { --s: 56px; }
   .jb-frame { gap: 12px; padding: 14px 12px 10px; border-width: 5px; }
   .jb-line { font-size: .72rem; letter-spacing: .08em; }
   .jb-dock { bottom: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .jb-caret, .jb-head.talking .jb-shut, .jb-head.talking .jb-open, .jb-glint, .jb-dock { animation: none !important; }
+  .jb-caret, .jb-head.talking .jb-mouth, .jb-head.talking img, .jb-glint, .jb-dock { animation: none !important; }
 }
 
 /* ---- The home page as a quest: map nodes and the quest log show how far the student has got. */
