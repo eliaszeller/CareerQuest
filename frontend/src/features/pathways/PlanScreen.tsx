@@ -1,9 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { GUIDANCE_NOTE } from "../careers/Sources";
 import type { Ask, StudyOption, Trail, TrailsResponse } from "./contract";
 import { MilestoneList } from "./MilestoneList";
+import { PrintablePlan } from "./PrintablePlan";
 import { StepCards } from "./StepCards";
 import "./stepcards.css";
+import "./printplan.css";
 import { carriedOver, costView, formatLoad, formatSavedDate, formatStart, milestonesDone, nextMilestones } from "./model";
 import { AskList, PathwayProgress, RatingBadge } from "./parts";
 import type { SavedCheckin } from "./storage";
@@ -63,11 +66,16 @@ export function PlanScreen({ data, trail, studentName, study, pricedFor, done, o
     window.setTimeout(() => document.getElementById("pw-next-three")?.focus({ preventScroll: true }), 0);
   };
 
-  // Folded sections open for printing, so a printed plan has everything.
+  // Printing swaps the screen for a plain checklist sheet. It is built only while printing, so
+  // the page never holds its content twice.
+  const [printing, setPrinting] = useState(false);
   useEffect(() => {
-    const openAll = () => document.querySelectorAll<HTMLDetailsElement>(".pw-fold").forEach((fold) => { fold.open = true; });
-    window.addEventListener("beforeprint", openAll);
-    return () => window.removeEventListener("beforeprint", openAll);
+    const start = () => flushSync(() => setPrinting(true));
+    const end = () => setPrinting(false);
+    document.body.classList.add("has-print-sheet");
+    window.addEventListener("beforeprint", start);
+    window.addEventListener("afterprint", end);
+    return () => { document.body.classList.remove("has-print-sheet"); window.removeEventListener("beforeprint", start); window.removeEventListener("afterprint", end); };
   }, []);
 
   return <main id="main" className="paths-page pw-page pw-plan">
@@ -145,6 +153,10 @@ export function PlanScreen({ data, trail, studentName, study, pricedFor, done, o
         <button className="text-button" type="button" onClick={() => window.print()}>Print my plan</button>
       </div>
     </div>
-    <p className="pw-print-only pw-note">CareerQuest: educational guidance, not a guarantee. Pay is the national figure for everyone in the job. Prices are published sticker prices before financial aid.</p>
+    {printing && <PrintablePlan studentName={studentName} career={data.occupation.title} trail={trail} milestones={milestones} done={done}
+      firstPaycheck={`${formatStart(trail.years_to_start)}${trail.years_to_full_pay ? `; full pay ${formatStart(trail.years_to_full_pay).toLowerCase()}` : ""}`}
+      tuition={cost ? `${cost.tuition}${cost.estimate && cost.tuition !== "None counted" ? " (estimate)" : ""}` : "No figure"}
+      living={cost ? `${cost.living}${cost.estimate && cost.living !== "Not counted" ? " (estimate)" : ""}` : "No figure"}
+      pricedFor={pricedFor} last={last} whoToAsk={whoToAsk} note={note} today={today} />}
   </main>;
 }

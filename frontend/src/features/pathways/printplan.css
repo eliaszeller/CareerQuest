@@ -1,0 +1,36 @@
+/* ---- My plan on paper: only the checklist sheet prints. Light on ink, black on white. */
+.pw-print-sheet { display: none; }
+
+@media print {
+  @page { margin: 14mm 14mm 16mm; }
+  body { background: #fff !important; color: #000 !important; }
+  /* Everything on screen stays on screen: header, footer, John, the chat, and the plan page itself. */
+  body.has-print-sheet .topbar, body.has-print-sheet footer, body.has-print-sheet .jb-summon, body.has-print-sheet .jb-dock,
+  body.has-print-sheet .cq-chat-layer, body.has-print-sheet .skip-link, body.has-print-sheet .pw-redirect, body.has-print-sheet .survey-selection,
+  main.pw-plan > :not(.pw-print-sheet) { display: none !important; }
+  body.jb-docked { padding-bottom: 0 !important; }
+  main.pw-plan { padding: 0 !important; margin: 0 !important; background: none !important; max-width: none !important; }
+
+  .pw-print-sheet { display: block; font: 10.5pt/1.4 "DM Sans", Arial, sans-serif; color: #000; }
+  .pw-print-sheet h1 { margin: 0 0 2pt; font: 700 18pt/1.2 "DM Sans", Arial, sans-serif !important; letter-spacing: 0 !important; }
+  .pw-print-sheet h2 { margin: 12pt 0 5pt; padding-bottom: 2pt; border-bottom: 1pt solid #000; font: 700 12pt/1.2 "DM Sans", Arial, sans-serif !important; letter-spacing: 0 !important; break-after: avoid; }
+  .pw-print-sheet p { margin: 0; }
+  .pp-head p { margin-top: 2pt; }
+  .pp-meta, .pp-small { font-size: 8.5pt; color: #333; }
+  .pp-small { margin-top: 4pt !important; }
+  .pp-numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 10pt 0 0; border: 1pt solid #000; }
+  .pp-numbers div { padding: 4pt 6pt; border-right: .5pt solid #000; }
+  .pp-numbers div:last-child { border-right: 0; }
+  .pp-numbers dt { font-size: 8pt; color: #333; }
+  .pp-numbers dd { margin: 1pt 0 0; font-weight: 700; }
+  .pp-steps, .pp-plain { list-style: none; margin: 0; padding: 0; }
+  .pp-steps li { display: flex; gap: 8pt; padding: 5pt 0; border-bottom: .5pt solid #bbb; break-inside: avoid; }
+  .pp-plain li { display: flex; gap: 8pt; padding: 3pt 0; break-inside: avoid; }
+  .pp-box { flex: 0 0 auto; width: 10pt; height: 10pt; margin-top: 2pt; border: 1pt solid #000; font-size: 9pt; line-height: 10pt; text-align: center; }
+  .pp-step-title { font-weight: 700; }
+  .pp-step-no { font-weight: 400; font-size: 8.5pt; color: #333; margin-right: 4pt; }
+  .pp-step-meta { font-size: 8.5pt; color: #333; }
+  .pp-step-detail { font-size: 9pt; margin-top: 1pt !important; }
+  .pp-steps li.done .pp-step-title { text-decoration: line-through; }
+  .pp-foot { margin-top: 12pt !important; padding-top: 4pt; border-top: .5pt solid #999; }
+}
