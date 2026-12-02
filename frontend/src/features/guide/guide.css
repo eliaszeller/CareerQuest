@@ -1,43 +1,41 @@
-@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Press+Start+2P&display=swap');
 
-/* John's dialogue box: a night-black panel with a chunky cream border, like an old RPG text box. */
-.jb-box { --jb-night: #12182a; --jb-paper: #fff8e4; --jb-lime: #dbe97a; --jb-ink: #23344e; --s: 112px; text-align: left; }
-.jb-frame { display: flex; gap: 20px; align-items: flex-start; padding: 18px 22px 16px 18px; background: var(--jb-night); color: var(--jb-paper); border: 4px solid var(--jb-paper); outline: 4px solid var(--jb-night); box-shadow: 8px 8px 0 #23344e55; cursor: pointer; }
+/* John's dialogue box: plain black, a thick white border, white pixel type and a one-bit head. */
+.jb-box { --jb-night: #000; --jb-paper: #fff; --jb-lime: #dbe97a; --s: 104px; text-align: left; }
+.jb-frame { display: flex; gap: 26px; align-items: flex-start; padding: 22px 26px 16px 22px; background: #000; color: #fff; border: 6px solid #fff; outline: 3px solid #000; box-shadow: 8px 8px 0 #23344e44; cursor: pointer; }
 .jb-words { flex: 1; min-width: 0; }
-.jb-name { margin: 0 0 6px; font-family: "Pixelify Sans", "Courier New", monospace; font-weight: 600; font-size: .95rem; color: var(--jb-lime); }
-.jb-line { margin: 0; min-height: 3.2em; font-family: "Pixelify Sans", "Courier New", monospace; font-size: clamp(1.05rem, 1.6vw, 1.3rem); line-height: 1.45; letter-spacing: .01em; }
+.jb-line { margin: 4px 0 0; min-height: 4.2em; padding-left: 2.2em; text-indent: -2.2em; font-family: "Press Start 2P", "Courier New", monospace; font-size: clamp(.8rem, 1.3vw, 1rem); line-height: 2; letter-spacing: .12em; word-spacing: .2em; }
+.jb-star { display: inline-block; width: 2.2em; text-indent: 0; }
 .jb-rest { visibility: hidden; }
-.jb-controls { display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin-top: 10px; font-family: "Pixelify Sans", "Courier New", monospace; }
-.jb-count { margin-right: auto; color: #9aa6c0; font-size: .85rem; }
-.jb-next, .jb-hide { font: inherit; cursor: pointer; background: none; border: 0; color: var(--jb-paper); padding: 4px 6px; }
-.jb-next { font-size: 1rem; display: inline-flex; align-items: center; gap: 8px; }
-.jb-hide { color: #9aa6c0; font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; }
-.jb-next:hover, .jb-hide:hover { color: var(--jb-lime); }
-.jb-next:focus-visible, .jb-hide:focus-visible, .jb-summon:focus-visible { outline: 3px solid var(--jb-lime); outline-offset: 2px; }
-.jb-caret { font-size: .7rem; color: var(--jb-lime); animation: jb-bob .8s steps(2) infinite; }
+.jb-controls { display: flex; align-items: center; justify-content: flex-end; gap: 18px; margin-top: 8px; font-family: "Press Start 2P", "Courier New", monospace; font-size: .62rem; letter-spacing: .1em; }
+.jb-count { margin-right: auto; color: #8a8a8a; }
+.jb-next, .jb-hide { font: inherit; letter-spacing: inherit; cursor: pointer; background: none; border: 0; color: #fff; padding: 6px 4px; }
+.jb-next { display: inline-flex; align-items: center; gap: 10px; }
+.jb-hide { color: #8a8a8a; }
+.jb-next:hover, .jb-hide:hover { color: #ffe066; }
+.jb-next:focus-visible, .jb-hide:focus-visible, .jb-summon:focus-visible { outline: 3px solid #ffe066; outline-offset: 2px; }
+.jb-caret { font-size: .55rem; animation: jb-bob .8s steps(2) infinite; }
 
-/* The head: the full portrait, scaled and cropped to John's face. */
-.jb-head { position: relative; flex-shrink: 0; width: var(--s); height: var(--s); overflow: hidden; background: #76c9f2; border: 4px solid var(--jb-paper); image-rendering: pixelated; }
-.jb-head img { position: absolute; max-width: none; width: calc(var(--s) * 1209 / 360); left: calc(var(--s) * -450 / 360); top: calc(var(--s) * -195 / 360); image-rendering: pixelated; }
-.jb-mouth { position: absolute; left: calc(var(--s) * .43); top: calc(var(--s) * .6); width: calc(var(--s) * .27); height: calc(var(--s) * .1); background: #3b1418; border-top: calc(var(--s) * .03) solid #f4f1ea; border-radius: 1px 1px 40% 40%; transform: rotate(-9deg); opacity: 0; }
-.jb-head.talking .jb-mouth { animation: jb-talk .16s steps(1) infinite; }
-.jb-head.talking img { animation: jb-nod .32s steps(1) infinite; }
-.jb-glint { position: absolute; left: calc(var(--s) * .2); top: calc(var(--s) * .34); width: calc(var(--s) * .08); height: calc(var(--s) * .08); background: white; opacity: 0; box-shadow: calc(var(--s) * .3) calc(var(--s) * -.02) 0 white; }
-.jb-head:not(.talking) .jb-glint { animation: jb-glint 5s steps(1) infinite 1.2s; }
+/* The head: one-bit pixel art on black. Two mouth frames take turns while he talks. */
+.jb-head { flex-shrink: 0; width: var(--s); height: var(--s); }
+.jb-head svg { display: block; width: 100%; height: 100%; fill: #fff; }
+.jb-open { visibility: hidden; }
+.jb-head.talking .jb-shut { animation: jb-talk .18s steps(1) infinite reverse; }
+.jb-head.talking .jb-open { animation: jb-talk .18s steps(1) infinite; }
+.jb-glint { opacity: 0; fill: #000; }
+.jb-head:not(.talking) .jb-glint { animation: jb-glint 4s steps(1) infinite 1s; }
 
-@keyframes jb-talk { 0% { opacity: 0; } 50% { opacity: 1; } }
-@keyframes jb-nod { 0% { transform: translateY(0); } 50% { transform: translateY(1px); } }
+@keyframes jb-talk { 0% { visibility: hidden; } 50% { visibility: visible; } }
 @keyframes jb-bob { 0% { transform: translateY(0); } 50% { transform: translateY(3px); } }
-@keyframes jb-glint { 0%, 92% { opacity: 0; } 94% { opacity: .9; } 97% { opacity: 0; } }
+@keyframes jb-glint { 0%, 90% { opacity: 0; } 92% { opacity: 1; } 96% { opacity: 0; } }
 
 /* Docked at the foot of the screen on every step after the home page. */
 .jb-dock { position: fixed; left: 50%; bottom: 18px; z-index: 30; width: min(760px, calc(100% - 28px)); transform: translateX(-50%); animation: jb-rise .22s steps(4) both; }
-.jb-box.floating { --s: 96px; }
+.jb-box.floating { --s: 88px; }
 @keyframes jb-rise { from { transform: translate(-50%, 24px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
 
-.jb-summon { --s: 44px; --jb-paper: #fff8e4; --jb-lime: #dbe97a; position: fixed; left: 18px; bottom: 18px; z-index: 30; display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; background: #12182a; color: #fff8e4; border: 3px solid #fff8e4; outline: 3px solid #12182a; box-shadow: 5px 5px 0 #23344e55; font-family: "Pixelify Sans", "Courier New", monospace; font-size: 1rem; cursor: pointer; }
-.jb-summon .jb-head { border-width: 2px; }
-.jb-summon:hover { color: #dbe97a; }
+.jb-summon { --s: 40px; position: fixed; left: 18px; bottom: 18px; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 6px 14px 6px 8px; background: #000; color: #fff; border: 4px solid #fff; outline: 3px solid #000; box-shadow: 5px 5px 0 #23344e55; font-family: "Press Start 2P", "Courier New", monospace; font-size: .62rem; letter-spacing: .1em; cursor: pointer; }
+.jb-summon:hover { color: #ffe066; }
 
 /* On the home page and the survey John sits in the page instead. */
 main .mascot-invite { max-width: 820px; margin: 3.5rem auto 3rem; padding: 0; text-align: left; }
@@ -47,12 +45,12 @@ main .mascot-invite > .primary-button { margin-left: 4px; }
 @media (max-width: 640px) {
   .jb-box { --s: 76px; }
   .jb-box.floating { --s: 64px; }
-  .jb-frame { gap: 12px; padding: 12px 12px 10px; }
-  .jb-line { font-size: 1rem; }
+  .jb-frame { gap: 12px; padding: 14px 12px 10px; border-width: 5px; }
+  .jb-line { font-size: .72rem; letter-spacing: .08em; }
   .jb-dock { bottom: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .jb-caret, .jb-head.talking .jb-mouth, .jb-head.talking img, .jb-glint, .jb-dock { animation: none !important; }
+  .jb-caret, .jb-head.talking .jb-shut, .jb-head.talking .jb-open, .jb-glint, .jb-dock { animation: none !important; }
 }
 
 /* ---- The home page as a quest: map nodes and the quest log show how far the student has got. */

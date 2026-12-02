@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import john from "../../assets/john-business.png";
 import "./guide.css";
 
 /** Milliseconds per letter while John is talking. */
@@ -9,12 +8,51 @@ function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** John's head, cropped from the full portrait, with a mouth that opens and shuts while he talks. */
+/*
+ * John's head as one-bit pixel art, drawn for the dialogue box: slicked-back hair, sunglasses
+ * and a salesman's smirk. "#" is a lit pixel. The mouth rows swap while he talks.
+ */
+const HEAD = [
+  "......########......",
+  "....############....",
+  "...##############...",
+  "..###.#.#.#.#######.",
+  "..##############.##.",
+  "..##............##..",
+  "..#..............#..",
+  ".##################.",
+  ".########..######.#.",
+  "..#.####....####.#..",
+  "..#..............#..",
+  "..#.......#......#..",
+  "MOUTH",
+  "MOUTH2",
+  "...#....####....#...",
+  "....#..........#....",
+  ".....##########.....",
+  "........#..#........",
+  "...#####.##.#####...",
+  "..######.##.######..",
+];
+const MOUTH_SHUT = ["..#..........##..#..", "..#....######....#.."];
+const MOUTH_OPEN = ["..#.....####.....#..", "..#....#....#....#.."];
+
+function pixels(rows: string[]): string {
+  return rows.flatMap((row, y) => [...row].map((cell, x) => (cell === "#" ? `M${x} ${y}h1v1h-1z` : ""))).join("");
+}
+const headRows = (mouth: string[]) => HEAD.map((row) => (row === "MOUTH" ? mouth[0] : row === "MOUTH2" ? mouth[1] : row));
+const SHUT = pixels(headRows(MOUTH_SHUT));
+const OPEN = pixels(headRows(MOUTH_OPEN));
+
+/** John's pixel head, with a mouth that opens and shuts while he talks. */
 export function TalkingHead({ talking, decorative = false }: { talking: boolean; decorative?: boolean }) {
   return <div className={talking ? "jb-head talking" : "jb-head"}>
-    <img src={john} alt={decorative ? "" : "John Business, CareerQuest’s pixel-art guide in sunglasses and a suit"} />
-    <span className="jb-mouth" aria-hidden="true" />
-    <span className="jb-glint" aria-hidden="true" />
+    <svg viewBox="-1 -1 22 22" shapeRendering="crispEdges" role={decorative ? undefined : "img"} aria-hidden={decorative || undefined}
+      aria-label={decorative ? undefined : "John Business, CareerQuest’s guide, in pixel art with slicked hair and sunglasses"}>
+      <path className="jb-shut" d={SHUT} />
+      <path className="jb-open" d={OPEN} />
+      <rect className="jb-glint" x="4" y="7" width="1" height="1" />
+    </svg>
   </div>;
 }
 
@@ -71,8 +109,7 @@ export function DialogueBox({ lines, onDone, onHide, floating = false }: Props) 
     <div className="jb-frame" onClick={(event) => { if ((event.target as HTMLElement).closest("button, a")) return; advance(); }}>
       <TalkingHead talking={typing} decorative={floating} />
       <div className="jb-words">
-        <p className="jb-name">John Business</p>
-        <p className="jb-line" aria-hidden="true">{line.slice(0, shown)}<span className="jb-rest">{line.slice(shown)}</span></p>
+        <p className="jb-line" aria-hidden="true"><span className="jb-star">*</span>{line.slice(0, shown)}<span className="jb-rest">{line.slice(shown)}</span></p>
         <p className="visually-hidden" aria-live="polite">{line}</p>
         <div className="jb-controls">
           {lines.length > 1 && <span className="jb-count">{index + 1}/{lines.length}</span>}
