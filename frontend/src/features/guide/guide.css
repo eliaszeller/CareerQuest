@@ -16,10 +16,11 @@
 .jb-next:focus-visible, .jb-hide:focus-visible, .jb-summon:focus-visible { outline: 3px solid #ffe066; outline-offset: 2px; }
 .jb-caret { font-size: .55rem; animation: jb-bob .8s steps(2) infinite; }
 
-/* The head: front-on colour pixel art on a sky-blue tile with a white frame. */
-.jb-head { flex-shrink: 0; width: var(--s); height: var(--s); background: #76c9f2; border: 3px solid #fff; }
-.jb-head svg { display: block; width: 100%; height: 100%; }
-.jb-glint { opacity: 0; animation: jb-glint 5s steps(1) infinite 1.2s; }
+/* The head: a crop of John's original portrait in a white frame. Frames are stacked; one shows. */
+.jb-head { position: relative; flex-shrink: 0; width: var(--s); height: var(--s); overflow: hidden; background: #76c9f2; border: 3px solid #fff; }
+.jb-head img { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; user-select: none; }
+.jb-head img.on { visibility: visible; }
+.jb-glint { position: absolute; left: 39%; top: 37%; width: 7%; height: 7%; background: #fff; opacity: 0; box-shadow: calc(var(--s) * .27) calc(var(--s) * .03) 0 #fff; animation: jb-glint 5s steps(1) infinite 1.2s; }
 
 @keyframes jb-bob { 0% { transform: translateY(0); } 50% { transform: translateY(3px); } }
 @keyframes jb-glint { 0%, 90% { opacity: 0; } 92% { opacity: 1; } 96% { opacity: 0; } }

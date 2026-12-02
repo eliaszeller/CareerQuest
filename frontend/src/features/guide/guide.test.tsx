@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DialogueBox, mouthOpenAfter } from "./DialogueBox";
+import { DialogueBox, mouthAfter } from "./DialogueBox";
 import { guideLines, JohnGuide } from "./JohnGuide";
 
 afterEach(() => vi.useRealTimers());
@@ -22,14 +22,15 @@ describe("John's dialogue box", () => {
 });
 
 describe("John's mouth", () => {
-  it("opens on letters and shuts on spaces, punctuation and before he starts", () => {
+  it("opens on vowels, half opens on consonants and shuts on spaces, punctuation and before he starts", () => {
     const line = "Hi, go.";
-    expect(mouthOpenAfter(line, 0)).toBe(false);
-    expect(mouthOpenAfter(line, 2)).toBe(true); // "i"
-    expect(mouthOpenAfter(line, 3)).toBe(false); // ","
-    expect(mouthOpenAfter(line, 4)).toBe(false); // " "
-    expect(mouthOpenAfter(line, 6)).toBe(true); // "o"
-    expect(mouthOpenAfter(line, 7)).toBe(false); // "."
+    expect(mouthAfter(line, 0)).toBe(0);
+    expect(mouthAfter(line, 1)).toBe(1); // "H"
+    expect(mouthAfter(line, 2)).toBe(2); // "i"
+    expect(mouthAfter(line, 3)).toBe(0); // ","
+    expect(mouthAfter(line, 4)).toBe(0); // " "
+    expect(mouthAfter(line, 6)).toBe(2); // "o"
+    expect(mouthAfter(line, 7)).toBe(0); // "."
   });
 });
 

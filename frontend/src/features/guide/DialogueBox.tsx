@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import half from "../../assets/john-head-half.png";
+import open from "../../assets/john-head-open.png";
+import shut from "../../assets/john-head-shut.png";
 import "./guide.css";
 
 /** Milliseconds per letter while John is talking. */
@@ -9,70 +12,31 @@ function prefersReducedMotion(): boolean {
 }
 
 /*
- * John's head, front on, as colour pixel art: slicked gold hair, black sunglasses, a salesman's
- * smile, white collar, tie and dark suit. Each letter is one pixel of the colour in PALETTE.
- * Rows 14 and 15 are the mouth, swapped in as John speaks.
+ * John's head, cropped from his original portrait. The half-open and open frames are the same
+ * crop with only the mouth repainted, so he looks the same while he talks.
  */
-const PALETTE: Record<string, string> = {
-  H: "#f1c24a", h: "#b9831f", S: "#f3c393", s: "#cf9467", K: "#15131c", W: "#ffffff",
-  M: "#4a1820", T: "#fff4e0", C: "#2c2238", c: "#17121f", N: "#5b2c47",
-};
-const FACE = [
-  "........HHHHHHHH........",
-  "......HHHHHHHHHHHH......",
-  ".....HHHHHHHHHHHHHH.....",
-  "....HHHHhHHHHHHhHHHH....",
-  "....HHHhHHHHHHHHhHHH....",
-  "....HHHHHHHHHHHHHHHH....",
-  "....HHSSSSSSSSSSSSHH....",
-  "....HSSSSSSSSSSSSSSH....",
-  "....SKKKKKKSSKKKKKKS....",
-  "...sSKKKKKKKKKKKKKKSs...",
-  "...sSSKKKKSSSSKKKKSSs...",
-  "....SSSSSSSSSSSSSSSS....",
-  "....SSSSSSSssSSSSSSS....",
-  "....SSSSSSSSSSSSSSSS....",
-  "", "",
-  ".....SSSSSSSSSSSSSS.....",
-  "......sSSSSSSSSSSs......",
-  "........ssssssss........",
-  "......CCCWWWWWWCCC......",
-  "....CCCCCWWNNWWCCCCC....",
-  "...CCCCCCcWNNWcCCCCCC...",
-  "..CCCCCCCcWNNWcCCCCCCC..",
-  "..CCCCCCCCcNNcCCCCCCCC..",
-];
-const MOUTH_SHUT = ["....SSSSMSSSSSSMSSSS....", "....SSSSSMMMMMMSSSSS...."];
-const MOUTH_OPEN = ["....SSSSMMMMMMMMSSSS....", "....SSSSSMTTTTMSSSSS...."];
+const FRAMES = [shut, half, open] as const;
+export type Mouth = 0 | 1 | 2;
 
-/** One SVG path per colour: a 1x1 square for every pixel of it. */
-function paint(mouth: string[]): [string, string][] {
-  const rows = FACE.map((row, y) => (y === 14 ? mouth[0] : y === 15 ? mouth[1] : row));
-  const paths: Record<string, string> = {};
-  rows.forEach((row, y) => [...row].forEach((cell, x) => { if (PALETTE[cell]) paths[cell] = (paths[cell] ?? "") + `M${x} ${y}h1v1h-1z`; }));
-  return Object.entries(paths).map(([cell, d]) => [PALETTE[cell], d]);
-}
-const SHUT = paint(MOUTH_SHUT);
-const OPEN = paint(MOUTH_OPEN);
-
-/** John's head, looking straight at you. `open` shows his mouth open on the letter he is saying. */
-export function TalkingHead({ open = false, decorative = false }: { open?: boolean; decorative?: boolean }) {
-  return <div className="jb-head">
-    <svg viewBox="0 0 24 24" shapeRendering="crispEdges" role={decorative ? undefined : "img"} aria-hidden={decorative || undefined}
-      aria-label={decorative ? undefined : "John Business, CareerQuest’s pixel-art guide in sunglasses and a suit"}>
-      {(open ? OPEN : SHUT).map(([fill, d]) => <path key={fill} fill={fill} d={d} />)}
-      <rect className="jb-glint" x="6" y="8" width="1" height="1" fill="#ffffff" />
-    </svg>
+/** John's head. `mouth` picks the frame: 0 shut, 1 half open, 2 open. */
+export function TalkingHead({ mouth = 0, decorative = false }: { mouth?: Mouth; decorative?: boolean }) {
+  return <div className="jb-head" role={decorative ? undefined : "img"} aria-hidden={decorative || undefined}
+    aria-label={decorative ? undefined : "John Business, CareerQuest’s pixel-art guide in sunglasses and a suit"}>
+    {/* All three frames stay loaded; only the current one shows, so the mouth never flickers. */}
+    {FRAMES.map((src, frame) => <img key={frame} src={src} alt="" draggable={false} className={frame === mouth ? "on" : undefined} />)}
+    <span className="jb-glint" aria-hidden="true" />
   </div>;
 }
 
-/** Whether John's mouth is open as he says the letter just typed: open on letters, shut on spaces and punctuation. */
-export function mouthOpenAfter(line: string, shown: number): boolean {
-  if (shown <= 0 || shown > line.length) return false;
+/**
+ * John's mouth as he says the letter just typed: open on vowels, half open on consonants,
+ * shut on spaces and punctuation and before he starts.
+ */
+export function mouthAfter(line: string, shown: number): Mouth {
+  if (shown <= 0 || shown > line.length) return 0;
   const said = line[shown - 1];
-  if (!/[\p{L}\p{N}]/u.test(said)) return false;
-  // Vowels always open; consonants alternate, so the mouth moves about once a syllable.
-  return /[aeiouyáéíóú]/i.test(said) || shown % 2 === 0;
+  if (!/[\p{L}\p{N}]/u.test(said)) return 0;
+  return /[aeiouyáéíóú]/i.test(said) ? 2 : 1;
 }
 
 type Props = {
@@ -128,7 +92,7 @@ export function DialogueBox({ lines, onDone, onHide, floating = false }: Props) 
 
   return <section className={floating ? "jb-box floating" : "jb-box"} aria-label="John Business, your guide">
     <div className="jb-frame" onClick={(event) => { if ((event.target as HTMLElement).closest("button, a")) return; advance(); }}>
-      <TalkingHead open={typing && mouthOpenAfter(line, shown)} decorative={floating} />
+      <TalkingHead mouth={typing ? mouthAfter(line, shown) : 0} decorative={floating} />
       <div className="jb-words">
         <p className="jb-line" aria-hidden="true"><span className="jb-star">*</span>{line.slice(0, shown)}<span className="jb-rest">{line.slice(shown)}</span></p>
         <p className="visually-hidden" aria-live="polite">{line}</p>
