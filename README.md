@@ -6,7 +6,7 @@ CareerQuest is a gamified career exploration app for people in high school, coll
 
 Numbers come from data: O\*NET, the Bureau of Labor Statistics and published college prices. Every sentence of advice is assembled by the backend from that data. A language model, when one is connected, only chooses among those sentences, gives each course a verdict and reads course lists: it never supplies a number, a degree requirement, a school rule or wording of its own. The model is off by default and every feature works without it.
 
-## Current status (`everett-career-paths` branch)
+## Current status (`MVP` branch)
 
 What works today:
 
@@ -21,9 +21,9 @@ What works today:
 - **Roadmap:** a 12-action, 90-day plan that targets your real skill gaps.
 - **Sources page:** dataset credits and licenses (footer link).
 
-Not there on a fresh clone:
+Data and model setup:
 
-- **Pay, outlook, the pay ladder and the salary check.** They need `backend/app/data/bls_occupations.csv`, which is not in the repo yet. Until one teammate adds it (step 4), cards say "Pay not available", there is no pay ladder, and entry education comes from O\*NET job zones.
+- **Pay and outlook:** the BLS CSV is included. Run `python scripts/setup_data.py` to load it alongside O*NET into the local database. The December 1 local setup loaded 1,016 occupations and 982 pay/outlook records.
 - **A model.** It is off by default (`TEXT_MODEL_URL` is empty). Everything works without one except reading screenshots, which asks you to paste the list instead. Step 6 turns it on.
 
 Optional extras, not needed for the core app: LinkedIn job postings (the "Real-world check" panel), the résumé classifier and the fine-tuned embedder.
@@ -50,7 +50,7 @@ Do these in order. Steps 1 to 5 give you the working app. Step 6 connects a mode
 
 - **Python 3.10 or newer.** CI runs 3.12, so that is the safest choice. Python 3.14 is too new: `pydantic-core` fails to install on it.
 - **Node.js 22 or newer.**
-- **Git.** On Windows, use Git Bash for every command below.
+- **Git.** The examples below use Git Bash. PowerShell startup commands are also provided below.
 - **A free Kaggle account**, only if you want the optional extras in steps 7 and 8.
 
 ### 2. Get the code
@@ -58,7 +58,7 @@ Do these in order. Steps 1 to 5 give you the working app. Step 6 connects a mode
 ```bash
 git clone https://github.com/eliaszeller/CareerQuest.git
 cd CareerQuest
-git checkout everett-career-paths
+git checkout MVP
 cp .env.example .env
 ```
 
@@ -89,8 +89,7 @@ This downloads the O\*NET database, builds `data/processed/careers.db` and, when
 
 Running `setup_data.py` again at any time is safe, **but it rebuilds `careers.db` and that removes the job-posting tables**: if you have done step 7, run `python scripts/build_posting_index.py` again afterwards.
 
-**Pay and outlook are missing until someone adds the BLS file.** `backend/app/data/bls_occupations.csv` is not in the repo: the branch was written on a machine that could not download the BLS spreadsheets. The script says so when it runs, and the app then shows no pay, no outlook, no pay ladder and no salary check (details under "When something is missing"). One teammate does this once:
-
+**Updating BLS data (optional):** the current CSV is already included. The following steps are for refreshing it from newer source spreadsheets; they are not required for a fresh installation. Keep source attribution and spot-check updated values.
 1. Make the folder `data/raw/bls/` in the repo root (next to `backend`, not inside it). In a browser (BLS often blocks scripted downloads), save these two files into it:
    - **Employment Projections, Table 1.2** ("Occupational projections and worker characteristics") from https://www.bls.gov/emp/tables.htm. It downloads as one `.xlsx`, at the time of writing named `occupation.xlsx`.
    - **OEWS national estimates** from https://www.bls.gov/oes/tables.htm ("National", XLS). It downloads as a zip (named like `oesm24nat.zip`). Unzip it and copy the spreadsheet inside (named like `national_M2024_dl.xlsx`) into `data/raw/bls/`. The zip itself is not read.
@@ -127,6 +126,29 @@ npm run dev -- --host 127.0.0.1
 
 Open http://127.0.0.1:5173 and keep both terminals running. API docs are at http://127.0.0.1:8000/docs.
 
+### Windows PowerShell quick start
+
+From the repository root, create the local environment and career database:
+
+```powershell
+Copy-Item .env.example .env
+py -3.12 -m venv backend/.venv
+backend/.venv/Scripts/python.exe -m pip install -e "./backend[dev,resume,career]"
+Push-Location backend
+.venv/Scripts/python.exe scripts/setup_data.py
+.venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Keep that terminal running. In a second PowerShell terminal, from the repository root:
+
+```powershell
+Set-Location frontend
+npm install
+node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort
+```
+
+Open http://127.0.0.1:5173/. These commands avoid activation-policy changes. If `py` is unavailable, use an installed Python 3.12 executable for the environment-creation command. Copy `.env.example` only on first setup; preserve an existing `.env` containing your configuration.
+
 ### 6. Connect a model and check the connection (optional)
 
 The model is **off by default**: `.env.example` leaves `TEXT_MODEL_URL` empty, and the app then uses its built-in rules and says so. A model on any server that accepts OpenAI-style `/v1/chat/completions` requests can choose the advisor's reasons, judge how relevant each course is and read course lists and screenshots. It never writes a sentence you are shown: it picks from sentences the backend built.
@@ -146,7 +168,7 @@ cd backend
 python scripts/check_models.py
 ```
 
-With the model on, it makes one text call and one image call and prints `PASS` or `FAIL` with the reason for each. With the model off it prints that the model is off and stops, which is not an error. This check has never been run against the class server, so run it before any demo. See [Privacy and data](#privacy-and-data) for what is sent to that server.
+With the model on, it makes one text call and one image call and prints `PASS` or `FAIL` with the reason for each. With the model off it prints that the model is off and stops, which is not an error. The December 1 local validation passed both checks against the class server. Run them again before any demo. See [Privacy and data](#privacy-and-data) for what is sent to that server.
 
 **Turn on the class model (three lines).** In `.env`: set `TEXT_MODEL_URL`, `TEXT_MODEL_NAME` and `TEXT_MODEL_API_KEY` as above; run `python scripts/check_models.py`; restart the backend. `python scripts/eval_prompts.py` then measures every prompt against it.
 
@@ -263,7 +285,7 @@ npm run test:e2e                                     # clicks through the app in
 - **Run in CI.** GitHub Actions has run on this branch. The backend job passed: ruff, the full pytest suite including the API route tests in `tests/test_pathways_api.py`, and the career and pathways contract checks. In the frontend job the unit tests ran with 71 of 72 passing. That step failed, so the next one, `npm run build`, has not run yet.
 - **Changed since that run.** The backend fixes for [the first stress test](docs/testing/stress-test-1.md) (trail text computed from the numbers, whole-word search, the new course reader, model replies that hold ids only) were written afterwards on a machine without FastAPI or `node_modules`. There the 262 service-layer tests that can run without FastAPI pass, including a sweep of every trail combination and a replay of every model reply that had got past the old checks. The route tests were updated for the new fields and checked line by line against the service layer, but FastAPI has not executed them since the change: the next CI run is their first. CI now also runs the character and survey contract checks, which it did not before.
 - **Second backend pass.** Written on a machine without FastAPI. The service tests pass there, and the route tests in `tests/test_pathways_api.py` and `tests/test_survey.py` were executed against a small stand-in for FastAPI, not FastAPI itself: the next CI run is their first real run. The frontend's generated contracts must be regenerated for the new fields (`python scripts/export_pathways_contract.py` and `python scripts/export_survey_contract.py` from `backend`).
-- **Never run.** The Playwright specs in `frontend/e2e/`; `scripts/build_bls.py` on the real BLS spreadsheets; `scripts/check_models.py` or any other call against a real model server, so how often a real model's reply is rejected is unknown; the embedder download in step 9; the install commands above on Windows.
+- **Not verified against external services:** `scripts/build_bls.py` on the real BLS spreadsheets; the optional embedder download. Local Windows setup, frontend/backend tests and browser tests have now been exercised. See the local validation notes below.
 
 ## Privacy and data
 
@@ -290,3 +312,18 @@ The main open items are below. Details and the reasons for each are in [docs/FUT
 - **Optional LoRA skill extractor:** `notebooks/lora_skill_extractor.ipynb` is ready to run but not wired into the app.
 - **Browser tests:** add a Playwright scenario covering résumé upload, then destination, trails, check-in and roadmap.
 - **Licensing:** confirm the Resume Dataset license. Keep posting-derived files under CC BY-SA 4.0.
+
+## Local validation and submission checklist
+
+The December 1 Windows validation passed 238 frontend tests, 570 backend tests (96% coverage), 41 property sweeps, TypeScript/production build, Ruff and all four API contract checks. All 22 desktop/mobile browser tests passed after the local fixes, including the complete planning journey, saved-plan return and Home navigation. Rerun with `npm run test:e2e`. Install the browser first with `npx playwright install chromium`. Model-off checks do not establish live GenAI connectivity.
+
+Before submission:
+
+- Configure the class model key only in the ignored `.env`, run `python scripts/check_models.py`, and demonstrate model-backed advice and screenshot reading. Never include secrets in the repository or export.
+- Extract the final ZIP into a clean folder and follow this README to verify a reproducible startup. Exclude `.venv`, `node_modules`, private resumes, `.env`, and generated test output.
+- Confirm instructor repository access, include any applicable testing keys through Canvas only, and preserve the original development history.
+- Include the required presentation, team contributions, coding tools/models, sources, limitations and peer evaluations.
+
+### Live model validation (December 1)
+
+Text and vision connection checks passed against the class endpoint. Synthetic prompt evaluation: advisor 8/8 and course advice 6/6 validator passes; course reader 40% validator pass and 60% fallback; career-fit explanations 4/4 validator passes; chat 83% validator pass and 39% fallback. These results describe synthetic cases, not guaranteed production accuracy. Credentials remain in ignored server-side `.env`; `.env.*` variants and `class-endpoints*.txt` are ignored as well. The example environment file contains no credential.

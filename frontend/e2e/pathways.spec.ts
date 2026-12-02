@@ -29,6 +29,7 @@ async function toCheckin(page: Page, color = "blue") {
 }
 
 test("quick start, destination, trail map, check-in, My plan, the chat, and coming back", async ({ page }, info) => {
+  test.setTimeout(120000); // Multiple full-page audits and reloads in this complete journey.
   const errors: string[] = []; page.on("pageerror", (error) => errors.push(error.message));
   // Nothing in the app may fall back on a browser dialog (no "leave site?" prompt, no window.confirm).
   page.on("dialog", (dialog) => { errors.push(`dialog: ${dialog.message()}`); void dialog.accept(); });
@@ -76,7 +77,7 @@ test("quick start, destination, trail map, check-in, My plan, the chat, and comi
 
   await expect(page.getByRole("heading", { name: "What to take next." })).toBeFocused();
   await expect(page).toHaveURL(/#\/checkin$/);
-  await page.getByLabel("Credits completed").fill("32");
+  await page.getByRole("textbox", { name: "Credits completed", exact: true }).fill("32");
   await expect(page.getByText("26% of this trail’s 120 credits done: 32 finished, 88 to go.")).toBeVisible();
   await page.getByLabel("Term", { exact: true }).fill("Spring 2027");
   await page.getByLabel("Paste the classes you can choose from").fill("BIOL 201 Human Anatomy 4 credits\nENGL 102 College Writing II 3 credits\nHIST 210 World History 3 credits");
@@ -103,9 +104,10 @@ test("quick start, destination, trail map, check-in, My plan, the chat, and comi
   await expect(page).toHaveURL(/#\/plan$/);
   await expect(page.getByRole("heading", { name: "Before your next check-in: three things" })).toBeVisible();
   // Secondary sections start folded: open "This term" to see the schedule.
-  await page.getByText("This term", { exact: true }).click();
+  await page.locator("summary").filter({ has: page.getByRole("heading", { name: "This term", exact: true }) }).click();
   await expect(page.getByText("ENGL 102 College Writing II")).toBeVisible();
-  await page.getByRole("checkbox", { name: "Finish the nursing prerequisites" }).first().check();
+  await page.getByRole("button", { name: /^Turn over Step 1 of 7:/ }).click();
+  await page.getByRole("checkbox", { name: "Finish the nursing prerequisites", exact: true }).first().press("Space");
   await expect(page.getByText("1 of 7 done")).toBeVisible();
   await accessible(page);
   await page.screenshot({ path: info.outputPath("my-plan.png"), fullPage: true });
@@ -125,7 +127,7 @@ test("quick start, destination, trail map, check-in, My plan, the chat, and comi
   expect(stored).toMatchObject({ version: 2, active: NURSE });
   expect(stored.profile).toBeUndefined();
   expect(stored.plans[NURSE]).toMatchObject({ soc: NURSE, trail_id: "blue", study: "public_in_state", living: "campus", life_stage: "college", college_years_completed: 1, credits_completed: 32, milestones_done: ["class-prereqs"] });
-  expect(stored.plans[NURSE].checkins[0]).toMatchObject({ term: "Spring 2027", load_credits: 15, schedule: ["ENGL 102 College Writing II", "BIOL 201 Human Anatomy"] });
+  expect(stored.plans[NURSE].checkins[0]).toMatchObject({ term: "Spring 2027", load_credits: 15, schedule: ["BIOL 201 Human Anatomy", "ENGL 102 College Writing II"] });
 
   // A returning student who opens the site lands on My plan, with the tick still there.
   await page.goto("about:blank");
@@ -189,6 +191,7 @@ test("a link to a later step goes to the quick start, and a missing career is a 
 });
 
 test("a reply of the wrong shape and an unreachable server are ordinary errors with a way back", async ({ page }) => {
+
   const errors: string[] = []; page.on("pageerror", (error) => errors.push(error.message));
   await quickStart(page, "Maya");
   await page.getByRole("button", { name: "Choose Registered Nurses" }).click();

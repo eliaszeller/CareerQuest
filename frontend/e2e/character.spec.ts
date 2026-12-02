@@ -72,7 +72,10 @@ test("real résumé extraction feeds the same reviewable character", async ({ pa
   await page.locator("#resume-file").setInputFiles({ name: "synthetic-resume.txt", mimeType: "text/plain", buffer: Buffer.from("Jordan Rivera\njordan@example.invalid\nEDUCATION\nCentral High School\nEXPERIENCE\nCommunity Garden Volunteer\nHelped organize a planting day.\nSKILLS\nExcel, Python\nPROJECTS\nRecycling tracker\n") });
   await expect(page.getByRole("button", { name: "Extract suggestions" })).toBeDisabled();
   await page.getByRole("checkbox", { name: /Process this file/ }).check();
+  // Wait for the real extraction response before asserting its rendered result.
+  const extraction = page.waitForResponse((response) => response.url().endsWith("/api/v1/characters/extract") && response.request().method() === "POST");
   await page.getByRole("button", { name: "Extract suggestions" }).click();
+  expect((await extraction).ok()).toBe(true);
   await expect(page.getByText(/5 new suggestions added/)).toBeVisible();
   await expect(page.getByLabel(/what should we call/i)).toHaveValue("Jordan Rivera");
   await page.getByRole("radio", { name: "College", exact: true }).check();

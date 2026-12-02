@@ -157,14 +157,18 @@ export function App() {
   const { store } = plans;
   const [navigationLocked, setNavigationLocked] = useState(false);
   // A student with a saved plan who opens the site (no screen in the address) lands on My plan.
-  const [returning] = useState(() => !window.location.hash && planFor(store, store.active) !== null);
+  const [returning, setReturning] = useState(() => !window.location.hash && planFor(store, store.active) !== null);
   const [state, setState] = useState<SessionState>(() => startState(readSession(), store, path, returning));
   const [trailsData, setTrailsData] = useState<TrailsResponse | null>(null);
   const [notice, setNotice] = useState<{ path: RoutePath; text: string } | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
   const [startLine, setStartLine] = useState<Trail | null>(null);
   useEffect(() => { writeSession(state); }, [state]);
-  useEffect(() => { if (returning) navigate("/plan", { replace: true }); }, [returning, navigate]);
+  useEffect(() => {
+    if (!returning) return;
+    navigate("/plan", { replace: true });
+    setReturning(false); // Resume once; later Home navigation must stay on Home.
+  }, [returning, navigate]);
   const patch = useCallback((change: Partial<SessionState>) => setState((current) => ({ ...current, ...change })), []);
 
   const { profile, remember, survey, prefs, destination, study, living, customTuition, trailId, checkin, milestonesDone, shortlist } = state;

@@ -32,7 +32,7 @@
 /* The front: the step, framed in its kind's colour. */
 .jb-card-front { transform: rotateY(180deg); display: flex; flex-direction: column; gap: 10px; padding: 14px 14px 12px; background: #fffdf5; color: #23344e; border: 8px solid var(--suit); outline: 3px solid #12182a; box-shadow: 6px 6px 0 #23344e33; overflow: auto; }
 .jb-front-top { display: flex; justify-content: space-between; align-items: center; font-family: "Pixelify Sans", "Courier New", monospace; font-size: .95rem; color: var(--suit); font-weight: 600; }
-.jb-front-no { color: #6c7c77; }
+.jb-front-no { color: #52635d; }
 .jb-front-art { display: grid; place-items: center; height: 74px; border: 3px solid #12182a; border-radius: 4px; background: var(--suit-soft); }
 .jb-front-art span { font-size: 2.2rem; color: var(--suit); line-height: 1; }
 .jb-front-title { font-weight: 800; font-size: 1.08rem; line-height: 1.3; cursor: pointer; }

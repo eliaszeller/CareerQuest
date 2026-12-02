@@ -8,10 +8,10 @@
 .jb-star { display: inline-block; width: 2.2em; text-indent: 0; }
 .jb-rest { visibility: hidden; }
 .jb-controls { display: flex; align-items: center; justify-content: flex-end; gap: 18px; margin-top: 8px; font-family: "Press Start 2P", "Courier New", monospace; font-size: .62rem; letter-spacing: .1em; }
-.jb-count { margin-right: auto; color: #8a8a8a; }
+.jb-count { margin-right: auto; color: #b8b8b8; }
 .jb-next, .jb-hide { font: inherit; letter-spacing: inherit; cursor: pointer; background: none; border: 0; color: #fff; padding: 6px 4px; }
 .jb-next { display: inline-flex; align-items: center; gap: 10px; }
-.jb-hide { color: #8a8a8a; }
+.jb-hide { color: #b8b8b8; }
 .jb-next:hover, .jb-hide:hover { color: #ffe066; }
 .jb-next:focus-visible, .jb-hide:focus-visible, .jb-summon:focus-visible { outline: 3px solid #ffe066; outline-offset: 2px; }
 .jb-caret { font-size: .55rem; animation: jb-bob .8s steps(2) infinite; }
@@ -28,7 +28,8 @@
 /* Docked at the foot of the screen on every step after the home page. */
 .jb-dock { position: fixed; left: 50%; bottom: 18px; z-index: 30; width: min(760px, calc(100% - 28px)); transform: translateX(-50%); animation: jb-rise .22s steps(4) both; }
 .jb-box.floating { --s: 72px; }
-@keyframes jb-rise { from { transform: translate(-50%, 24px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+/* Keep text opaque throughout the entrance so contrast stays readable. */
+@keyframes jb-rise { from { transform: translate(-50%, 24px); } to { transform: translate(-50%, 0); } }
 
 .jb-summon { --s: 40px; position: fixed; left: 18px; bottom: 18px; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 6px 14px 6px 8px; background: #000; color: #fff; border: 4px solid #fff; outline: 3px solid #000; box-shadow: 5px 5px 0 #23344e55; font-family: "Press Start 2P", "Courier New", monospace; font-size: .62rem; letter-spacing: .1em; cursor: pointer; }
 .jb-summon:hover { color: #ffe066; }

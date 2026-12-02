@@ -10,6 +10,10 @@ __pycache__/
 .pytest_cache/
 node_modules/
 .env
+.env.*
+!.env.example
+# Local course credentials; never include endpoint sheets in Git.
+class-endpoints*.txt
 *.py[cod]
 .ruff_cache/
 .coverage
