@@ -1,6 +1,8 @@
 import { GUIDANCE_NOTE } from "../careers/Sources";
 import type { Ask, StudyOption, Trail, TrailsResponse } from "./contract";
 import { MilestoneList } from "./MilestoneList";
+import { StepCards } from "./StepCards";
+import "./stepcards.css";
 import { carriedOver, costView, formatLoad, formatSavedDate, formatStart, milestonesDone, nextMilestones } from "./model";
 import { AskList, PathwayProgress, RatingBadge } from "./parts";
 import type { SavedCheckin } from "./storage";
@@ -74,7 +76,8 @@ export function PlanScreen({ data, trail, studentName, study, pricedFor, done, o
         At your {last.term} check-in you set out {setLastTime === 1 ? "one thing" : `${setLastTime} things`}:{" "}
         {stillOpen.length === 0 ? "all done." : `${setLastTime - stillOpen.length} done, ${stillOpen.length} still open. ${stillOpen.length === 1 ? "It is" : "They are"} marked “from last time” below.`}
       </p>}
-      {next.length > 0 && <MilestoneList idPrefix="pw-next" milestones={next} done={done} onToggle={tickNext} carried={carried.map((item) => item.id)} />}
+      {next.length > 0 && <p className="pw-note pw-no-print">Turn over each John Business card to see your next step. Tick it when it’s done and the next card is dealt.</p>}
+      {next.length > 0 && <StepCards idPrefix="pw-next" milestones={next} done={done} onToggle={tickNext} carried={carried.map((item) => item.id)} />}
       {allDone && <p className="pw-saved">Every milestone on this trail is ticked. Start a check-in to plan the term ahead, or look again at the trail map.</p>}
       {milestones.length === 0 && <p>We don’t have step-by-step milestones for this trail yet. Start with this term’s check-in, and use the stages on your trail map as the outline.</p>}
       <div className="pw-inline-actions pw-no-print">
