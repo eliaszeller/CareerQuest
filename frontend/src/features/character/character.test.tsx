@@ -147,11 +147,19 @@ describe("shared character model", () => {
     expect(result.added).toBe(1);
     expect(result.profile.entries[0].status).toBe("confirmed");
     expect(result.profile.name).toBe("My name");
-    expect(mergeResume(result.profile, imported).added).toBe(0);
+    const reimported = mergeResume(result.profile, imported);
+    expect(reimported.added).toBe(1);
+    expect(reimported.profile.entries.map((entry) => entry.title)).toEqual(["Python", "Excel"]);
+  });
+  it("replaces stale unconfirmed resume suggestions on reimport", () => {
+    const stale = { ...emptyProfile(), entries: [suggestion("Garbled old parse"), { ...suggestion("Manual note"), source: "manual" as const, status: "confirmed" as const }] };
+    const imported = { ...emptyProfile(), entries: [suggestion("Clean new parse")] };
+    const result = mergeResume(stale, imported);
+    expect(result.profile.entries.map((entry) => entry.title)).toEqual(["Manual note", "Clean new parse"]);
   });
   it("requires explicit review and enforces the import capacity", () => {
     expect(approvalIssues({ ...emptyProfile(), name: "Sam", life_stage: "high_school", entries: [suggestion("Excel")] })).toHaveLength(1);
-    const full = { ...emptyProfile(), entries: Array.from({ length: 200 }, (_, n) => suggestion(`Skill ${n}`)) };
+    const full = { ...emptyProfile(), entries: Array.from({ length: 200 }, (_, n) => ({ ...suggestion(`Skill ${n}`), source: "manual" as const, status: "confirmed" as const })) };
     expect(mergeResume(full, { ...emptyProfile(), entries: [suggestion("New")] }).omitted).toBe(1);
     expect(isCharacterProfile({ ...full, entries: [...full.entries, suggestion("Extra")] })).toBe(false);
   });

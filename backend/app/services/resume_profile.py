@@ -29,6 +29,9 @@ SECTION_ALIASES = {
     "licenses and certifications": "certifications",
     "projects": "projects",
     "selected projects": "projects",
+    "selected project": "projects",
+    "selected analytics project": "projects",
+    "analytics project": "projects",
     "academic projects": "projects",
     "summary": "other",
     "professional summary": "other",
@@ -143,7 +146,18 @@ def _skills(text: str, skill_lines: list[str]) -> list[str]:
     found: list[str] = []
     seen: set[str] = set()
 
+    # PDF line wrapping often breaks one labelled skill group across two lines.
+    # Join continuation lines before splitting the comma-separated skills.
+    logical_lines: list[str] = []
     for line in skill_lines:
+        prefix, separator, _ = line.partition(":")
+        starts_group = bool(separator and len(prefix.split()) <= 5)
+        if logical_lines and not starts_group:
+            logical_lines[-1] += " " + line
+        else:
+            logical_lines.append(line)
+
+    for line in logical_lines:
         value = re.sub(r"^[•*\-\s]+", "", line).strip()
         if ":" in value:
             category, remainder = value.split(":", 1)

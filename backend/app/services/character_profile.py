@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 from app.schemas.character import CharacterEntry, CharacterProfile
-from app.services.resume_profile import _heading_for, _lines, _name, _skills
+from app.services.resume_profile import _certifications, _heading_for, _lines, _name, _skills
 
 EXTRA_HEADINGS = {
     "interests": "interests",
@@ -32,6 +32,33 @@ CATEGORIES = (
     "projects",
     "certifications",
 )
+
+
+def _structured_blocks(category: str, values: list[str]) -> list[str]:
+    """Split long resume sections into reviewable jobs, schools, and projects."""
+    blocks: list[list[str]] = []
+    current: list[str] = []
+    has_bullet = False
+    for line in values:
+        is_bullet = line.startswith("• ")
+        school_start = category == "education" and bool(
+            re.search(r"\b(?:university|college|school|institute|academy)\b", line, re.I)
+        )
+        after_bullets = (
+            category in ("experience", "projects")
+            and has_bullet
+            and not is_bullet
+            and bool(re.search(r"\s{3,}", line))
+        )
+        if current and (school_start or after_bullets):
+            blocks.append(current)
+            current = []
+            has_bullet = False
+        current.append(line)
+        has_bullet = has_bullet or is_bullet
+    if current:
+        blocks.append(current)
+    return ["\n".join(block) for block in blocks]
 
 
 def build_character_draft(text: str) -> tuple[CharacterProfile, list[str]]:
@@ -70,7 +97,9 @@ def build_character_draft(text: str) -> tuple[CharacterProfile, list[str]]:
         if category == "skills":
             # Keep every explicit skill, not a degree-biased top-ten shortlist.
             values = _skills("", values)
-        elif category in ("interests", "classes", "hobbies", "certifications"):
+        elif category == "certifications":
+            values = _certifications("\n".join(values))
+        elif category in ("interests", "classes", "hobbies"):
             values = [
                 item.strip(" •*-")
                 for line in values
@@ -79,18 +108,12 @@ def build_character_draft(text: str) -> tuple[CharacterProfile, list[str]]:
         else:
             # Preserve order and context instead of guessing employer/role relationships.
             # Bound each editable block without silently dropping long sections.
-            blocks: list[str] = []
-            block = ""
-            for line in values:
-                for offset in range(0, len(line), 1500):
-                    part = line[offset : offset + 1500]
-                    if len(block) + len(part) + 1 > 1900:
-                        blocks.append(block)
-                        block = ""
-                    block += ("\n" if block else "") + part
-            if block:
-                blocks.append(block)
-            values = blocks
+            source_blocks = _structured_blocks(category, values)
+            values = [
+                source[offset : offset + 1900]
+                for source in source_blocks
+                for offset in range(0, len(source), 1900)
+            ]
         seen: set[str] = set()
         for value in (
             part
@@ -104,8 +127,10 @@ def build_character_draft(text: str) -> tuple[CharacterProfile, list[str]]:
                 continue
             seen.add(value.casefold())
             first, _, rest = value.partition("\n")
-            title = first[:160]
-            details = rest if len(first) <= 160 else value
+            first_parts = re.split(r"\s{3,}|\t+", first.strip())
+            title = first_parts[0][:160]
+            first_metadata = " | ".join(part.strip() for part in first_parts[1:] if part.strip())
+            details = "\n".join(part for part in (first_metadata, rest) if part) if len(first) <= 160 else value
             entries.append(
                 CharacterEntry(
                     category=category,

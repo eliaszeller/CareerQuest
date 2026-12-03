@@ -194,6 +194,28 @@ def test_real_pdf_and_docx_extract_into_the_same_schema(tmp_path, monkeypatch):
         assert list(tmp_path.iterdir()) == []
 
 
+def test_pdf_overlapping_revision_layers_keep_visible_text():
+    with fitz.open() as pdf:
+        page = pdf.new_page()
+        page.insert_text((72, 72), "CORE SKILLS", color=(0, 0, 0))
+        # An old gray line and its black replacement occupy the same visual slot.
+        page.insert_text((72, 100), "Data and AI: Legacy Tool, Old Skill", color=(0.2, 0.2, 0.2))
+        page.insert_text((72, 99), "Technical: Python, SQL", color=(0, 0, 0))
+        # A non-overlapping right column on the same row must remain available.
+        page.insert_text((72, 120), "EXPERIENCE", color=(0, 0, 0))
+        page.insert_text((72, 140), "Example Company", color=(0.2, 0.2, 0.2))
+        page.insert_text((400, 140), "Boulder, CO", color=(0.2, 0.2, 0.2))
+        response = extract(pdf.tobytes(), "resume.pdf")
+
+    assert response.status_code == 200
+    skills = [entry["title"] for entry in response.json()["profile"]["entries"] if entry["category"] == "skills"]
+    assert "Python" in skills and "SQL" in skills
+    assert "Legacy Tool" not in skills and "Old Skill" not in skills
+    experience = [entry for entry in response.json()["profile"]["entries"] if entry["category"] == "experience"]
+    assert experience[0]["title"] == "Example Company"
+    assert "Boulder, CO" in experience[0]["details"]
+
+
 def test_scanned_encrypted_and_overlong_pdfs_rejected():
     with fitz.open() as pdf:
         pdf.new_page()

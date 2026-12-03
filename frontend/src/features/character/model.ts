@@ -25,15 +25,18 @@ export function emptyProfile(): CharacterProfile {
 
 export function mergeResume(current: CharacterProfile, imported: CharacterProfile) {
   const key = (entry: CharacterEntry) => `${entry.category}:${entry.title.trim().toLowerCase()}:${entry.details.trim().toLowerCase()}`;
-  const seen = new Set(current.entries.map(key));
+  // A new upload replaces suggestions from the previous resume parse. Keep
+  // everything the person added manually or already reviewed and confirmed.
+  const retained = current.entries.filter((entry) => !(entry.source === "resume" && entry.status === "suggested"));
+  const seen = new Set(retained.map(key));
   const unique = imported.entries.filter((entry) => {
     if (seen.has(key(entry))) return false;
     seen.add(key(entry)); return true;
   });
-  const added = Math.min(unique.length, 200 - current.entries.length);
+  const added = Math.min(unique.length, 200 - retained.length);
   return {
     profile: { ...current, name: current.name.trim() ? current.name : imported.name,
-      entries: [...current.entries, ...unique.slice(0, added)], approval_status: "draft" as const },
+      entries: [...retained, ...unique.slice(0, added)], approval_status: "draft" as const },
     added, omitted: unique.length - added,
   };
 }

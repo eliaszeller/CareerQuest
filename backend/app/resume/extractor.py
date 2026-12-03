@@ -56,7 +56,7 @@ def _extract_pdf(path: Path) -> str:
             pages = []
             length = 0
             for page in document:
-                text = page.get_text("text", sort=True)
+                text = _pdf_page_text(page)
                 length += len(text)
                 if length > MAX_TEXT_CHARACTERS:
                     raise ResumeError("This document contains too much text. Use a shorter resume.")
@@ -68,6 +68,90 @@ def _extract_pdf(path: Path) -> str:
         raise ResumeError(
             "This PDF could not be read. Try exporting it again or enter details manually."
         ) from exc
+
+
+def _color_luminance(color: int) -> float:
+    """Approximate perceived brightness for a PyMuPDF 0xRRGGBB color."""
+    red, green, blue = (color >> 16) & 255, (color >> 8) & 255, color & 255
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def _overlapping_alternative(first: dict, second: dict) -> bool:
+    """True when two PDF lines occupy the same visual slot, not separate columns."""
+    ax0, ay0, ax1, ay1 = first["bbox"]
+    bx0, by0, bx1, by1 = second["bbox"]
+    horizontal = max(0.0, min(ax1, bx1) - max(ax0, bx0))
+    vertical = max(0.0, min(ay1, by1) - max(ay0, by0))
+    min_width = max(min(ax1 - ax0, bx1 - bx0), 1.0)
+    min_height = max(min(ay1 - ay0, by1 - by0), 1.0)
+    return horizontal / min_width >= 0.35 and vertical / min_height >= 0.55
+
+
+def _pdf_page_text(page: fitz.Page) -> str:
+    """Extract visible lines while resolving stale, overlapping revision layers.
+
+    Some resume editors leave an older text layer beneath replacement text. A normal
+    ``get_text`` call interleaves both versions into unreadable words. When two lines
+    substantially occupy the same rectangle, retain the darker (visually dominant)
+    line. Legitimate same-row columns are preserved because their boxes do not overlap.
+    """
+    candidates: list[dict] = []
+    for block in page.get_text("dict", sort=True).get("blocks", []):
+        for line in block.get("lines", []):
+            spans = [span for span in line.get("spans", []) if span.get("text", "").strip()]
+            text = "".join(span.get("text", "") for span in spans).strip()
+            if not text:
+                continue
+            weight = sum(max(len(span.get("text", "")), 1) for span in spans)
+            luminance = sum(
+                _color_luminance(int(span.get("color", 0)))
+                * max(len(span.get("text", "")), 1)
+                for span in spans
+            ) / max(weight, 1)
+            candidates.append({"text": text, "bbox": tuple(line["bbox"]), "luminance": luminance})
+
+    kept: list[dict] = []
+    rejected: list[dict] = []
+    for candidate in candidates:
+        conflicts = [item for item in kept if _overlapping_alternative(candidate, item)]
+        if not conflicts:
+            kept.append(candidate)
+            continue
+        darkest = min([candidate, *conflicts], key=lambda item: (item["luminance"], -len(item["text"])))
+        for conflict in conflicts:
+            kept.remove(conflict)
+            if conflict is not darkest:
+                rejected.append(conflict)
+        if candidate is not darkest:
+            rejected.append(candidate)
+        kept.append(darkest)
+
+    # A stale layer can contain an extra wrapped line with no direct replacement.
+    # Drop it when it immediately continues a rejected line in the same ink color.
+    kept = [
+        item
+        for item in kept
+        if not any(
+            abs(item["luminance"] - old["luminance"]) < 1
+            and old["bbox"][1] < item["bbox"][1] <= old["bbox"][3] + 12
+            and max(0.0, min(item["bbox"][2], old["bbox"][2]) - max(item["bbox"][0], old["bbox"][0]))
+            / max(min(item["bbox"][2] - item["bbox"][0], old["bbox"][2] - old["bbox"][0]), 1.0)
+            >= 0.35
+            for old in rejected
+        )
+    ]
+
+    kept.sort(key=lambda item: (round(item["bbox"][1], 1), item["bbox"][0]))
+    rows: list[list[dict]] = []
+    for item in kept:
+        if rows and abs(rows[-1][0]["bbox"][1] - item["bbox"][1]) <= 1.5:
+            rows[-1].append(item)
+        else:
+            rows.append([item])
+    return "\n".join(
+        "   ".join(part["text"] for part in sorted(row, key=lambda item: item["bbox"][0]))
+        for row in rows
+    )
 
 
 def _validate_docx_archive(path: Path) -> None:
