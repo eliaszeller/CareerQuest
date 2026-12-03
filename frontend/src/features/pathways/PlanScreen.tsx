@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { RaceLine } from "../guide/RaceLine";
 import { flushSync } from "react-dom";
 import { GUIDANCE_NOTE } from "../careers/Sources";
-import type { Ask, StudyOption, Trail, TrailsResponse } from "./contract";
+import type { Ask, LifeStage, Rating, StudyOption, Trail, TrailsResponse } from "./contract";
 import { MilestoneList } from "./MilestoneList";
 import { PrintablePlan } from "./PrintablePlan";
 import { StepCards } from "./StepCards";
+import { TheClimb } from "./TheClimb";
 import "./stepcards.css";
 import "./printplan.css";
 import { carriedOver, costView, formatLoad, formatSavedDate, formatStart, milestonesDone, nextMilestones } from "./model";
@@ -35,6 +36,14 @@ type Props = {
   onTrailMap: () => void;
   onAddMore: () => void;
   onHome: () => void;
+  /** For the climb: credits finished and life stage, when known, and the way to the résumé screen. */
+  credits?: number | null;
+  lifeStage?: LifeStage | null;
+  onResume?: () => void;
+  /** Milestones marked "doesn’t apply to me": passed, like ticked ones, when working out what is next. */
+  skipped?: readonly string[];
+  onSkip?: (id: string) => void;
+  onSwitchTrail?: (id: Rating) => void;
 };
 
 /** How long after a check-in its three things count as "last time". */
@@ -57,12 +66,13 @@ function uniqueAsks(items: Ask[]): Ask[] {
 }
 
 /** What to do next, on one page: three things, every milestone, this term, the trail and its price, and who to ask. */
-export function PlanScreen({ data, trail, studentName, study, pricedFor, done, onToggle, checkins, asks, saved, onCheckIn, onDoubts, onTrailMap, onAddMore, onHome }: Props) {
+export function PlanScreen({ data, trail, studentName, study, pricedFor, done, onToggle, checkins, asks, saved, onCheckIn, onDoubts, onTrailMap, onAddMore, onHome, credits = null, lifeStage = null, onResume, skipped = [], onSkip, onSwitchTrail }: Props) {
   const milestones = trail.milestones;
-  const next = nextMilestones(milestones, done);
+  const passed = skipped.length ? [...done, ...skipped] : done;
+  const next = nextMilestones(milestones, passed);
   const last = checkins.length ? checkins[checkins.length - 1] : null;
   const setLastTime = last?.todo ? milestones.filter((item) => last.todo?.includes(item.id)).length : 0;
-  const stillOpen = carriedOver(milestones, done, last?.todo);
+  const stillOpen = carriedOver(milestones, passed, last?.todo);
   // Straight after a check-in "last time" is now: the reminder is for a later visit, or once something has been ticked.
   const returning = last !== null && (stillOpen.length < setLastTime || Date.now() - Date.parse(last.saved_at) > RETURN_AFTER_MS);
   const carried = returning ? stillOpen : [];
@@ -100,10 +110,13 @@ export function PlanScreen({ data, trail, studentName, study, pricedFor, done, o
   return <main id="main" className="paths-page pw-page pw-plan">
     <div className="paths-heading-row">
       <div><p className="kicker">Step 4 · My plan</p><h1 tabIndex={-1}>{studentName ? `${studentName}’s plan.` : "My plan."}</h1>
-        <p>Toward <strong>{data.occupation.title}</strong> by the <RatingBadge rating={trail.rating} compact /> trail ({trail.name}). <span className="pw-print-only">Printed {today}.</span></p></div>
+        <p>Toward <strong>{data.occupation.title}</strong> by the <RatingBadge rating={trail.rating} compact /> trail. <span className="pw-print-only">Printed {today}.</span></p></div>
       <PathwayProgress current="plan" />
     </div>
     {!saved && <p className="pw-error pw-no-print" role="status">This browser isn’t keeping your plan (a private window does this). Print it before you close the tab.</p>}
+
+    <TheClimb trail={trail} career={data.occupation.title} done={done} onToggle={onToggle} checkins={checkins} credits={credits} lifeStage={lifeStage} onCheckIn={onCheckIn} onResume={onResume}
+      skipped={skipped} onSkip={onSkip} trails={data.trails} study={study} onSwitchTrail={onSwitchTrail} />
 
     <section className="pw-panel pw-next" aria-labelledby="pw-next-three">
       <h2 id="pw-next-three" tabIndex={-1}>Before your next check-in{next.length === 0 ? "" : `: ${next.length === 1 ? "one thing" : next.length === 2 ? "two things" : "three things"}`}</h2>
@@ -111,13 +124,13 @@ export function PlanScreen({ data, trail, studentName, study, pricedFor, done, o
         At your {last.term} check-in you set out {setLastTime === 1 ? "one thing" : `${setLastTime} things`}:{" "}
         {stillOpen.length === 0 ? "all done." : `${setLastTime - stillOpen.length} done, ${stillOpen.length} still open. ${stillOpen.length === 1 ? "It is" : "They are"} marked “from last time” below.`}
       </p>}
-      {next.length > 0 && <p className="pw-note pw-no-print">Turn a card over to see the step. Tick it when it’s done and the next one is dealt.</p>}
+      {next.length > 0 && <p className="pw-note pw-no-print">Turn a card over, then tick it when it’s done.</p>}
       {next.length > 0 && <StepCards idPrefix="pw-next" milestones={next} done={done} onToggle={tickNext} carried={carried.map((item) => item.id)} route={milestones.map((item) => item.id)} />}
       {allDone && <div className="pw-finish-flag pw-no-print">
         <p>Every step on this trail is ticked. You crossed the finish line.</p>
         <button type="button" onClick={() => setFinishOpen(true)}>See the finish line</button>
       </div>}
-      {milestones.length === 0 && <p>We don’t have step-by-step milestones for this trail yet. Start with this term’s check-in, and use the stages on your trail map as the outline.</p>}
+      {milestones.length === 0 && <p>No step-by-step milestones for this trail yet. Start with this term’s check-in.</p>}
       <div className="pw-inline-actions pw-no-print">
         <button type="button" className="primary-button" onClick={onCheckIn}>Start this term’s check-in <span aria-hidden="true">→</span></button>
         <button type="button" className="text-button" onClick={onDoubts}>I’m having doubts</button>
@@ -133,9 +146,9 @@ export function PlanScreen({ data, trail, studentName, study, pricedFor, done, o
 
     <div className="pw-folds">
       {milestones.length > 0 && <details className="pw-fold" aria-labelledby="pw-all-title">
-        <summary><h2 id="pw-all-title">Every milestone on this trail</h2><span>The whole route, step by step, with tick boxes</span></summary>
-        <MilestoneList idPrefix="pw-all" milestones={milestones} done={done} onToggle={onToggle} carried={carried.map((item) => item.id)} />
-        <p className="pw-guidance">{note} Dates, scores and fees are set by schools, testing bodies and state boards: confirm each one with them.</p>
+        <summary><h2 id="pw-all-title">See every step as a list</h2><span>{ticked} of {milestones.length} ticked</span></summary>
+        <MilestoneList idPrefix="pw-all" milestones={milestones} done={done} onToggle={onToggle} carried={carried.map((item) => item.id)} skipped={skipped} />
+        <p className="pw-guidance">{note} Confirm dates, scores and fees with the school, testing body or state board.</p>
       </details>}
 
       <details className="pw-fold" aria-labelledby="pw-term-plan">
@@ -143,7 +156,7 @@ export function PlanScreen({ data, trail, studentName, study, pricedFor, done, o
         {last && last.schedule.length > 0 ? <>
           <p><strong>{last.term}</strong> · saved {formatSavedDate(last.saved_at)} · usual load {formatLoad(last.load_credits, last.load_unit ?? "credits")}</p>
           <ol className="pw-plan-schedule">{last.schedule.map((item, index) => <li key={index}>{item}</li>)}</ol>
-          <p className="pw-note">A suggested schedule, not a registration. Confirm it with your {last.load_unit === "classes" ? "school counsellor" : "advisor"} first.</p>
+          <p className="pw-note">A suggestion, not a registration. Confirm it with your {last.load_unit === "classes" ? "school counsellor" : "advisor"} first.</p>
         </> : last ? <p><strong>{last.term}</strong> check-in saved {formatSavedDate(last.saved_at)}, with no class schedule.</p>
           : <p>Bring this term’s classes to a check-in and the suggested schedule appears here.</p>}
       </details>
@@ -155,7 +168,7 @@ export function PlanScreen({ data, trail, studentName, study, pricedFor, done, o
           <div><dt>Tuition and fees</dt><dd>{cost ? cost.tuition : "No figure"}{cost?.estimate && cost.tuition !== "None counted" && <small> estimate</small>}</dd></div>
           <div><dt>Living costs</dt><dd>{cost ? cost.living : "No figure"}{cost?.estimate && cost.living !== "Not counted" && <small> estimate</small>}</dd></div>
         </dl>
-        <p className="pw-note">Priced for: {pricedFor}. Sticker prices before grants, scholarships and loans: each school’s net price calculator gives a closer figure for you.</p>
+        <p className="pw-note">Priced for: {pricedFor}. Sticker prices, before aid: each school’s net price calculator is closer.</p>
         {data.sources.map((source) => <p className="cq-market-source" key={source.name}>{source.attribution}</p>)}
         <button type="button" className="pw-link pw-no-print" onClick={onTrailMap}>Change the trail or the pricing on the trail map</button>
       </details>
@@ -163,8 +176,8 @@ export function PlanScreen({ data, trail, studentName, study, pricedFor, done, o
       <details className="pw-fold" aria-labelledby="pw-ask-title">
         <summary><h2 id="pw-ask-title">Who to ask</h2><span>{whoToAsk.length > 0 ? `${whoToAsk.length} question${whoToAsk.length === 1 ? "" : "s"} for the right office` : "Your school counsellor or advisor, to start"}</span></summary>
         {whoToAsk.length > 0 ? <AskList items={whoToAsk} />
-          : <p>Your check-in adds questions here, each with the right office to take it to. Until then, start with your school counsellor or academic advisor: they can see your records, and we can’t.</p>}
-        <p className="pw-note">We can’t see your school’s rules, your grades or your financial aid. These are the people who can.</p>
+          : <p>Start with your school counsellor or academic advisor. Your check-in adds questions here.</p>}
+        <p className="pw-note">We can’t see your school’s rules, grades or aid. These people can.</p>
       </details>
     </div>
 

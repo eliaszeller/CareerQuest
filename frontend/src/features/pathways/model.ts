@@ -644,3 +644,15 @@ export function sinceLastCheckin(previous: SavedCheckin, completed: string[]): s
 export function educationNote(card: DestinationCard): string {
   return card.education.source === "job_zone" ? `${card.education.label} (estimate)` : card.education.label;
 }
+
+/**
+ * The advisor writes "The blue trail, Four-year degree, is the only trail…", which reads oddly when
+ * the name is itself a phrase. Only that exact opening is changed: the name goes in quotes.
+ */
+export function quoteTrailName(text: string, trails: ReadonlyArray<Pick<Trail, "id" | "name">>): string {
+  for (const trail of trails) {
+    const opening = `The ${trail.id} trail, ${trail.name}, `;
+    if (trail.name && text.startsWith(opening)) return `The ${trail.id} trail (“${trail.name}”) ${text.slice(opening.length)}`;
+  }
+  return text;
+}

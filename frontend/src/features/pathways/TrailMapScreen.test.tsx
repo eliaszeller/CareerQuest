@@ -119,18 +119,16 @@ describe("TrailMapScreen", () => {
     expect(within(screen.getByRole("article", { name: "Four-year nursing degree" })).queryByText(/Full pay/)).not.toBeInTheDocument();
   });
 
-  it("lets each card fold its stages and trade-offs away", async () => {
+  it("keeps each card short, with the stages and trade-offs under one disclosure", async () => {
     vi.stubGlobal("fetch", vi.fn(fakeFetch({ "/pathways/trails": trailsResponse })));
     render(<Harness />);
     const blue = await screen.findByRole("article", { name: "Four-year nursing degree" });
-    const toggle = within(blue).getByRole("button", { name: /the 4 stages and trade-offs/ });
-    expect(toggle).toHaveAttribute("aria-expanded", "true");
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute("aria-expanded", "false");
-    expect(within(blue).getByText("Best for:").closest("[hidden]")).not.toBeNull();
-    // Choosing a trail opens it again: you should see what you chose.
-    fireEvent.click(within(blue).getByRole("button", { name: "Choose the blue trail" }));
-    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const more = within(blue).getByText("More about this trail").closest("details")!;
+    expect(more.open).toBe(false);
+    // The glance: who it suits stays outside the disclosure; stages and trade-offs are inside it.
+    expect(more.contains(within(blue).getByText("Best for:"))).toBe(false);
+    for (const name of ["Stages", "What helps", "What it costs you"]) expect(within(more).getByRole("heading", { name, hidden: true })).toBeInTheDocument();
+    expect(within(more).getByText("Workload")).toBeInTheDocument();
   });
 
   it("requires a chosen trail, then shows its cost beside the pay ladder", async () => {
@@ -300,7 +298,9 @@ describe("TrailMapScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Lowest cost" }));
     fireEvent.click(screen.getByRole("button", { name: "Ask the advisor" }));
     expect(await screen.findByText("Blue is the standard route.")).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: "F1" })[0]).toHaveAttribute("title", "Blue trail: 4 years to first paycheck.");
+    // No fact numbers beside the points: the facts are plain sentences under one disclosure.
+    expect(screen.queryByRole("link", { name: "F1" })).not.toBeInTheDocument();
+    expect(within(screen.getByText("Where this comes from").closest("details")!).getByText("Blue trail: 4 years to first paycheck.")).toBeInTheDocument();
     expect(screen.getByText(/Standard summary built from the data/)).toBeInTheDocument();
     const call = vi.mocked(fetch).mock.calls.find(([url]) => String(url).endsWith("/advisor"));
     expect(JSON.parse(String(call?.[1]?.body))).toEqual({ soc: "29-1141.00", life_stage: "college", college_years_completed: 0, study: "public_in_state", living: "campus", preference: "cheapest", priorities: [], skills: ["Listening"] });

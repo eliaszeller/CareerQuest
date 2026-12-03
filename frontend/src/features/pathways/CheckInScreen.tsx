@@ -63,8 +63,8 @@ function words(lifeStage: LifeStage) {
     pasteHelp: school ? "One class per line. You don’t need course codes or credits." : "One course per line works best. You can fix anything afterwards.",
     placeholder: school ? "Algebra 2\nChemistry\nEnglish 11\nAnatomy and Physiology" : "BIOL 201 Human Anatomy 4 credits\nCHEM 110 General Chemistry 4 credits\nENGL 102 College Writing II 3 credits",
     listIntro: school
-      ? <>Fix anything we got wrong, and tick the classes your school <strong>requires</strong> you to take. We can’t see your graduation requirements, so we rely on you for that.</>
-      : <>Fix anything we got wrong, and tick the classes your program <strong>requires</strong>. We can’t see your degree plan, so we rely on you for that.</>,
+      ? <>Fix anything we got wrong, and tick the classes your school <strong>requires</strong>. We can’t see your requirements.</>
+      : <>Fix anything we got wrong, and tick the classes your program <strong>requires</strong>. We can’t see your degree plan.</>,
     completedLabel: school ? "Classes you’ve finished" : "Completed courses",
     completedPlaceholder: school ? "Biology\nAlgebra 1\nEnglish 10" : "BIOL 101 Intro Biology\nENGL 101 College Writing I",
   };
@@ -379,8 +379,8 @@ export function CheckInScreen(props: Props) {
   return <main id="main" className="paths-page pw-page pw-checkin">
     <div className="paths-heading-row">
       <div><p className="kicker">Step 3 · Check-in</p><h1 tabIndex={-1}>{classes ? "What to take next." : "Where you are, and what’s next."}</h1>
-        <p>{lifeStage === "high_school" ? <>Bring the classes you can choose from. We’ll say which ones build toward <strong>{title}</strong>, and what to ask your school counsellor.</>
-          : lifeStage === "college" ? <>Bring the classes on offer this term. We’ll say which ones build toward <strong>{title}</strong> on the <RatingBadge rating={trail.rating} compact /> trail ({trail.name}).</>
+        <p>{lifeStage === "high_school" ? <>Bring the classes you can choose from. We’ll say which build toward <strong>{title}</strong>.</>
+          : lifeStage === "college" ? <>Bring this term’s classes. We’ll say which build toward <strong>{title}</strong> on the <RatingBadge rating={trail.rating} compact /> trail.</>
             : <>Your trail to <strong>{title}</strong> is the <RatingBadge rating={trail.rating} compact /> trail ({trail.name}). Tick what’s done, then see what comes next.</>}</p></div>
       <PathwayProgress current="checkin" />
     </div>

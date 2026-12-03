@@ -20,14 +20,17 @@ export function CourseAdviceView({ advice, courses, term, load, unit, lifeStage 
   return <div className="pw-advice-result">
     <section aria-labelledby="pw-picks-title">
       <h3 id="pw-picks-title">{inClasses ? "Class by class" : "Course by course"}</h3>
-      <p className="pw-note">{ORDER.map((verdict) => `${VERDICTS[verdict].label}: ${hint(verdict)}`).join(" ")}</p>
       <ul className="pw-picks">
         {picks.map((pick) => {
           const course = byId.get(pick.id);
           return course ? <li key={pick.id} className={`pw-pick pw-pick-${pick.verdict}`}>
             <div className="pw-pick-top"><VerdictBadge verdict={pick.verdict} /><strong>{courseName(course)}</strong>{!inClasses && typeof course.credits === "number" && <span>{course.credits} cr</span>}</div>
-            <p>{pick.reason}</p>
-            {pick.builds.length > 0 && <p className="pw-builds"><span>Builds</span>{pick.builds.map((item, index) => <i key={index}>{item}</i>)}</p>}
+            <p className="pw-pick-line">{hint(pick.verdict)}</p>
+            <details className="pw-more">
+              <summary>Why<span className="visually-hidden">: {courseName(course)}</span></summary>
+              <p>{pick.reason}</p>
+              {pick.builds.length > 0 && <p className="pw-builds"><span>Builds</span>{pick.builds.map((item, index) => <i key={index}>{item}</i>)}</p>}
+            </details>
           </li> : null;
         })}
       </ul>
@@ -46,17 +49,17 @@ export function CourseAdviceView({ advice, courses, term, load, unit, lifeStage 
         <ul>{skipped.map((item) => { const course = byId.get(item.id); return course ? <li key={item.id}><strong>{courseName(course)}:</strong> {item.why}</li> : null; })}</ul>
       </div>}
     </section>
-    {advice.ask.length > 0 && <section aria-labelledby="pw-questions-title">
-      <h3 id="pw-questions-title">Who to ask</h3>
+    {advice.ask.length > 0 && <details className="pw-more pw-more-block">
+      <summary><h3 id="pw-questions-title">Who to ask</h3> <span>{advice.ask.length} question{advice.ask.length === 1 ? "" : "s"}</span></summary>
       <AskList items={advice.ask} />
-    </section>}
-    {advice.cautions.length > 0 && <section className="pw-cautions" aria-labelledby="pw-cautions-title">
-      <h3 id="pw-cautions-title">Keep in mind</h3>
+    </details>}
+    {advice.cautions.length > 0 && <details className="pw-more pw-more-block pw-cautions">
+      <summary><h3 id="pw-cautions-title">Keep in mind</h3> <span>{advice.cautions.length} note{advice.cautions.length === 1 ? "" : "s"}</span></summary>
       <ul>{advice.cautions.map((caution, index) => <li key={index}>{caution}</li>)}</ul>
-    </section>}
+    </details>}
     <WrittenBy generatedBy={advice.generated_by} model={advice.model} />
     <p className="pw-note">{school
-      ? "We can’t see your school’s graduation requirements or what colleges will ask for. Confirm this schedule with your school counsellor before you sign up."
-      : "We can’t see your school’s degree requirements or prerequisites. Confirm this schedule with your advisor before you register."}</p>
+      ? "We can’t see your school’s requirements. Confirm this schedule with your school counsellor before you sign up."
+      : "We can’t see your degree requirements. Confirm this schedule with your advisor before you register."}</p>
   </div>;
 }

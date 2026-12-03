@@ -45,6 +45,7 @@ test("survey preserves responses, shows every direction, and supports review", a
   }
   await expect(page.getByText(`${QUESTIONS - SECTIONS} rated · ${SECTIONS} marked not sure`)).toBeVisible();
   // The work-style answers come back in the words of the option chosen, not as a type.
+  await page.getByText("How you like to work, learn and live").click();
   await expect(page.getByRole("heading", { name: "How you like to work" })).toBeVisible();
   await page.getByRole("button", { name: "Explore Education" }).click();
   await expect(page.getByText("Exploring Education.", { exact: true })).toBeVisible();

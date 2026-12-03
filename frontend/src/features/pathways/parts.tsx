@@ -66,20 +66,18 @@ export function Fold({ id, title, hint, level = "h2", defaultOpen = false, child
   </section>;
 }
 
-/** Sentences with the facts each one rests on, as links into the fact list below them. */
-export function CitedList({ items, facts, prefix }: { items: Array<{ text: string; facts: string[] }>; facts: AdvisorFact[]; prefix: string }) {
-  const known = new Map(facts.map((fact) => [fact.id, fact.text]));
-  return <ul className="pw-cited">{items.map((item, index) => <li key={index}>{item.text}{" "}
-    {item.facts.filter((id) => known.has(id)).map((id, place) => <a key={place} className="cq-cite" href={`#${prefix}-${id}`} title={known.get(id)}>{id}</a>)}
-  </li>)}</ul>;
+/** The sentences of an answer, in plain text. The facts behind them sit in one FactList below. */
+export function CitedList({ items }: { items: Array<{ text: string }> }) {
+  return <ul className="pw-cited">{items.map((item, index) => <li key={index}>{item.text}</li>)}</ul>;
 }
 
-/** The fact list a CitedList links into. Closed until a citation is followed or it is opened. */
-export function FactList({ facts, prefix, summary }: { facts: AdvisorFact[]; prefix: string; summary: string }) {
+/** The facts an answer rests on, as plain sentences, in one disclosure that starts closed. */
+export function FactList({ facts, note }: { facts: AdvisorFact[]; note?: string }) {
   if (!facts.length) return null;
   return <details className="pw-facts">
-    <summary>{summary}</summary>
-    <ol className="cq-facts">{facts.map((fact, index) => <li key={index} id={`${prefix}-${fact.id}`}><b>{fact.id}</b> {fact.text}</li>)}</ol>
+    <summary>Where this comes from</summary>
+    <ul className="cq-facts">{facts.map((fact, index) => <li key={index}>{fact.text}</li>)}</ul>
+    {note && <p className="pw-note">{note}</p>}
   </details>;
 }
 

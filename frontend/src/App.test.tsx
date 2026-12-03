@@ -195,7 +195,7 @@ describe("My plan, ticks, doubts and the chat", () => {
     expect(within(next).queryByRole("checkbox", { name: "Finish anatomy and physiology" })).not.toBeInTheDocument();
     expect(within(next).getByRole("checkbox", { name: "Apply to the nursing program" })).toBeInTheDocument();
     reload();
-    const all = (await screen.findByRole("heading", { name: "Every milestone on this trail" })).closest("details")!;
+    const all = (await screen.findByRole("heading", { name: "See every step as a list" })).closest("details")!;
     expect(within(all).getByRole("checkbox", { name: "Finish anatomy and physiology" })).toBeChecked();
     fireEvent.click(within(all).getByRole("checkbox", { name: "Finish anatomy and physiology" }));
     expect(planFor(savedPlans(), NURSE)?.milestones_done).toEqual([]);

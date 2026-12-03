@@ -499,3 +499,20 @@
   .pw-plan .pw-rating, .pw-plan .pw-kind, .pw-plan .pw-tag { border-color: #000; background: #fff; color: #000; }
   .pw-plan .pw-ask li { margin-bottom: .2rem; padding: .2rem .4rem; background: #fff; }
   .pw-plan .pw-plan-facts div { padding: .2rem .4rem; background: #fff; border: 1pt solid #23344e55; }}
+/* "More" disclosures: native details, styled like the rest. Closed until asked for. */
+.pw-more { margin: .5rem 0; font-size: .88rem; }
+.pw-more > summary, .pw-facts > summary { display: inline-flex; align-items: center; gap: .45rem; min-height: 32px; padding: .2rem .7rem .2rem .5rem; border: 2px solid #23344e; border-radius: 6px; background: #fffdf6; color: #23344e; font-weight: 800; cursor: pointer; list-style: none; }
+.pw-more > summary::-webkit-details-marker, .pw-facts > summary::-webkit-details-marker { display: none; }
+.pw-more > summary::before, .pw-facts > summary::before { content: "+"; display: inline-grid; place-items: center; width: 1.1rem; height: 1.1rem; border: 2px solid #23344e; border-radius: 3px; background: #fff; font-family: 'Courier New', monospace; font-size: .85rem; line-height: 1; }
+.pw-more[open] > summary::before, .pw-facts[open] > summary::before { content: "−"; }
+.pw-more[open] > summary, .pw-facts[open] > summary { margin-bottom: .5rem; }
+.pw-page .pw-more > summary h3 { display: inline; margin: 0; font-size: 1rem; }
+.pw-more > summary span { font-size: .78rem; font-weight: 500; color: #4b5b6e; }
+.pw-more-block { margin: .8rem 0; }
+.pw-more-block.pw-cautions > summary { background: #fffdf6; }
+.pw-pick .pw-more { margin: .35rem 0 0; }
+.pw-pick .pw-more > summary { min-height: 28px; font-size: .8rem; }
+.pw-pick .pw-pick-line { color: #4b5b6e; }
+.pw-trail .pw-more { margin: .2rem 0 .8rem; }
+.pw-trail .pw-more p { margin: .3rem 0; }
+.pw-facts .cq-facts { padding-left: 1.1rem; }

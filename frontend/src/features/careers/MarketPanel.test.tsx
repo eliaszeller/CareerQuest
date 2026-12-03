@@ -47,7 +47,9 @@ describe("MarketPanel", () => {
     expect(within(panel).getByText("Derived from LinkedIn Job Postings.")).toBeInTheDocument();
     expect(onSalaryRange).toHaveBeenCalledWith("$110K–$155K");
     expect(await within(panel).findByText("Data science builds on what you already do.")).toBeInTheDocument();
-    expect(within(panel).getByRole("link", { name: "F1" })).toHaveAttribute("title", "Skills not yet in your profile: Mathematics.");
+    // No fact numbers in the text: the facts sit under one "Where this comes from" disclosure.
+    expect(within(panel).queryByRole("link", { name: "F1" })).not.toBeInTheDocument();
+    expect(within(within(panel).getByText("Where this comes from").closest("details")!).getByText(/Skills not yet in your profile: Mathematics\./)).toBeInTheDocument();
     const explainCall = vi.mocked(fetch).mock.calls.find(([url]) => String(url).endsWith("/explain"));
     expect(JSON.parse(String(explainCall?.[1]?.body))).toEqual({ soc: "15-2051.00", skills: ["Python"], goal: "Change careers" });
   });

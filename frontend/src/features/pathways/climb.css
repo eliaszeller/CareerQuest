@@ -1,0 +1,123 @@
+/* The Climb: one mountain, one trail, and a panel beside it. Flat colours and hard edges, like the ski hill. */
+.climb { --climb-color: #285aaf; }
+.climb-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; margin-bottom: .7rem; }
+.pw-page .climb-head h2 { margin: 0; }
+.climb-head p { margin: 0; font-size: .88rem; color: #4b5b6e; }
+.climb-head p strong { color: #23344e; }
+.climb-layout { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+
+.climb-mountain { position: relative; width: 100%; max-width: 460px; margin: 0 auto; overflow: hidden; border: 4px solid #23344e; border-radius: 8px; box-shadow: 6px 6px 0 #23344e33; background: #76c9f2; }
+.climb-mountain > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.climb-markers { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.climb-markers li { position: absolute; width: 0; height: 0; }
+
+/* Every marker is a cream tile, like the ski hill's. Filled when done, yellow when next, dashed when later. */
+.climb-marker { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 3px solid #243b4b; border-radius: 5px; background: #fff8e4; color: #243b4b; cursor: pointer; font: inherit; }
+.climb-marker.climb-camp { width: 30px; height: 30px; }
+.climb-marker svg { width: 16px; height: 16px; display: block; }
+.climb-marker.climb-camp svg { width: 20px; height: 20px; }
+.climb-icon-cut { fill: #fff8e4; }
+.climb-icon-line { stroke: #fff8e4; stroke-width: 2; }
+.climb-marker.is-later { border-style: dashed; background: #fff8e4; }
+.climb-marker.is-done { background: var(--climb-color); color: #fff8e4; }
+.climb-marker.is-done .climb-icon-cut { fill: var(--climb-color); }
+.climb-marker.is-next { background: #ffe066; box-shadow: 0 0 0 3px #243b4b, 0 0 0 6px #ffe066; animation: climb-pulse 1.6s steps(2) infinite; }
+.climb-marker.is-next .climb-icon-cut { fill: #ffe066; }
+.climb-marker.is-skipped { background: #c9d1d9; color: #4b5b6e; border-style: solid; border-color: #4b5b6e; }
+.climb-marker.is-skipped .climb-icon-cut { fill: #c9d1d9; }
+.climb-marker.climb-checkin { background: #7084b0; color: #fff8e4; border-style: solid; }
+.climb-marker.climb-checkpoint { background: #fff8e4; color: #df5345; border-style: solid; border-color: #df5345; }
+.climb-marker[aria-pressed="true"] { outline: 3px solid #23344e; outline-offset: 3px; z-index: 3; }
+.climb-marker.is-next[aria-pressed="true"] { outline-offset: 7px; }
+.pw-page .climb-marker:focus-visible { outline: 3px solid #285aaf; outline-offset: 4px; z-index: 4; }
+.climb-marker:hover { z-index: 3; filter: brightness(1.06); }
+.climb-tick { position: absolute; right: -8px; top: -9px; display: grid; place-items: center; width: 14px; height: 14px; border: 2px solid #243b4b; border-radius: 50%; background: #fff8e4; color: #243b4b; font-size: 9px; font-weight: 900; line-height: 1; }
+@keyframes climb-pulse { 0% { box-shadow: 0 0 0 3px #243b4b, 0 0 0 6px #ffe066; } 50% { box-shadow: 0 0 0 3px #243b4b, 0 0 0 9px #ffe06688; } }
+
+.climb-label { position: absolute; top: 50%; transform: translateY(-50%); padding: 1px 6px; border: 2px solid #23344e; border-radius: 3px; background: #23344e; color: #fff8e4; font-family: "Pixelify Sans", "Courier New", monospace; font-size: 12px; font-weight: 600; line-height: 1.25; white-space: nowrap; pointer-events: none; }
+.climb-label.to-right { left: calc(100% + 9px); }
+.climb-label.to-left { right: calc(100% + 9px); }
+.climb-checkin .climb-label, .climb-checkpoint .climb-label { background: #fff8e4; color: #23344e; }
+.climb-checkpoint .climb-label { border-color: #df5345; }
+
+.climb-climber { position: absolute; width: 22px; height: 30px; transform: translate(-50%, -92%); pointer-events: none; z-index: 2; }
+.climb-climber svg, .climb-john svg { display: block; width: 100%; height: auto; }
+.climb-sherpa { position: absolute; transform: translate(-50%, -90%); width: 40px; padding: 0; border: 0; background: none; cursor: pointer; z-index: 2; }
+.climb-john { display: block; }
+.climb-john-hood { display: block; width: 30px; height: 30px; margin: 0 auto -3px; overflow: hidden; border: 3px solid #fff8e4; outline: 2px solid #243b4b; border-radius: 9px 9px 4px 4px; background: #a83b2e; position: relative; z-index: 1; }
+.climb-john-hood img { display: block; width: 100%; height: 100%; image-rendering: auto; }
+.climb-sherpa-cue { position: absolute; left: 50%; top: -18px; transform: translateX(-50%); padding: 0 5px; border: 2px solid #243b4b; border-radius: 3px; background: #ffe066; color: #243b4b; font-family: "Pixelify Sans", "Courier New", monospace; font-size: 11px; font-weight: 600; line-height: 1.3; white-space: nowrap; animation: jb-bob .8s steps(2) infinite; }
+.pw-page .climb-sherpa:focus-visible { outline: 3px solid #285aaf; outline-offset: 3px; }
+.climb-sherpa:hover .climb-sherpa-cue { background: #fff8e4; }
+/* On the whole mountain the cue would sit on a label: the button and the one below the panel are enough. */
+.is-whole .climb-sherpa-cue { display: none; }
+
+/* The panel beside the mountain. */
+.climb-side { min-width: 0; }
+.climb-key { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: 0 0 .6rem; font-size: .78rem; color: #4b5b6e; }
+.climb-key span { display: inline-flex; align-items: center; gap: .35rem; }
+.climb-swatch { display: inline-grid; place-items: center; width: 16px; height: 16px; border: 2px solid #243b4b; border-radius: 3px; background: #fff8e4; font-style: normal; font-size: 10px; font-weight: 900; line-height: 1; }
+.climb-swatch.is-done { background: var(--climb-color); color: #fff8e4; }
+.climb-swatch.is-next { background: #ffe066; }
+.climb-swatch.is-later { border-style: dashed; }
+.climb-swatch.is-skipped { background: #c9d1d9; border-color: #4b5b6e; color: #4b5b6e; }
+.climb-detail { padding: .9rem 1rem 1rem; border: 3px solid #23344e; border-radius: 8px; background: #fff8e4; }
+.climb-detail.is-next { box-shadow: inset 6px 0 0 #ffe066; }
+.climb-detail.is-done { box-shadow: inset 6px 0 0 var(--climb-color); }
+.climb-detail.is-skipped { box-shadow: inset 6px 0 0 #8a97a5; }
+.climb-detail-kind { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; margin: 0; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: #4b5b6e; }
+.climb-detail-state { padding: 1px 7px; border: 2px solid #23344e; border-radius: 3px; background: #fffdf6; color: #23344e; letter-spacing: .04em; }
+.pw-page .climb-detail h3 { margin: .35rem 0 .2rem; font-size: 1.2rem; overflow-wrap: anywhere; }
+.climb-detail-when { margin: 0; font-size: .86rem; font-weight: 700; color: #23344e; }
+.climb-detail-text { margin: .4rem 0 0; font-size: .9rem; }
+.climb-detail-marks { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
+.climb-detail-skip { font-weight: 600; }
+.climb-detail-tick { display: inline-flex; align-items: center; gap: .55rem; padding: .45rem .9rem .45rem .6rem; border: 2px solid #23344e; border-radius: 6px; background: #fffdf6; font-weight: 800; cursor: pointer; }
+.climb-detail-tick input { width: 22px; height: 22px; margin: 0; accent-color: #1f5a45; }
+.climb-detail .primary-button { margin-top: .8rem; }
+.climb-more { margin-top: .6rem; }
+.climb-summit-note { margin: .6rem 0 0; font-weight: 800; }
+
+.climb-tip { margin-top: 1rem; }
+.climb-tip .jb-box { --s: 56px; }
+.climb-tip .jb-frame { gap: 14px; padding: 14px 16px 10px 14px; border-width: 5px; cursor: default; }
+.climb-tip .jb-line { min-height: 0; font-size: .7rem; letter-spacing: .06em; word-spacing: .1em; line-height: 1.9; }
+.climb-tip .jb-controls { flex-wrap: wrap; gap: 6px 14px; }
+.pw-page .climb-tip .jb-next:focus-visible, .pw-page .climb-tip .jb-hide:focus-visible { outline: 3px solid #ffe066; outline-offset: 2px; }
+.climb-tip .jb-hide { color: #d0d0d0; }
+
+.climb-basecamp { position: absolute; transform: translate(-50%, -50%); font-family: "Pixelify Sans", "Courier New", monospace; font-size: 13px; font-weight: 600; color: #243b4b; white-space: nowrap; pointer-events: none; }
+/* The summit label: the destination and how far it is, in words. */
+.climb-summit { position: absolute; transform: translateX(-50%); display: grid; justify-items: center; gap: 1px; width: max-content; max-width: 92%; margin: 0; padding: 3px 10px 4px; border-radius: 4px; background: #23344e; color: #fff8e4; text-align: center; line-height: 1.25; pointer-events: none; z-index: 1; }
+.pw-page .climb-summit { line-height: 1.25; }
+.climb-summit strong { font-family: 'Courier New', monospace; font-size: 13px; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.climb-summit span { font-family: "Pixelify Sans", "Courier New", monospace; font-size: 12px; color: #ffe066; }
+/* The other trails, named where they leave base camp. Whole-mountain view only. */
+.climb-fork { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 5px; width: max-content; max-width: 94%; padding: 2px 7px; border: 2px dashed #23344e; border-radius: 4px; background: #fff8e4; color: #23344e; font-family: "Pixelify Sans", "Courier New", monospace; font-size: 12px; font-weight: 600; line-height: 1.3; cursor: pointer; z-index: 2; }
+.climb-fork span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.climb-fork[aria-pressed="true"] { border-style: solid; background: #ffe066; }
+.climb-zoom { margin-left: auto; }
+.pw-page .climb-zoom { padding: .45rem .9rem; font-size: .86rem; }
+.climb-mountain { animation: climb-zoom .25s steps(4) both; }
+@keyframes climb-zoom { from { transform: scale(.94); } to { transform: none; } }
+
+@media (max-width: 860px) {
+  .climb-layout { grid-template-columns: 1fr; }
+}
+/* The phone layout gives every button a 44px minimum; the things drawn on the mountain keep their own size. */
+.climb-mountain button { min-height: 0; }
+@media (max-width: 480px) {
+  .climb-fork { font-size: 11px; padding: 1px 6px; line-height: 1.2; }
+  /* The whole mountain on a phone is small: smaller flags and a smaller John keep it readable. */
+  .is-whole .climb-marker.climb-milestone { width: 20px; height: 20px; border-width: 2px; }
+  .is-whole .climb-marker.climb-milestone svg { width: 13px; height: 13px; }
+  .is-whole .climb-sherpa { transform: translate(-50%, -90%) scale(.72); transform-origin: 50% 100%; }
+  .is-whole .climb-climber { width: 17px; height: 23px; }
+  .climb.pw-panel { padding: .8rem .7rem; }
+  .climb-label { font-size: 11px; padding: 0 4px; }
+  .climb-tip .jb-box { --s: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .climb-marker.is-next, .climb-sherpa-cue, .climb-mountain { animation: none; }
+}
+@media print { .climb { display: none; } }

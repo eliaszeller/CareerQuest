@@ -14,7 +14,7 @@ import type { Grade, LifeStage, Living, Rating, StudyOption, Trail, TrailsReques
 import { DestinationScreen } from "./features/pathways/DestinationScreen";
 import { emptySession } from "./features/pathways/drafts";
 import { usePlans, type Plans } from "./features/pathways/hooks";
-import { defaultYearsCompleted, FIELDS, formatSavedDate, loadUnitFor, parseSalary, pricedFor, profileSkills, toggleMilestone } from "./features/pathways/model";
+import { buildProfileText, defaultYearsCompleted, FIELDS, formatSavedDate, loadUnitFor, parseSalary, pricedFor, profileSkills, SHORTLIST_MAX, toggleMilestone } from "./features/pathways/model";
 import { RatingBadge, RememberMe } from "./features/pathways/parts";
 import { PlanGate } from "./features/pathways/PlanGate";
 import { PlanScreen } from "./features/pathways/PlanScreen";
@@ -175,6 +175,9 @@ export function App() {
   const approved = profile.approval_status === "approved";
   const activePlan = planFor(store, store.active);
   const plan = planFor(store, destination?.soc);
+  // "Doesn't apply to me" marks live with the saved plan. Kept here too for a browser that won't save one.
+  const [unsavedSkips, setUnsavedSkips] = useState<string[]>([]);
+  const milestonesSkipped = plan ? plan.milestones_skipped ?? [] : unsavedSkips;
   const lifeStage: LifeStage = profile.life_stage ?? plan?.life_stage ?? activePlan?.life_stage ?? "college";
   const inSchool = lifeStage === "high_school";
   const grade: Grade | null = inSchool ? state.grade : null;
@@ -226,6 +229,7 @@ export function App() {
       soc: destination.soc, title: destination.title, trail_id: rating, study: activeStudy, living, life_stage: lifeStage,
       college_years_completed: yearsCompleted, milestones_done: milestonesDone, shortlist,
     };
+    if (milestonesSkipped.length) fields.milestones_skipped = milestonesSkipped;
     if (targetSalary !== undefined) fields.target_salary = targetSalary;
     if (customTuition !== null) fields.custom_tuition = customTuition;
     if (grade !== null) fields.grade = grade;
@@ -285,11 +289,14 @@ export function App() {
     });
     return { saved, dropped };
   };
-  const tickMilestone = (id: string) => {
-    const next = toggleMilestone(milestonesDone, id);
-    patch({ milestonesDone: next });
-    if (destination && plan) plans.update((current) => patchPlan(current, destination.soc, { milestones_done: next }));
+  // A step is done, or it doesn't apply, or neither. Marking one clears the other; either can be undone.
+  const markMilestones = (doneNext: string[], skippedNext: string[]) => {
+    patch({ milestonesDone: doneNext });
+    setUnsavedSkips(skippedNext);
+    if (destination && plan) plans.update((current) => patchPlan(current, destination.soc, { milestones_done: doneNext, milestones_skipped: skippedNext }));
   };
+  const tickMilestone = (id: string) => markMilestones(toggleMilestone(milestonesDone, id), milestonesSkipped.filter((item) => item !== id));
+  const skipMilestone = (id: string) => markMilestones(milestonesDone.filter((item) => item !== id), toggleMilestone(milestonesSkipped, id));
   const changeShortlist = (next: string[]) => {
     patch({ shortlist: next });
     if (destination && plan) plans.update((current) => patchPlan(current, destination.soc, { shortlist: next }));
@@ -434,6 +441,13 @@ export function App() {
         if (job) patch({ selectedCareer: career, prefs: { ...prefs, field: null, query: job } });
         else patch(field ? { selectedCareer: career, prefs: { ...prefs, field, query: "" } } : { selectedCareer: career });
         go(approved || hasPlan ? "/destination" : "/start");
+      }} profile={{ profile_text: buildProfileText(profile), skills }} onNarrow={(career, socs) => {
+        // The liked careers become the compare shortlist, and Destination opens in the best-liked field.
+        const field = FIELDS.find((item) => item === career) ?? null;
+        const next = socs.slice(0, SHORTLIST_MAX);
+        patch({ selectedCareer: career, prefs: { ...prefs, field, query: "" }, shortlist: next });
+        if (destination && plan) plans.update((current) => patchPlan(current, destination.soc, { shortlist: next }));
+        go(approved || hasPlan ? "/destination" : "/start");
       }} />;
     }
     if (view === "/start") {
@@ -480,7 +494,9 @@ export function App() {
         return <PlanScreen data={data} trail={trail} studentName={profile.name.trim()} study={activeStudy} pricedFor={priced} done={milestonesDone} onToggle={tickMilestone}
           checkins={plan ? plan.checkins : []} asks={checkin.advice ? checkin.advice.ask : []} saved={plan !== null}
           onCheckIn={() => go("/checkin")} onDoubts={() => { patch({ doubts: true }); setNotice(null); navigate("/destination"); }} onTrailMap={() => go("/trails")}
-          onAddMore={() => openBuilder("/plan")} onHome={() => go("/")} />;
+          onAddMore={() => openBuilder("/plan")} onHome={() => go("/")} credits={credits} lifeStage={lifeStage}
+          skipped={milestonesSkipped} onSkip={skipMilestone} onSwitchTrail={(rating) => { selectTrail(rating); savePlan(rating); }}
+          onResume={() => { patch({ builderReturn: "/plan", builderStep: 0 }); go("/resume"); }} />;
       }}</PlanGate>;
   };
 

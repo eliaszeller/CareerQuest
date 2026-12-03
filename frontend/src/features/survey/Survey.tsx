@@ -1,7 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import catalog from "./catalog.json";
 import type { SurveyResult } from "./contract";
 import { DialogueBox } from "../guide/DialogueBox";
+import { loadDestinations } from "../pathways/api";
+import type { DestinationCard, DestinationsRequest } from "../pathways/contract";
+import { medianPay, surveyScores } from "../pathways/model";
+import { bestLikedField, MAX_LIKED, splitFields, toggleLiked, type FieldName } from "./narrow";
 import "./survey.css";
 
 export type SurveyState = { answers: Record<string, number | null>; step: number; result: SurveyResult | null };
@@ -35,10 +39,32 @@ function responseLabel(questionId: string, response: number | null): string {
   return (options ? options[response - 1] : choices[response - 1]) ?? "Not sure yet";
 }
 
-export function Survey({ state, onChange, onExit, onChoose }: { state: SurveyState; onChange: (state: SurveyState) => void; onExit: () => void; onChoose: (career: string, job?: string) => void }) {
+type Signal = SurveyResult["careers"][number];
+/** What the destinations search may know about the student when it suggests careers to narrow down. */
+export type NarrowProfile = Pick<DestinationsRequest, "profile_text" | "skills">;
+type Narrowing = { status: "idle" | "loading" | "ready" | "failed"; groups: Array<{ field: FieldName; careers: DestinationCard[] }> };
+
+type SurveyProps = {
+  state: SurveyState;
+  onChange: (state: SurveyState) => void;
+  onExit: () => void;
+  onChoose: (career: string, job?: string) => void;
+  /** Sent with the example-career search in "Narrow it down". */
+  profile?: NarrowProfile;
+  /** The student has picked careers to compare: open Destination in `field` with them shortlisted. Without it the step is left out. */
+  onNarrow?: (field: string, socs: string[]) => void;
+};
+
+export function Survey({ state, onChange, onExit, onChoose, profile, onNarrow }: SurveyProps) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const controller = useRef<AbortController | null>(null);
+  const [narrowing, setNarrowing] = useState<Narrowing>({ status: "idle", groups: [] });
+  const [liked, setLiked] = useState<string[]>([]);
+  const narrowRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => narrowRequest.current?.abort(), []);
+  // New answers are a new result: the old examples no longer belong to it.
+  useEffect(() => { narrowRequest.current?.abort(); setNarrowing({ status: "idle", groups: [] }); setLiked([]); }, [state.result]);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => () => controller.current?.abort(), []);
   useEffect(() => { heading.current?.focus(); }, [state.step, state.result]);
@@ -65,14 +91,42 @@ export function Survey({ state, onChange, onExit, onChoose }: { state: SurveySta
     const blob = new Blob([JSON.stringify({ version: catalog.version, answers: state.answers, result: state.result }, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = "careerquest-survey.json"; link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+  const { top, rest } = state.result ? splitFields(state.result) : { top: [], rest: [] };
+  const infoFor = (signal: Signal) => catalog.careers.find(item => item.id === signal.category);
+  const loadExamples = async () => {
+    if (!state.result) return;
+    const request = new AbortController(); narrowRequest.current?.abort(); narrowRequest.current = request;
+    setNarrowing({ status: "loading", groups: [] });
+    try {
+      const scores = surveyScores(state.result);
+      const groups = await Promise.all(top.map(async signal => {
+        const body: DestinationsRequest = { field: signal.category, limit: 3, ...profile };
+        if (scores) body.survey_scores = scores;
+        return { field: signal.category, careers: (await loadDestinations(body, request.signal)).results.slice(0, 3) };
+      }));
+      if (narrowRequest.current === request) setNarrowing({ status: "ready", groups });
+    } catch { if (narrowRequest.current === request && !request.signal.aborted) setNarrowing({ status: "failed", groups: [] }); }
+  };
+  const bestField = bestLikedField(narrowing.groups, liked);
   return <main id="main" className="survey-page">
     <button className="back-button" onClick={onExit} disabled={busy}>← Back to where I was</button>
     <div className="survey-heading"><p className="kicker">Career compass · {QUESTIONS} statements · About 7 minutes</p><h1 ref={heading} tabIndex={-1}>{state.result ? "Your next directions." : "Find your direction."}</h1><p>An exploration of what you enjoy, how you work, and where you want to go. No resume or work experience required.</p></div>
     <JohnBusiness>{state.result ? "A direction is a starting point. Try one small activity, see how it feels, and keep your options open." : "Think about school, hobbies, projects, work, or everyday life. Answer for who you are today. You don’t need your whole future figured out."}</JohnBusiness>
     {state.result ? <>
-      <section className="survey-summary"><h2>{state.result.has_direction ? "Start exploring these possibilities" : "Keep exploring: no clear direction yet"}</h2><p>{state.result.has_direction ? "Categories appear in order of your current interest signals. Equal signals share the same standing. These are suggestions, not predictions of success." : "Your answers are broad or still developing. We’ve listed every field alphabetically, without choosing a winner."}</p><p>{state.result.answered_count} rated · {state.result.not_sure_count} marked not sure</p><button className="text-button" onClick={() => onChange({ ...state, step: 0, result: null })}>Review my answers</button><button className="text-button" onClick={download}>Download my survey</button></section>
-      <div className="survey-careers">{state.result.careers.map(career => { const info = catalog.careers.find(item => item.id === career.category); return <section className="survey-career" key={career.category}><p className="kicker">{state.result!.has_direction && career.score === state.result!.careers[0].score ? "Strongest current signal" : "Open to explore"}</p><h2>{career.category}</h2>{info && <><p>{info.description}</p><p><strong>Example areas:</strong> {info.examples.join(" · ")}</p></>}{career.reasons.length > 0 ? <details><summary>What in my answers connects?</summary><ul>{career.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul></details> : <p>No strong positive signal yet. You can still explore this field.</p>}{info && <div className="survey-jobs"><p><strong>Example jobs:</strong></p><ul>{info.roles.map(job => <li key={job}><button type="button" className="text-button" aria-label={`Search careers for ${job}`} onClick={() => onChoose(career.category, job)}>{job}</button></li>)}</ul></div>}{info && <p><strong>Try this:</strong> {info.next_step}</p>}<button className="primary-button" onClick={() => onChoose(career.category)}>Explore {career.category} →</button></section>; })}</div>
-      <section className="survey-preferences"><h2>Make the path work for you</h2><p>These preferences guide how and where you explore. They do not remove career options or assign you a fixed personality or learning type.</p>{(["work_style", "learning", "location"] as const).map(kind => <div key={kind}><h3>{PREFERENCE_TITLES[kind]}</h3><ul>{(state.result![kind] ?? []).map(item => <li key={item.question_id}><span>{item.text}</span><strong>{responseLabel(item.question_id, item.response)}</strong></li>)}</ul></div>)}</section>
+      <section className="survey-summary"><h2>{state.result.has_direction ? "Your top three fields" : "Keep exploring: no clear direction yet"}</h2><p>{state.result.has_direction ? "Ranked by your answers. Suggestions, not predictions." : "Your answers are broad or still developing. We’ve listed every field alphabetically, without choosing a winner."}</p><p>{state.result.answered_count} rated · {state.result.not_sure_count} marked not sure</p><button className="text-button" onClick={() => onChange({ ...state, step: 0, result: null })}>Review my answers</button><button className="text-button" onClick={download}>Download my survey</button></section>
+      {top.length > 0 && <ol className="survey-top">{top.map((career, index) => { const info = infoFor(career); return <li className="survey-career survey-pick" key={career.category}><p className="kicker">{index === 0 || career.score === top[0].score ? "Strongest signal" : `No. ${index + 1}`}</p><h2>{career.category}</h2><p className="survey-why">{career.reasons[0] ? <>Because you agreed: “{career.reasons[0]}”</> : info?.description ?? "A field your answers point toward."}</p>{info && <div className="survey-jobs"><p><strong>Example jobs</strong></p><ul>{info.roles.slice(0, 3).map(job => <li key={job}><button type="button" className="text-button" aria-label={`Search careers for ${job}`} onClick={() => onChoose(career.category, job)}>{job}</button></li>)}</ul></div>}<button className="primary-button" onClick={() => onChoose(career.category)}>Explore {career.category} →</button></li>; })}</ol>}
+      {top.length > 0 && onNarrow && <section className="survey-narrow" aria-labelledby="survey-narrow-title"><h2 id="survey-narrow-title">Narrow it down</h2><p>Tap up to {MAX_LIKED} careers that sound interesting. We’ll line them up to compare.</p>
+        {narrowing.status === "idle" && <button type="button" className="primary-button" onClick={() => { void loadExamples(); }}>Show me example careers</button>}
+        {narrowing.status === "loading" && <p role="status">Finding example careers…</p>}
+        {narrowing.status === "failed" && <p role="alert" className="survey-error">We couldn’t load example careers. <button type="button" className="text-button" onClick={() => { void loadExamples(); }}>Try again</button></p>}
+        {narrowing.status === "ready" && <><div className="survey-narrow-groups">{narrowing.groups.map(group => <fieldset key={group.field}><legend>{group.field}</legend>{group.careers.length === 0 ? <p>No examples found.</p> : group.careers.map(card => { const on = liked.includes(card.soc); return <button key={card.soc} type="button" className={on ? "survey-like on" : "survey-like"} aria-pressed={on} disabled={!on && liked.length >= MAX_LIKED} onClick={() => setLiked(toggleLiked(liked, card.soc))}><span aria-hidden="true">{on ? "✓" : "+"}</span><strong>{card.title}</strong><small>{medianPay(card.pay)}</small></button>; })}</fieldset>)}</div>
+          <p role="status" className="survey-narrow-count">{liked.length === 0 ? "Nothing picked yet." : `${liked.length} picked${liked.length >= MAX_LIKED ? ": that’s the most that fit side by side" : ""}.`}</p>
+          {bestField && <button type="button" className="primary-button" disabled={liked.length === 0} onClick={() => onNarrow(bestField, liked)}>{liked.length === 0 ? "Pick at least one" : `Compare my picks in ${bestField} →`}</button>}</>}
+      </section>}
+      {rest.length > 0 && <details className="survey-others" open={!state.result.has_direction || undefined}><summary>{state.result.has_direction ? `See the other fields (${rest.length})` : `All ${rest.length} fields, A to Z`}</summary>
+        <div className="survey-careers">{rest.map(career => { const info = infoFor(career); return <section className="survey-career" key={career.category}><h2>{career.category}</h2>{info && <p>{info.description}</p>}{info && <div className="survey-jobs"><ul>{info.roles.slice(0, 3).map(job => <li key={job}><button type="button" className="text-button" aria-label={`Search careers for ${job}`} onClick={() => onChoose(career.category, job)}>{job}</button></li>)}</ul></div>}<button className="primary-button" onClick={() => onChoose(career.category)}>Explore {career.category} →</button></section>; })}</div>
+      </details>}
+      <details className="survey-others survey-preferences"><summary>How you like to work, learn and live</summary><p>These guide how you explore. They don’t remove options.</p>{(["work_style", "learning", "location"] as const).map(kind => <div key={kind}><h3>{PREFERENCE_TITLES[kind]}</h3><ul>{(state.result![kind] ?? []).map(item => <li key={item.question_id}><span>{item.text}</span><strong>{responseLabel(item.question_id, item.response)}</strong></li>)}</ul></div>)}</details>
     </> : <>
       <div className="survey-progress"><span>Section {state.step + 1} of {SECTIONS}</span><span>{Object.keys(state.answers).length} of {QUESTIONS} responses</span><progress max={QUESTIONS} value={Object.keys(state.answers).length} aria-label="Survey responses" /></div>
       <nav className="survey-sections" aria-label="Survey sections">{catalog.sections.map((item, index) => <span key={item.id} aria-current={index === state.step ? "step" : undefined}>{index + 1}. {item.domain}</span>)}</nav>

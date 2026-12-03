@@ -113,7 +113,7 @@ export function DestinationScreen(props: Props) {
   return <main id="main" className="quest-page pw-page">
     <div className="quest-heading-row">
       <div><p className="kicker">Step 1 · Destination</p><h1 tabIndex={-1}>Choose your destination.</h1>
-        <p className="pw-lede">The job you pick becomes the summit. Next you’ll see the trails that lead to it, with their time and price.</p></div>
+        <p className="pw-lede">Pick the job you’re aiming for. It becomes the summit.</p></div>
       <PathwayProgress current="destination" />
     </div>
 
@@ -138,7 +138,7 @@ export function DestinationScreen(props: Props) {
           </div>
         </fieldset>
         <div className="pw-block pw-survey-prompt">
-          <p>{survey ? "Your survey answers are shaping this list. You can retake it whenever your interests change." : "No idea yet? That’s a fine place to start. The short survey asks what you enjoy and turns it into fields to explore."}</p>
+          <p>{survey ? "Your survey answers are shaping this list." : "No idea yet? The short survey turns what you enjoy into fields to explore."}</p>
           <button type="button" className="text-button" onClick={onOpenSurvey}>{survey ? "Review my survey" : "Take the career survey →"}</button>
         </div>
         {/* Open from the start when either is already in use, so a filter is never applied out of sight. */}

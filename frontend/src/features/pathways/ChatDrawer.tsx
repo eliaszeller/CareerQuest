@@ -110,15 +110,15 @@ export function ChatDrawer({ context, onClose }: Props) {
       </header>
 
       <div className="cq-chat-log" role="log" aria-live="polite" aria-label="Questions and answers">
-        {chat.entries.length === 0 && <p className="pw-hint">Pick a question to start. Each answer shows the facts it rests on, and who to ask about anything we can’t see.</p>}
+        {chat.entries.length === 0 && <p className="pw-hint">Pick a question to start.</p>}
         {chat.entries.map((entry, index) => entry.role === "student"
           ? <p key={index} className="cq-chat-question"><span className="visually-hidden">You asked: </span>{entry.text}</p>
           : <div key={index} className="cq-chat-answer" ref={index === lastAnswer ? latest : undefined} tabIndex={index === lastAnswer ? -1 : undefined}>
             <span className="visually-hidden">Answer: </span>
             {entry.answer.cannot_answer && <p className="pw-generic">We can’t answer that from your plan.{entry.answer.ask.length > 0 ? " The people below can." : ""}</p>}
-            {entry.answer.sentences.length > 0 && <CitedList items={entry.answer.sentences} facts={entry.answer.facts} prefix={`cq-chat-fact-${index}`} />}
+            {entry.answer.sentences.length > 0 && <CitedList items={entry.answer.sentences} />}
             <AskList items={entry.answer.ask} />
-            <FactList facts={entry.answer.facts} prefix={`cq-chat-fact-${index}`} summary={`Facts used (${entry.answer.facts.length})`} />
+            <FactList facts={entry.answer.facts} />
             <p className="pw-written-by">{writtenBy(entry.answer)}</p>
           </div>)}
         {action.busy && <p className="cq-chat-waiting" role="status">Looking at your plan…</p>}

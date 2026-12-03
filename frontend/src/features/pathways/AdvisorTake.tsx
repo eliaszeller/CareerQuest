@@ -3,7 +3,8 @@ import { loadAdvisor } from "./api";
 import type { AdvisorPreference, AdvisorRequest, AdvisorResponse, Trail } from "./contract";
 import { PREFERENCES } from "./drafts";
 import { useAction } from "./hooks";
-import { ActionButton, problemText, RatingBadge, WrittenBy } from "./parts";
+import { quoteTrailName } from "./model";
+import { ActionButton, FactList, problemText, RatingBadge, WrittenBy } from "./parts";
 
 const ORDER: readonly AdvisorPreference[] = ["balanced", "easiest", "cheapest", "fastest"];
 
@@ -27,43 +28,41 @@ export function AdvisorTake({ request, trails, selected, onRecommend, preference
   // A different job is a different question: drop the old answer.
   useEffect(() => { reset(); setAnswer(null); }, [request.soc, reset]);
 
+  // With one trail there is nothing to lean toward: the question is asked plainly.
+  const single = trails.length === 1;
+  const leaning: AdvisorPreference | null = single ? "balanced" : preference;
   const ask = async () => {
-    if (!preference) return;
-    const reply = await action.run((signal) => loadAdvisor({ ...request, preference }, signal));
+    if (!leaning) return;
+    const reply = await action.run((signal) => loadAdvisor({ ...request, preference: leaning }, signal));
     if (!reply) return;
     setAnswer(reply);
     window.setTimeout(() => result.current?.focus(), 0);
   };
 
-  const facts = new Map((answer?.facts ?? []).map((fact) => [fact.id, fact.text]));
   const recommended = answer ? trails.find((trail) => trail.id === answer.recommended_trail) ?? null : null;
   const problem = action.error ? problemText(action.error, "comparing the trails") : null;
   return <section className="pw-panel pw-advisor" aria-labelledby="pw-advisor-title">
     <div className="pw-panel-head"><h2 id="pw-advisor-title">Advisor’s take</h2></div>
-    <p>Tell us what matters most and we’ll compare the trails for you, with the facts behind each point.</p>
-    <fieldset className="pw-block">
+    {single ? <p>There’s one trail to this job from where you are. Ask for a plain read on it.</p>
+      : <p>Pick what matters most and we’ll compare the trails.</p>}
+    {!single && <fieldset className="pw-block">
       <legend>What should it lean toward?</legend>
       <div className="choice-chips">
         {ORDER.map((id) => <button key={id} type="button" className={preference === id ? "selected" : ""} aria-pressed={preference === id}
           onClick={() => onPreference(id)}>{PREFERENCES[id]}</button>)}
       </div>
-    </fieldset>
+    </fieldset>}
     <div className="pw-inline-actions">
-      <ActionButton action={action} busyLabel="Comparing the trails…" disabled={!preference} onClick={() => { void ask(); }}>{action.error ? "Try again" : answer ? "Ask again" : "Ask the advisor"}</ActionButton>
-      {!preference && <small>Pick what it should lean toward first.</small>}
+      <ActionButton action={action} busyLabel="Comparing the trails…" disabled={!leaning} onClick={() => { void ask(); }}>{action.error ? "Try again" : answer ? "Ask again" : "Ask the advisor"}</ActionButton>
+      {!leaning && <small>Pick what it should lean toward first.</small>}
       {!answer && <p className="pw-privacy">Asking sends this career, the trails above and the skills in your profile to the class model server.</p>}
     </div>
     {problem && <p className="pw-error" role="alert"><strong>{problem.title}</strong> {action.error?.kind === "server" ? "The trail cards above still have everything it would use." : problem.detail}</p>}
     {answer && <div className="pw-advice">
       <p className="pw-recommend" ref={result} tabIndex={-1}><span>Suggested trail</span> <RatingBadge rating={answer.recommended_trail} />{recommended ? <strong> {recommended.name}</strong> : null}</p>
-      <ul>{answer.points.map((point, index) => <li key={index}>{point.text}{" "}
-        {point.facts.map((id, place) => <a key={place} className="cq-cite" href={`#pw-fact-${id}`} title={facts.get(id)}>{id}</a>)}
-      </li>)}</ul>
+      <ul>{answer.points.map((point, index) => <li key={index}>{quoteTrailName(point.text, trails)}</li>)}</ul>
       {recommended && recommended.id !== selected && <button type="button" className="text-button" onClick={() => onRecommend(recommended)}>Choose this trail</button>}
-      <details>
-        <summary>Facts used ({answer.generated_by === "model" ? `written by ${answer.model ?? "the class model"}` : "standard summary"})</summary>
-        <ol className="cq-facts">{answer.facts.map((fact, index) => <li key={index} id={`pw-fact-${fact.id}`}><b>{fact.id}</b> {fact.text}</li>)}</ol>
-      </details>
+      <FactList facts={answer.facts} />
       <WrittenBy generatedBy={answer.generated_by} model={answer.model} />
     </div>}
   </section>;

@@ -86,7 +86,7 @@ export function TrailMapScreen(props: Props) {
   return <main id="main" className="paths-page pw-page pw-trailmap">
     <div className="paths-heading-row">
       <div><p className="kicker">Step 2 · Trail map</p><h1 tabIndex={-1}>Trails to the summit.</h1>
-        <p>Every trail below ends at <strong>{name}</strong>. Compare the pace, the time and the price, then choose one.</p></div>
+        <p>Every trail ends at <strong>{name}</strong>. Choose one.</p></div>
       <PathwayProgress current="trails" />
     </div>
 
@@ -95,7 +95,7 @@ export function TrailMapScreen(props: Props) {
 
     <SkiHill title={name} ratings={trails.map((trail) => trail.rating)} selected={chosen ? chosen.rating : null}>
       <ul className="pw-legend">{ORDER.map((rating) => <li key={rating}><RatingBadge rating={rating} /> <span>{RATINGS[rating].short}</span></li>)}</ul>
-      <p>A rating is about pace and how competitive entry is, nothing else. <strong>Green isn’t worse. It’s a gentler pace.</strong></p>
+      <p>Ratings show pace, not quality. <strong>Green isn’t worse. It’s a gentler pace.</strong></p>
     </SkiHill>
 
     {data && <>

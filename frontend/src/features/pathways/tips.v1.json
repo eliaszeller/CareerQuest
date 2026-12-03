@@ -1,0 +1,255 @@
+{
+ "version": "careerquest-tips-1",
+ "label": "Tips are general guidance written by the CareerQuest team, not advice about your school or state.",
+ "tips": [
+  {
+   "id": "class-1",
+   "kind": "class",
+   "text": "Go to office hours early in the term, before you are stuck. Teachers remember the students who show up."
+  },
+  {
+   "id": "class-2",
+   "kind": "class",
+   "text": "Ask a professor whose class you like whether they need help with research. Many say yes to students who simply ask.",
+   "stages": [
+    "college",
+    "graduate_or_professional"
+   ]
+  },
+  {
+   "id": "class-3",
+   "kind": "class",
+   "text": "Ask your counsellor which classes colleges and programs for this career like to see, then plan next year around them.",
+   "stages": [
+    "high_school"
+   ]
+  },
+  {
+   "id": "class-4",
+   "kind": "class",
+   "text": "Check your degree plan with your advisor before you register, so every class you take counts.",
+   "stages": [
+    "college",
+    "graduate_or_professional"
+   ]
+  },
+  {
+   "id": "class-5",
+   "kind": "class",
+   "text": "Form a small study group in your hardest class. Explaining an idea out loud is the fastest way to learn it."
+  },
+  {
+   "id": "class-6",
+   "kind": "class",
+   "text": "Save your best project from each class. It becomes proof of your skills when you apply for things."
+  },
+  {
+   "id": "exam-1",
+   "kind": "exam",
+   "text": "Find the official practice materials first. They show you exactly what the real exam looks like."
+  },
+  {
+   "id": "exam-2",
+   "kind": "exam",
+   "text": "Put study time on your calendar like a class. Short, regular sessions beat one long cram."
+  },
+  {
+   "id": "exam-3",
+   "kind": "exam",
+   "text": "Ask someone who passed recently what they would do differently. Their answer saves you time."
+  },
+  {
+   "id": "exam-4",
+   "kind": "exam",
+   "text": "Confirm the registration steps and rules with the testing body itself. They change, and rumours are often wrong."
+  },
+  {
+   "id": "exam-5",
+   "kind": "exam",
+   "text": "Take a full practice test under real timing before the real thing, so the day holds no surprises."
+  },
+  {
+   "id": "application-1",
+   "kind": "application",
+   "text": "Ask for recommendation letters early, and give each writer your résumé and a short note on what you are applying for."
+  },
+  {
+   "id": "application-2",
+   "kind": "application",
+   "text": "Write down every deadline in one place. A missed deadline can cost a whole cycle."
+  },
+  {
+   "id": "application-3",
+   "kind": "application",
+   "text": "Have someone at the writing centre or a teacher read your essay. Fresh eyes catch what you cannot."
+  },
+  {
+   "id": "application-4",
+   "kind": "application",
+   "text": "Apply to a range of programs: some likely, some a stretch. It keeps your options open."
+  },
+  {
+   "id": "application-5",
+   "kind": "application",
+   "text": "Ask each program what it looks for in applicants. Most will tell you plainly if you ask."
+  },
+  {
+   "id": "licence-1",
+   "kind": "licence",
+   "text": "Licence rules differ by state. Read your state board’s own page instead of trusting a summary."
+  },
+  {
+   "id": "licence-2",
+   "kind": "licence",
+   "text": "Keep copies of every transcript, certificate and hours log. Boards ask for paperwork, and replacing it is slow."
+  },
+  {
+   "id": "licence-3",
+   "kind": "licence",
+   "text": "Ask a recently licensed person in your state how long each step took them, then plan with slack."
+  },
+  {
+   "id": "licence-4",
+   "kind": "licence",
+   "text": "If you might move, ask the board how a licence transfers between states before you choose where to apply."
+  },
+  {
+   "id": "experience-1",
+   "kind": "experience",
+   "text": "Update your résumé after each new role or project, while the details are still fresh.",
+   "action": "resume"
+  },
+  {
+   "id": "experience-2",
+   "kind": "experience",
+   "text": "Ask a couple of people in this career for a short informational interview. Most people like talking about their work."
+  },
+  {
+   "id": "experience-3",
+   "kind": "experience",
+   "text": "Go to the career fair early, before lines form. Ask what they look for, not just whether they are hiring."
+  },
+  {
+   "id": "experience-4",
+   "kind": "experience",
+   "text": "Keep a running list of what you accomplished, however small. It makes résumés and interviews much easier.",
+   "action": "resume"
+  },
+  {
+   "id": "experience-5",
+   "kind": "experience",
+   "text": "Volunteering and part-time jobs count as experience. Write down what you did and what it changed."
+  },
+  {
+   "id": "experience-6",
+   "kind": "experience",
+   "text": "Job shadowing for even a day tells you more about a career than a week of reading about it.",
+   "stages": [
+    "high_school"
+   ]
+  },
+  {
+   "id": "experience-7",
+   "kind": "experience",
+   "text": "Visit the career centre before you need it. They review résumés and often know about openings that are not posted widely.",
+   "stages": [
+    "college",
+    "graduate_or_professional"
+   ]
+  },
+  {
+   "id": "money-1",
+   "kind": "money",
+   "text": "Fill in the financial aid form as early as you can each year. Some aid runs out."
+  },
+  {
+   "id": "money-2",
+   "kind": "money",
+   "text": "Use each school’s net price calculator. The sticker price is rarely what you would actually pay."
+  },
+  {
+   "id": "money-3",
+   "kind": "money",
+   "text": "Apply for small local scholarships too. Fewer people apply, and they add up."
+  },
+  {
+   "id": "money-4",
+   "kind": "money",
+   "text": "Ask the financial aid office to explain your offer line by line. Grants and loans are very different things."
+  },
+  {
+   "id": "money-5",
+   "kind": "money",
+   "text": "Ask your employer whether they help pay for classes or training. Many do, and few people ask.",
+   "stages": [
+    "workforce"
+   ]
+  },
+  {
+   "id": "backup-1",
+   "kind": "backup",
+   "text": "Pick a backup that uses the same classes. Then a change of plan does not cost you time."
+  },
+  {
+   "id": "backup-2",
+   "kind": "backup",
+   "text": "A backup is not giving up. It is what lets you aim high without betting everything on one outcome."
+  },
+  {
+   "id": "backup-3",
+   "kind": "backup",
+   "text": "Talk to someone working in your backup career too. You may like it more than you expect."
+  },
+  {
+   "id": "backup-4",
+   "kind": "backup",
+   "text": "Look at your backup again each year. Your interests change, and so do the options."
+  },
+  {
+   "id": "work-1",
+   "kind": "work",
+   "text": "Keep your résumé current even when you are not looking. Opportunities come up without warning.",
+   "action": "resume"
+  },
+  {
+   "id": "work-2",
+   "kind": "work",
+   "text": "In a new job, ask early what good work looks like here. Then you know what to aim for."
+  },
+  {
+   "id": "work-3",
+   "kind": "work",
+   "text": "Stay in touch with classmates and former coworkers. Many jobs are found through people you already know."
+  },
+  {
+   "id": "work-4",
+   "kind": "work",
+   "text": "Before an interview, prepare a few short stories about problems you solved. Specific stories beat general claims."
+  },
+  {
+   "id": "work-5",
+   "kind": "work",
+   "text": "Ask for feedback before review time. It shows you care, and you learn while you can still act on it."
+  },
+  {
+   "id": "checkin-1",
+   "kind": "checkin",
+   "text": "Bring your class options to each check-in, before you register. That is when advice is most useful."
+  },
+  {
+   "id": "checkin-2",
+   "kind": "checkin",
+   "text": "Before your next check-in, write down one question you could not answer alone. Bring it to your advisor."
+  },
+  {
+   "id": "checkin-3",
+   "kind": "checkin",
+   "text": "Check in every term, even a quiet one. Small course corrections are easier than big ones."
+  },
+  {
+   "id": "checkin-4",
+   "kind": "checkin",
+   "text": "Tick off steps as you finish them. Seeing how far you have come helps on a hard week."
+  }
+ ]
+}

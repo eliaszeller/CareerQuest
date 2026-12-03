@@ -18,16 +18,14 @@ export function Explanation({ soc, skills, goal }: { soc: string; skills: string
 
   if (failed) return null;
   if (!explanation) return <div className="cq-explain" aria-busy="true"><h5>Why this could fit</h5><p>Putting the facts together…</p></div>;
-  const facts = new Map(explanation.facts.map((fact) => [fact.id, fact]));
   return <div className="cq-explain">
     <h5>Why this could fit</h5>
     <p>{explanation.summary}</p>
-    <ul>{explanation.points.map((point) => <li key={point.text}>{point.text}{" "}
-      {point.facts.map((id) => <a key={id} className="cq-cite" href={`#fact-${soc}-${id}`} title={facts.get(id)?.text}>{id}</a>)}
-    </li>)}</ul>
+    <ul>{explanation.points.map((point) => <li key={point.text}>{point.text}</li>)}</ul>
     <details>
-      <summary>Facts used ({explanation.generated_by === "model" ? `written by ${explanation.model ?? "the local model"}` : "standard summary"})</summary>
-      <ol className="cq-facts">{explanation.facts.map((fact) => <li key={fact.id} id={`fact-${soc}-${fact.id}`}><b>{fact.id}</b> {fact.text} <small>{fact.source}</small></li>)}</ol>
+      <summary>Where this comes from</summary>
+      <ul className="cq-facts">{explanation.facts.map((fact) => <li key={fact.id}>{fact.text} <small>{fact.source}</small></li>)}</ul>
+      <p className="cq-market-note">{explanation.generated_by === "model" ? `Written by ${explanation.model ?? "the local model"} from these facts.` : "Standard summary built from these facts."}</p>
       <p className="cq-market-note">{explanation.note}</p>
     </details>
   </div>;

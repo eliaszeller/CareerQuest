@@ -95,6 +95,8 @@ test("quick start, destination, trail map, check-in, My plan, the chat, and comi
   expect(sent.courses[1]).toMatchObject({ id: "C2", required: true });
   await expect(page.getByRole("heading", { name: "Advice for Spring 2027" })).toBeVisible();
   await expect(page.getByText("Saved to your plan on this device.")).toBeVisible();
+  // "Who to ask" starts folded.
+  await page.locator("summary").filter({ has: page.getByRole("heading", { name: "Who to ask", exact: true }) }).click();
   await expect(page.getByText("Which of these does the nursing program require before I can apply?")).toBeVisible();
   await accessible(page);
   await page.screenshot({ path: info.outputPath("check-in.png"), fullPage: true });
@@ -109,6 +111,17 @@ test("quick start, destination, trail map, check-in, My plan, the chat, and comi
   await page.getByRole("button", { name: /^Turn over Step 1 of 7:/ }).click();
   await page.getByRole("checkbox", { name: "Finish the nursing prerequisites", exact: true }).first().press("Space");
   await expect(page.getByText("1 of 7 done")).toBeVisible();
+  // The climb: the same tick shows on the mountain, each marker is a button, and Sherpa John has a tip.
+  const climb = page.getByRole("region", { name: "The climb" });
+  await expect(climb.getByText("1 of 7 steps done")).toBeVisible();
+  await climb.getByRole("button", { name: "See the whole mountain" }).click();
+  await climb.getByRole("button", { name: /^Camp, School:/ }).click();
+  await expect(climb.getByText("Camp · School")).toBeVisible();
+  await expect(climb.getByRole("button", { name: /^Another trail: Green circle/ })).toBeVisible();
+  await climb.getByRole("button", { name: "Back to where I am" }).click();
+  await climb.getByRole("button", { name: "Sherpa John: get a tip" }).click();
+  await expect(climb.getByRole("button", { name: "Another tip" })).toBeVisible();
+  await expect(climb.getByText(/general guidance written by the CareerQuest team/)).toBeVisible();
   await accessible(page);
   await page.screenshot({ path: info.outputPath("my-plan.png"), fullPage: true });
 

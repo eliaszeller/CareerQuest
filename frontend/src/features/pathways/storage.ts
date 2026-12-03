@@ -60,6 +60,8 @@ export type SavedPlan = {
   credits_completed?: number;
   /** Ticked milestones, by their stable ids. */
   milestones_done: string[];
+  /** Milestones the student marked "doesn’t apply to me". Left out when there are none, as in plans saved before it existed. */
+  milestones_skipped?: string[];
   /** Up to three careers being compared, as O*NET codes. */
   shortlist: string[];
   checkins: SavedCheckin[];
@@ -166,6 +168,9 @@ export function parsePlan(value: unknown): SavedPlan | null {
     milestones_done: ids(value.milestones_done, MAX_TICKS), shortlist: ids(value.shortlist, 3).filter((soc) => SOC.test(soc)),
     checkins: mergeCheckins([], checkins).checkins,
   };
+  // A step is done or it does not apply, never both: done wins.
+  const skipped = ids(value.milestones_skipped, MAX_TICKS).filter((id) => !plan.milestones_done.includes(id));
+  if (skipped.length) plan.milestones_skipped = skipped;
   if (tuition !== undefined) plan.custom_tuition = tuition;
   if (isGrade(value.grade) && plan.life_stage === "high_school") plan.grade = value.grade;
   if (typeof value.credits_completed === "number" && Number.isFinite(value.credits_completed) && value.credits_completed >= 0) {
@@ -337,11 +342,15 @@ export function putCheckin(store: PlanStore, fields: PlanFields, checkin: SavedC
  * Change part of a plan that is already saved (ticks, the shortlist) without touching the rest.
  * Does nothing when there is no plan for that career.
  */
-export function patchPlan(store: PlanStore, soc: string, patch: Partial<Pick<SavedPlan, "milestones_done" | "shortlist">>): PlanStore {
+export function patchPlan(store: PlanStore, soc: string, patch: Partial<Pick<SavedPlan, "milestones_done" | "milestones_skipped" | "shortlist">>): PlanStore {
   const plan = planFor(store, soc);
   if (!plan) return store;
   const next: SavedPlan = { ...plan };
   if (patch.milestones_done) next.milestones_done = ids(patch.milestones_done, MAX_TICKS);
+  if (patch.milestones_skipped) {
+    const skipped = ids(patch.milestones_skipped, MAX_TICKS).filter((id) => !next.milestones_done.includes(id));
+    if (skipped.length) next.milestones_skipped = skipped; else delete next.milestones_skipped;
+  }
   if (patch.shortlist) next.shortlist = ids(patch.shortlist, 3).filter((item) => SOC.test(item));
   return { ...store, plans: { ...store.plans, [soc]: next } };
 }
