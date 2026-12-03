@@ -27,8 +27,12 @@ jobs:
       - run: python scripts/export_pathways_contract.py --check
       # Hand-written guidance may hold no money, digits, dates or school names.
       - run: python scripts/check_guidance.py --check
-      # With no .env the model is off; the check must say so and exit 0, not fail.
+      # CI has no class key, so the check runs with the model switched off: it must say so
+      # and exit 0. Run it with the key in .env on a laptop to test the real server.
       - run: python scripts/check_models.py
+        env:
+          TEXT_MODEL_ENABLED: "false"
+          TEXT_MODEL_URL: ""
 
   frontend:
     runs-on: ubuntu-latest
