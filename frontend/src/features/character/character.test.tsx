@@ -60,6 +60,13 @@ describe("character editor", () => {
     fireEvent.click(screen.getByRole("button", { name: "Remove Drawing" }));
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
     fireEvent.click(screen.getByRole("button", { name: /review my character/i }));
+    // Classes and Projects start collapsed; open them to see their entries.
+    expect(screen.queryByRole("heading", { name: "Biology" })).not.toBeInTheDocument();
+    for (const section of [/Classes/, /Projects/]) {
+      const toggle = screen.getByRole("button", { name: section, expanded: false });
+      fireEvent.click(toggle);
+      expect(toggle).toHaveAttribute("aria-expanded", "true");
+    }
     for (const title of ["Biology", "School garden", "Ecology", "Drawing"]) expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
   });
 
@@ -126,6 +133,10 @@ describe("character editor", () => {
     noUploadPrompt();
     expect(screen.getByRole("button", { name: "Replace résumé" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /confirm my character/i })).toBeDisabled();
+    // Skills starts collapsed; its heading shows how many suggestions still need review.
+    const skillsToggle = screen.getByRole("button", { name: /Skills/, expanded: false });
+    expect(skillsToggle).toHaveTextContent("2 to review");
+    fireEvent.click(skillsToggle);
     fireEvent.click(screen.getByRole("button", { name: "Edit Python" }));
     fireEvent.change(screen.getByLabelText("Skill name"), { target: { value: "Python basics" } });
     fireEvent.click(screen.getByRole("button", { name: "Save & confirm" }));

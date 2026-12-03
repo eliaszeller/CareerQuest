@@ -73,6 +73,12 @@
 .cq-section-index { color: #647267; font-size: .65rem; }
 .cq-section-heading h2 { font-size: 1.2rem; letter-spacing: -.035em; margin: 0; }
 .cq-count { display: grid; place-items: center; width: 22px; height: 22px; background: #edf0e8; border-radius: 50%; font-size: .65rem; }
+.cq-section-title { margin: 0; }
+.cq-section-toggle { display: flex; gap: .65rem; align-items: center; background: transparent; border: 0; padding: .3rem 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.cq-section-toggle:disabled { cursor: default; }
+.cq-section-toggle .cq-toggle-text { font-size: 1.2rem; letter-spacing: -.035em; font-weight: 700; }
+.cq-toggle-mark { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid #c9d3c3; border-radius: 6px; font-size: .9rem; color: #29563c; }
+.cq-section-toggle:hover .cq-toggle-mark, .cq-section-toggle:focus-visible .cq-toggle-mark { background: #edf0e8; }
 .cq-add { background: transparent; border: 0; color: #29563c; font-weight: 700; font-size: .78rem; padding: .6rem .2rem; }
 .cq-section-hint { font-size: .8rem; color: #5d6e61; line-height: 1.6; margin: .7rem 0 1rem; }
 .cq-empty { border: 1px dashed #d3dccd; border-radius: 9px; padding: 1rem; color: #62715f; font-size: .8rem; line-height: 1.6; background: #fafbf6; }

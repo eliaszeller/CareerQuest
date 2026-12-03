@@ -93,6 +93,8 @@ test("real resume extraction feeds the same reviewable character", async ({ page
   }
   await accessible(page);
   await page.screenshot({ path: info.outputPath("resume-review.png"), fullPage: true });
+  // Skills starts collapsed; open it to review the imported skills.
+  await page.getByRole("button", { name: /Skills/, expanded: false }).click();
   await page.getByRole("button", { name: "Edit Python", exact: true }).click();
   await page.getByLabel("Skill name").fill("Python basics");
   await page.getByRole("button", { name: "Save & confirm" }).click();
