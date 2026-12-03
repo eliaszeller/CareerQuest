@@ -148,14 +148,19 @@ def _skills(text: str, skill_lines: list[str]) -> list[str]:
 
     # PDF line wrapping often breaks one labelled skill group across two lines.
     # Join continuation lines before splitting the comma-separated skills.
+    # Only a labelled group ("Technical: ...") continues onto the next line; a
+    # bulleted or one-per-line list keeps one skill per line.
     logical_lines: list[str] = []
+    in_group = False
     for line in skill_lines:
         prefix, separator, _ = line.partition(":")
         starts_group = bool(separator and len(prefix.split()) <= 5)
-        if logical_lines and not starts_group:
+        is_bullet = bool(re.match(r"^\s*[•*\-]", line))
+        if logical_lines and in_group and not starts_group and not is_bullet:
             logical_lines[-1] += " " + line
         else:
             logical_lines.append(line)
+            in_group = starts_group
 
     for line in logical_lines:
         value = re.sub(r"^[•*\-\s]+", "", line).strip()

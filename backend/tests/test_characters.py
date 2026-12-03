@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from app.core.config import Settings, get_settings
 from app.main import app
 from app.schemas.character import CharacterProfile
+from app.services.character_profile import build_character_draft
 
 client = TestClient(app)
 TEXT = """Jordan Rivera
@@ -208,10 +209,11 @@ def test_pdf_overlapping_revision_layers_keep_visible_text():
         response = extract(pdf.tobytes(), "resume.pdf")
 
     assert response.status_code == 200
-    skills = [entry["title"] for entry in response.json()["profile"]["entries"] if entry["category"] == "skills"]
+    entries = response.json()["profile"]["entries"]
+    skills = [entry["title"] for entry in entries if entry["category"] == "skills"]
     assert "Python" in skills and "SQL" in skills
     assert "Legacy Tool" not in skills and "Old Skill" not in skills
-    experience = [entry for entry in response.json()["profile"]["entries"] if entry["category"] == "experience"]
+    experience = [entry for entry in entries if entry["category"] == "experience"]
     assert experience[0]["title"] == "Example Company"
     assert "Boulder, CO" in experience[0]["details"]
 
@@ -237,3 +239,17 @@ def test_docx_zip_bomb_rejected(tmp_path, monkeypatch):
             archive.writestr(str(index), "x")
     assert extract(buffer.getvalue(), "many.docx").status_code == 422
     assert list(tmp_path.iterdir()) == []
+
+
+def test_one_per_line_skills_and_unlisted_certifications_are_kept():
+    text = (
+        "Sam Lee\nSKILLS\nExcel\n• Python\nCustomer service\nTechnical: SQL, Power BI,\n"
+        "Tableau\nCERTIFICATIONS\nCPR and First Aid\nServSafe Food Handler\n"
+    )
+    profile, _ = build_character_draft(text)
+    skills = [entry.title for entry in profile.entries if entry.category == "skills"]
+    certifications = [
+        entry.title for entry in profile.entries if entry.category == "certifications"
+    ]
+    assert {"Excel", "Python", "Customer service", "SQL", "Power BI", "Tableau"} <= set(skills)
+    assert {"CPR", "First Aid", "ServSafe Food Handler"} <= set(certifications)

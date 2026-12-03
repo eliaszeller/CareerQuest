@@ -98,7 +98,15 @@ def build_character_draft(text: str) -> tuple[CharacterProfile, list[str]]:
             # Keep every explicit skill, not a degree-biased top-ten shortlist.
             values = _skills("", values)
         elif category == "certifications":
-            values = _certifications("\n".join(values))
+            # Name the familiar credentials, and keep every other line as written
+            # so a credential missing from the known list is never dropped.
+            values = _certifications("\n".join(values)) + [
+                item
+                for line in values
+                if not _certifications(line)
+                for item in (line.strip(" •*-"),)
+                if item
+            ]
         elif category in ("interests", "classes", "hobbies"):
             values = [
                 item.strip(" •*-")
@@ -130,7 +138,11 @@ def build_character_draft(text: str) -> tuple[CharacterProfile, list[str]]:
             first_parts = re.split(r"\s{3,}|\t+", first.strip())
             title = first_parts[0][:160]
             first_metadata = " | ".join(part.strip() for part in first_parts[1:] if part.strip())
-            details = "\n".join(part for part in (first_metadata, rest) if part) if len(first) <= 160 else value
+            details = (
+                "\n".join(part for part in (first_metadata, rest) if part)
+                if len(first) <= 160
+                else value
+            )
             entries.append(
                 CharacterEntry(
                     category=category,
