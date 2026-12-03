@@ -4,31 +4,33 @@
 
 CareerQuest is a gamified career exploration app for people in high school, college, graduate or professional school, and the workforce. It aims to give you what a good school advisor would: which jobs suit you, the realistic routes to one of them with time and cost, and what to take next semester. You build a character from a resume or by hand, pick a destination, compare the trails that lead to it, bring your class options each term, and leave with a plan to take to your advisor.
 
-Numbers come from data: O\*NET, the Bureau of Labor Statistics and published college prices. Every sentence of advice is assembled by the backend from that data. A language model, when one is connected, only chooses among those sentences, gives each course a verdict and reads course lists: it never supplies a number, a degree requirement, a school rule or wording of its own. The model is off by default and every feature works without it.
+Numbers come from data: O\*NET, the Bureau of Labor Statistics and published college prices. Every sentence of advice is assembled by the backend from that data. A language model, when one is connected, only chooses among those sentences, gives each course a verdict and reads course lists: it never supplies a number, a degree requirement, a school rule or wording of its own. With no model every feature still works, using built-in rules.
 
-## Current status (`MVP` branch)
+> **For grading: turn on the AI in one line.** After `cp .env.example .env` (step 2), paste the class key into `.env` as `TEXT_MODEL_API_KEY=<key from the class endpoints sheet>` and restart the backend. With only that key set, the app uses the class model (`cyankiwi/Qwen3.6-35B-A3B-AWQ-4bit` at `http://dobolyi.com:9001`) for the advisor's take, course advice, the plan chat and reading screenshots of course lists. `python scripts/check_models.py` (from `backend`) confirms the connection. Never put the key anywhere but `.env`.
+
+## Current status (`main` branch)
 
 What works today:
 
 - **Character builder:** manual entry or PDF/DOCX/TXT resume upload. Every extracted item can be edited, removed and approved. Resume text is never stored.
-- **Career survey:** 34 statements scored across 11 broad career fields (Technology, Engineering, Science and Arts were added), which feed the destination ranking. Answers that point nowhere get "we cannot tell yet", not a ranked list.
-- **Destination:** search for a job, browse 11 fields, or let your profile and survey rank careers. Search matches whole words in job titles and alternate titles ("RN" finds Registered Nurses, never Electricians). Each card shows entry education and the reasons it ranked, and pay and outlook once the BLS file is added (see the next list). A job you searched for that needs more schooling than the limit you set is still shown, marked. With nothing to go on, it shows a general list and says so.
+- **Career survey:** 34 scored statements and 4 work-style questions, scored across 11 broad career fields (Technology, Engineering, Science and Arts were added), which feed the destination ranking. Answers that point nowhere get "we cannot tell yet", not a ranked list.
+- **Destination:** search for a job, browse 11 fields, or let your profile and survey rank careers. Search matches whole words in job titles and alternate titles ("RN" finds Registered Nurses, never Electricians). Each card shows entry education and the reasons it ranked,, pay and outlook. A job you searched for that needs more schooling than the limit you set is still shown, marked. With nothing to go on, it shows a general list and says so.
 - **Trail map:** up to three trails to the chosen career (green, blue, black) with stages, years until the first paid work in the field (and until full pay where a residency or apprenticeship comes first), and tuition and living costs under four "where you study" options. A rating means pace and competitiveness only. The names, the "what is left" line, the workload and the comparisons between trails are computed from the numbers, so they stay true when you have college years behind you. 36 occupations have hand-written routes or licence steps (14 written out, such as nurses, electricians, teachers, lawyers and physicians; 18 specialties that share the physician or teacher route; 4 with licence steps added to the typical route). The rest are labelled as typical routes. The API also prices a trail for living at home and at your own school's tuition (`living`, `custom_tuition`).
 - **Semester check-in:** paste the classes on offer (or upload a screenshot, beta), tick the ones your program requires, and get a verdict per course, a schedule at your usual load with every skipped course explained, and questions for your school advisor. Lists without course codes (a high-school timetable) are accepted.
 - **Advisor's take and course advice:** every sentence is assembled by the backend from the data. When a model is connected it only chooses among those sentences (and gives each course a verdict); otherwise a built-in rule chooses. The page says which.
 - **What a counsellor adds (backend, v2 Part 2):** every trail returns ordered milestones with stable ids (always including "try it first" and "name a backup"), `credits_total` and `credits_per_term`; `/trails` returns `about` (O\*NET tasks, majors, two fallback jobs); course advice follows the life stage and names who to ask; `POST /pathways/chat` answers six questions from the plan's facts by code, refuses admission-chance, school-choice, aid, visa and essay questions with the right office, and runs a crisis check first. Majors, milestone wording and referrals are general guidance written by the team (`backend/app/data/majors.v1.json`, `milestones.v1.json`, `referrals.v1.json`), not yet reviewed by a counsellor.
 - **Career data:** O\*NET 31.0 supplies skills, knowledge and tools for about 1,000 occupations. College Board supplies 2025-26 sticker prices.
-- **Roadmap:** a 12-action, 90-day plan that targets your real skill gaps.
+- **My plan:** your next steps as flip cards, this term's schedule and questions for your advisor, saved in your browser, with a printable checklist sheet.
 - **Sources page:** dataset credits and licenses (footer link).
 
 Data and model setup:
 
 - **Pay and outlook:** the BLS CSV is included. Run `python scripts/setup_data.py` to load it alongside O*NET into the local database. The December 1 local setup loaded 1,016 occupations and 982 pay/outlook records.
-- **A model.** It is off by default (`TEXT_MODEL_URL` is empty). Everything works without one except reading screenshots, which asks you to paste the list instead. Step 6 turns it on.
+- **A model.** It is on as soon as the class key is in `.env` (see the grading note above). Without a key everything works except reading screenshots, which asks you to paste the list instead. Step 6 has the details.
 
 Optional extras, not needed for the core app: LinkedIn job postings (the "Real-world check" panel), the resume classifier and the fine-tuned embedder.
 
-Still illustrative: the simulation. Costs beyond a bachelor's degree are wide planning ranges, shown as estimates. See [Future improvements](#future-improvements). The plan for the next round of work is in [docs/pathways-v2.md](docs/pathways-v2.md), and the test report behind it in [docs/testing/stress-test-1.md](docs/testing/stress-test-1.md).
+Costs beyond a bachelor's degree are wide planning ranges, shown as estimates. See [Future improvements](#future-improvements). The plan for the next round of work is in [docs/pathways-v2.md](docs/pathways-v2.md), and the test report behind it in [docs/testing/stress-test-1.md](docs/testing/stress-test-1.md).
 
 ## First-time setup checklist
 
@@ -58,11 +60,10 @@ Do these in order. Steps 1 to 5 give you the working app. Step 6 connects a mode
 ```bash
 git clone https://github.com/eliaszeller/CareerQuest.git
 cd CareerQuest
-git checkout MVP
 cp .env.example .env
 ```
 
-`.env` works as copied: the model is off and nothing in it needs editing for steps 3 to 5.
+`.env` works as copied, with the model off. To turn the model on, paste the class key into `TEXT_MODEL_API_KEY` (step 6).
 
 ### 3. Install the backend
 
@@ -151,13 +152,11 @@ Open http://127.0.0.1:5173/. These commands avoid activation-policy changes. If 
 
 ### 6. Connect a model and check the connection (optional)
 
-The model is **off by default**: `.env.example` leaves `TEXT_MODEL_URL` empty, and the app then uses its built-in rules and says so. A model on any server that accepts OpenAI-style `/v1/chat/completions` requests can choose the advisor's reasons, judge how relevant each course is and read course lists and screenshots. It never writes a sentence you are shown: it picks from sentences the backend built.
+The model is **off until a key is set**: with no key the app uses its built-in rules and says so. A model on any server that accepts OpenAI-style `/v1/chat/completions` requests can choose the advisor's reasons, judge how relevant each course is and read course lists and screenshots. It never writes a sentence you are shown: it picks from sentences the backend built.
 
-To use the class endpoint, set these lines in `.env` in the repo root. The key is on the class endpoints sheet. Keep it in `.env` only, which is git-ignored; never commit it or paste it into chat.
+To use the class endpoint, set the key in `.env` in the repo root. The key is on the class endpoints sheet. Keep it in `.env` only, which is git-ignored; never commit it or paste it into chat. With the key set and `TEXT_MODEL_URL` left unset, the backend uses the class server and model; set `TEXT_MODEL_URL` and `TEXT_MODEL_NAME` only to use a different server.
 
 ```
-TEXT_MODEL_URL=http://dobolyi.com:9001
-TEXT_MODEL_NAME=cyankiwi/Qwen3.6-35B-A3B-AWQ-4bit
 TEXT_MODEL_API_KEY=<key from the class endpoints sheet>
 ```
 
@@ -170,7 +169,7 @@ python scripts/check_models.py
 
 With the model on, it makes one text call and one image call and prints `PASS` or `FAIL` with the reason for each. With the model off it prints that the model is off and stops, which is not an error. The December 1 local validation passed both checks against the class server. Run them again before any demo. See [Privacy and data](#privacy-and-data) for what is sent to that server.
 
-**Turn on the class model (three lines).** In `.env`: set `TEXT_MODEL_URL`, `TEXT_MODEL_NAME` and `TEXT_MODEL_API_KEY` as above; run `python scripts/check_models.py`; restart the backend. `python scripts/eval_prompts.py` then measures every prompt against it.
+**Turn on the class model (one line).** In `.env`: set `TEXT_MODEL_API_KEY` as above; run `python scripts/check_models.py`; restart the backend. `python scripts/eval_prompts.py` then measures every prompt against it.
 
 To run a model on your own computer instead, install [Ollama](https://ollama.com), run `ollama pull qwen3:8b`, and set `TEXT_MODEL_URL=http://127.0.0.1:11434` and `TEXT_MODEL_NAME=qwen3:8b` with the key left empty. A text-only model handles the advisor's take and course advice; reading screenshots needs a model that accepts images. To switch the model off again, set `TEXT_MODEL_URL=` (empty).
 
@@ -227,17 +226,16 @@ To retrain it instead, run `python scripts/build_finetune_pairs.py` from `backen
 A 10-minute walkthrough once setup is done:
 
 1. **Start both servers** (step 5) and open http://127.0.0.1:5173.
-2. **Take the survey (optional).** Answer the 30 statements. Your top career fields feed the destination ranking.
+2. **Take the survey (optional).** Answer the statements. Your top career fields feed the destination ranking.
 3. **Character.** Build your character by hand, or upload `backend/tests/fixtures/sample-resume.txt` (a made-up data-analytics student) or your own resume. Review and edit each extracted item, then approve.
 4. **Destination.** Say whether you know the job, have a rough idea, or have no idea yet. That only changes what the screen leads with: the search box, the field chips, or a prompt to take the survey. Optionally add a target salary and the most schooling you are willing to do.
-   - **Expect:** ranked career cards with entry education and the reasons each ranked, plus pay and outlook if the BLS file has been added. With no profile, survey, search or field, you get a general list that is labelled as one.
+   - **Expect:** ranked career cards with entry education and the reasons each ranked, pay and outlook. With no profile, survey, search or field, you get a general list that is labelled as one.
 5. **Trail map.** Pick a career to see its trails. Try "Registered Nurses", "Electricians" or "Lawyers" to see hand-written routes with exams, licences and application steps, and any other job to see a typical route.
-   - **Expect:** green, blue and black trails with stages, years until the first paid work in the field, and costs. Change "Where you study" to reprice every trail. Below are the pay ladder with your target marked (with the BLS file), the advisor's take, and the Real-world check panel.
+   - **Expect:** green, blue and black trails with stages, years until the first paid work in the field, and costs. Change "Where you study" to reprice every trail. Below are the pay ladder with your target marked, the advisor's take, and the Real-world check panel.
 6. **Semester check-in.** Paste the list of classes on offer, correct the list we read, tick any that are required for your program, and set your usual credit load.
    - **Expect:** a verdict for each course, a suggested schedule with your required courses first, the reason each other course was left out, questions to take to your school advisor, and cautions. We cannot see degree requirements, prerequisites or class times, and the page says so.
-7. **Advisor sheet.** One printable page with the destination, the trail, costs with sources, this term's picks and the questions.
-8. **Roadmap.** The 12-action, 90-day plan follows the check-in. The optional simulation is reachable from the trail map.
-9. **Sources.** Click **Data sources and credits** in the footer to see every dataset, its license and the required credits.
+7. **My plan.** Your next steps as flip cards, this term's schedule and the questions for your advisor. **Print** gives a one-page checklist sheet.
+8. **Sources.** Click **Data sources and credits** in the footer to see every dataset, its license and the required credits.
 
 Your plan is saved in your browser, so the landing page offers to start the next semester's check-in when you come back. Nothing is stored on the server.
 
@@ -247,7 +245,7 @@ Your plan is saved in your browser, so the landing page offers to start the next
 | --- | --- |
 | Career database (step 4) | Destinations, trails and course advice say the career data isn't built yet. |
 | BLS file (step 4) | Trails still work, using O\*NET job zones for entry education. Cards show no pay or outlook, there is no pay ladder or salary check, and the general list says pay isn't built. |
-| Model (step 6; off by default) | The advisor's take and course advice are chosen by the built-in rules and are labelled as such. Pasted course lists are read by pattern only. Screenshot reading asks you to paste text instead. |
+| Model (step 6; off until the class key is set) | The advisor's take and course advice are chosen by the built-in rules and are labelled as such. Pasted course lists are read by pattern only. Screenshot reading asks you to paste text instead. |
 | Job postings (step 7) | The Real-world check shows skills but "Not built" for postings and "Not enough data" for pay. |
 | Resume classifier (step 8) | No resume categories in "Where your resume points". Occupation matches still appear. |
 | Embedder (step 9) | Occupation matches use TF-IDF instead, so they are less accurate but still work. |
@@ -303,14 +301,13 @@ The main open items are below. Details and the reasons for each are in [docs/FUT
 
 - **Check the hand-written routes:** have someone who knows each field review `backend/app/data/route_overrides.v1.json`, and widen it beyond the first 36 occupations.
 - **Graduate and certificate costs:** these are wide planning ranges today. Replace them with published figures by program type.
-- **Run the prompts against a real model:** the model's replies are now ids only and are checked in code, but no real model has been called yet. Measure how often its replies are accepted before relying on it in a demo.
+- **Improve the course reader and chat prompts:** against the class model, the course reader falls back to the built-in reader 60% of the time and the chat 39% (see the December 1 validation below).
 - **Refresh the data yearly:** rerun `scripts/build_bls.py` on each BLS release and update the College Board prices in `education_costs.v1.json`.
-- **Simulation:** still illustrative.
 - **Survey mapping review:** check that the 7 survey categories in `backend/app/careers/families.py` point to sensible O\*NET occupations.
 - **Wider use of the fine-tuned embedder:** it ranks resume suggestions today. Use it for role search and posting search too.
 - **Validation:** hand-label about 200 postings to measure title-mapping precision and to check the embedder against independent labels.
 - **Optional LoRA skill extractor:** `notebooks/lora_skill_extractor.ipynb` is ready to run but not wired into the app.
-- **Browser tests:** add a Playwright scenario covering resume upload, then destination, trails, check-in and roadmap.
+- **Browser tests:** add a Playwright scenario covering resume upload, then destination, trails, check-in and My plan.
 - **Licensing:** confirm the Resume Dataset license. Keep posting-derived files under CC BY-SA 4.0.
 
 ## Local validation and submission checklist

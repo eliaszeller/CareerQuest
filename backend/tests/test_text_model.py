@@ -96,3 +96,21 @@ def test_a_per_call_timeout_shortens_the_read_timeout_and_never_lengthens_it(mon
     assert calls[1]["timeout"].read == 30
     chat_json(settings(), "s", "u", timeout=0)
     assert calls[2]["timeout"].read == 0.5
+
+
+def test_class_key_alone_turns_on_the_class_model(monkeypatch):
+    from app.core.config import CLASS_MODEL_NAME, CLASS_MODEL_URL, Settings
+
+    monkeypatch.delenv("TEXT_MODEL_URL", raising=False)
+    monkeypatch.delenv("TEXT_MODEL_NAME", raising=False)
+    monkeypatch.delenv("TEXT_MODEL_API_KEY", raising=False)
+    off = Settings(_env_file=None)
+    assert off.text_model_url == ""
+    on = Settings(_env_file=None, text_model_api_key="class-key")
+    assert (on.text_model_url, on.text_model_name) == (CLASS_MODEL_URL, CLASS_MODEL_NAME)
+    # An explicit empty URL still means off, and another server keeps its own settings.
+    assert Settings(_env_file=None, text_model_api_key="k", text_model_url="").text_model_url == ""
+    other = Settings(
+        _env_file=None, text_model_api_key="k", text_model_url="http://local:1", text_model_name="m"
+    )
+    assert (other.text_model_url, other.text_model_name) == ("http://local:1", "m")

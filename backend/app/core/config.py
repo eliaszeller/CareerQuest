@@ -1,8 +1,12 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# The course's model server. Used when a class key is set and TEXT_MODEL_URL is not set at all.
+CLASS_MODEL_URL = "http://dobolyi.com:9001"
+CLASS_MODEL_NAME = "cyankiwi/Qwen3.6-35B-A3B-AWQ-4bit"
 
 
 class Settings(BaseSettings):
@@ -24,7 +28,7 @@ class Settings(BaseSettings):
     session_secret: str = "development-only-change-me"
 
     # Empty means the model is off: every model feature then uses its built-in template.
-    # That is the default, so a fresh install never waits on a server that is not there.
+    # With a class key and no URL set, the class model is used (see _class_model_from_key).
     text_model_url: str = ""
     text_model_name: str = "Qwen3.6-35B-A3B"
     # Sent as "Authorization: Bearer ..." when set. Lives in .env only; never commit it.
@@ -53,6 +57,19 @@ class Settings(BaseSettings):
 
     max_upload_bytes: int = Field(default=5 * 1024 * 1024, ge=1)
     upload_temp_ttl_seconds: int = Field(default=900, ge=60, le=3600)
+
+    @model_validator(mode="after")
+    def _class_model_from_key(self) -> "Settings":
+        """With only the class key in .env, use the class model: no URL or name to copy.
+
+        An explicit ``TEXT_MODEL_URL=`` (empty) still turns the model off, and with no key
+        nothing changes, so a fresh install never calls a server it cannot use.
+        """
+        if self.text_model_api_key.strip() and "text_model_url" not in self.model_fields_set:
+            self.text_model_url = CLASS_MODEL_URL
+            if "text_model_name" not in self.model_fields_set:
+                self.text_model_name = CLASS_MODEL_NAME
+        return self
 
 
 @lru_cache
