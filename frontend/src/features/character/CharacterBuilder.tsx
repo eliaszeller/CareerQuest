@@ -7,6 +7,8 @@ import "./character.css";
 const steps = ["Your starting point", "Your story", "What sparks you", "Review & confirm"];
 export const NavigationLock = createContext<(locked: boolean) => void>(() => {});
 const stepCategories: Category[][] = [[], ["education", "experience", "classes", "projects"], ["interests", "hobbies", "skills", "certifications"], [...categories]];
+// These sections start collapsed; the heading button opens them, and adding or editing opens them too.
+const collapsedByDefault: ReadonlySet<Category> = new Set(["education", "experience", "classes", "projects"]);
 
 type Props = {
   profile: CharacterProfile; step: number; resumeFirst: boolean;
@@ -87,11 +89,27 @@ export function EntrySection({ category, entries, onSave, onRemove, limitReached
   onRemove: (entry: CharacterEntry) => void; limitReached: boolean; onEditing?: (key: string, editing: boolean) => void;
 }) {
   const [editing, setEditing] = useState<string | null>(null);
-  const edit = (id: string | null) => { setEditing(id); onEditing?.(category, id !== null); };
+  const collapsible = collapsedByDefault.has(category);
+  const [open, setOpen] = useState(!collapsible);
+  const edit = (id: string | null) => { setEditing(id); if (id !== null) setOpen(true); onEditing?.(category, id !== null); };
   const info = categoryInfo[category];
-  return <section className="cq-section" aria-labelledby={`section-${category}`}>
-    <div className="cq-section-heading"><div><span className="cq-section-index">{info.icon}</span><h2 id={`section-${category}`}>{info.label}</h2><span className="cq-count">{entries.length}</span></div>
+  const pending = entries.filter((entry) => entry.status === "suggested").length;
+  const bodyId = `section-${category}-body`;
+  return <section className={collapsible && !open ? "cq-section cq-collapsed" : "cq-section"} aria-labelledby={`section-${category}`}>
+    <div className="cq-section-heading">
+      {collapsible
+        ? <h2 id={`section-${category}`} className="cq-section-title">
+            <button type="button" className="cq-section-toggle" aria-expanded={open} aria-controls={bodyId} disabled={!!editing} onClick={() => setOpen(!open)}>
+              <span className="cq-toggle-mark" aria-hidden="true">{open ? "−" : "+"}</span>
+              <span className="cq-section-index" aria-hidden="true">{info.icon}</span>
+              <span className="cq-toggle-text">{info.label}</span>
+              <span className="cq-count" aria-label={`${entries.length} ${entries.length === 1 ? "entry" : "entries"}`}>{entries.length}</span>
+              {!open && pending > 0 && <span className="cq-badge suggested">{pending} to review</span>}
+            </button>
+          </h2>
+        : <div><span className="cq-section-index">{info.icon}</span><h2 id={`section-${category}`}>{info.label}</h2><span className="cq-count">{entries.length}</span></div>}
       <button type="button" className="cq-add" disabled={!!editing || limitReached} onClick={() => edit("new")}>+ Add {info.singular.toLowerCase()}</button></div>
+    <div id={bodyId} hidden={!open}>
     <p className="cq-section-hint">{info.hint}</p>
     {!entries.length && !editing && <div className="cq-empty">{category === "experience" ? "No job experience? That’s okay. Start with something you’ve helped with." : "Nothing added yet. Add something if it feels relevant, or leave this for later."}</div>}
     <ul className="cq-entry-list">{entries.map((entry) => <li className={entry.status === "suggested" ? "cq-entry pending" : "cq-entry"} key={entry.id}>
@@ -107,6 +125,7 @@ export function EntrySection({ category, entries, onSave, onRemove, limitReached
       </>}
     </li>)}</ul>
     {editing === "new" && <EntryForm category={category} onSave={(entry) => { onSave(entry); edit(null); }} onCancel={() => edit(null)} />}
+    </div>
   </section>;
 }
 

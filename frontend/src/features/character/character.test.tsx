@@ -41,6 +41,13 @@ describe("character editor", () => {
     fireEvent.click(screen.getByRole("button", { name: "Remove Drawing" }));
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
     fireEvent.click(screen.getByRole("button", { name: /review my character/i }));
+    // Classes and Projects start collapsed; open them to see their entries.
+    expect(screen.queryByRole("heading", { name: "Biology" })).not.toBeInTheDocument();
+    for (const section of [/Classes/, /Projects/]) {
+      const toggle = screen.getByRole("button", { name: section, expanded: false });
+      fireEvent.click(toggle);
+      expect(toggle).toHaveAttribute("aria-expanded", "true");
+    }
     for (const title of ["Biology", "School garden", "Ecology", "Drawing"]) expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
   });
 
