@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => {
   await page.route(/https:\/\/(fonts\.googleapis|fonts\.gstatic)/, (route) => route.abort());
   await page.goto("/");
 });
-/** The full builder is the optional "add more about me": it has its own address. */
+/** The full builder is the optional "add more about me": it has its own address. The old resume address opens the quick start, the one place a resume is uploaded. */
 async function start(page: Page, resume = false) {
   await page.goto(resume ? "/#/resume" : "/#/build");
 }
@@ -22,7 +22,10 @@ async function add(page: Page, category: string, title: string, details = "") {
 async function approve(page: Page) {
   await page.getByRole("checkbox", { name: /reviewed my character/ }).check();
   await page.getByRole("button", { name: /Confirm my character/ }).click();
-  await expect(page.getByRole("heading", { name: "Choose your pathfinder." })).toBeVisible();
+  // A plain confirmation: nothing to choose, and never another upload prompt.
+  await expect(page.getByRole("heading", { name: /^You’re all set/ })).toBeVisible();
+  await expect(page.getByText(/pathfinder/i)).toHaveCount(0);
+  await expect(page.locator("#resume-file")).toHaveCount(0);
 }
 async function accessible(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
@@ -59,7 +62,7 @@ test("manual student completes all categories, reviews, downloads, and edits", a
   await expect(page.getByText("Drawing", { exact: true })).toBeVisible();
   const download = page.waitForEvent("download"); await page.getByRole("button", { name: "Download my profile" }).click();
   expect((await download).suggestedFilename()).toBe("careerquest-character.json");
-  await page.getByRole("button", { name: /Edit my character/ }).click();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
   await page.getByRole("button", { name: "Edit Drawing", exact: true }).click();
   await page.getByLabel("Hobby name").fill("Illustration"); await page.getByRole("button", { name: "Save entry", exact: true }).click();
   await approve(page);
@@ -76,11 +79,18 @@ test("real resume extraction feeds the same reviewable character", async ({ page
   const extraction = page.waitForResponse((response) => response.url().endsWith("/api/v1/characters/extract") && response.request().method() === "POST");
   await page.getByRole("button", { name: "Extract suggestions" }).click();
   expect((await extraction).ok()).toBe(true);
-  await expect(page.getByText(/5 new suggestions added/)).toBeVisible();
+  // Straight to the review of what was pulled out, with no second upload prompt on any step.
+  await expect(page.getByText(/5 suggestions pulled from your résumé/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Make it yours." })).toBeVisible();
+  await expect(page.locator("#resume-file")).toHaveCount(0);
   await expect(page.getByLabel(/what should we call/i)).toHaveValue("Jordan Rivera");
   await page.getByRole("radio", { name: "College", exact: true }).check();
-  await page.getByRole("button", { name: /04 Review/ }).click();
   await expect(page.getByText("5 suggestions need your review")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Replace résumé" })).toBeVisible();
+  for (const step of [/01 Your starting point/, /02 Your story/, /03 What sparks you/, /04 Review/]) {
+    await page.getByRole("button", { name: step }).click();
+    await expect(page.locator("#resume-file")).toHaveCount(0);
+  }
   await accessible(page);
   await page.screenshot({ path: info.outputPath("resume-review.png"), fullPage: true });
   await page.getByRole("button", { name: "Edit Python", exact: true }).click();
@@ -100,8 +110,10 @@ test("unreadable upload leaves manual entry usable", async ({ page }) => {
   await page.getByRole("checkbox", { name: /Process this file/ }).check();
   await page.getByRole("button", { name: "Extract suggestions" }).click();
   await expect(page.getByRole("alert")).toContainText("does not match");
-  await page.getByRole("button", { name: /04 Review/ }).click();
-  await approve(page);
+  // The three questions underneath still work.
+  await page.getByRole("button", { name: "Grade 11", exact: true }).click();
+  await page.getByRole("button", { name: /Show me careers/ }).click();
+  await expect(page.getByRole("heading", { name: "Choose your destination." })).toBeVisible();
 });
 
 test("failed approval preserves the draft for a real API retry", async ({ page }) => {

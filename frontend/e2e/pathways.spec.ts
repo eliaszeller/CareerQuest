@@ -38,6 +38,9 @@ test("quick start, destination, trail map, check-in, My plan, the chat, and comi
   await expect(page.getByRole("heading", { name: "Choose your destination." })).toBeFocused();
   await expect(page.getByRole("heading", { name: "Registered Nurses" })).toBeVisible();
   await expect(page.getByText("at least $239K")).toBeVisible();
+  // Optional inputs wait under one closed "Refine": the default view is search, fields and results.
+  await expect(page.getByLabel(/Pay I’m aiming for/)).toHaveCount(0);
+  await page.getByRole("button", { name: /Refine/ }).click();
   await expect(page.getByRole("checkbox", { name: /Remember me on this device/ })).not.toBeChecked();
   const searched = page.waitForRequest((request) => request.url().endsWith("/pathways/destinations") && request.postDataJSON().query === "nurse");
   await page.getByLabel("Search for a job").fill("nurse");
@@ -114,14 +117,18 @@ test("quick start, destination, trail map, check-in, My plan, the chat, and comi
   // The climb: the same tick shows on the mountain, each marker is a button, and Sherpa John has a tip.
   const climb = page.getByRole("region", { name: "The climb" });
   await expect(climb.getByText("1 of 7 steps done")).toBeVisible();
+  await expect(climb.getByRole("heading", { name: /^Next up:/ })).toBeVisible();
   await climb.getByRole("button", { name: "See the whole mountain" }).click();
-  await climb.getByRole("button", { name: /^Camp, School:/ }).click();
+  await climb.getByRole("button", { name: /^Camp, School:/ }).first().click();
   await expect(climb.getByText("Camp · School")).toBeVisible();
-  await expect(climb.getByRole("button", { name: /^Another trail: Green circle/ })).toBeVisible();
-  await climb.getByRole("button", { name: "Back to where I am" }).click();
-  await climb.getByRole("button", { name: "Sherpa John: get a tip" }).click();
-  await expect(climb.getByRole("button", { name: "Another tip" })).toBeVisible();
-  await expect(climb.getByText(/general guidance written by the CareerQuest team/)).toBeVisible();
+  // Other trails are not drawn on the mountain: switching trails is on the trail map.
+  await expect(climb.getByRole("button", { name: /Another trail/ })).toHaveCount(0);
+  await climb.getByRole("button", { name: "Back to what’s next" }).click();
+  await climb.getByRole("button", { name: "Back to my spot" }).click();
+  await climb.getByRole("button", { name: "Ask Sherpa John for a tip" }).click();
+  const tip = page.getByRole("region", { name: "Sherpa John’s tip" });
+  await expect(tip.getByRole("button", { name: "Another tip" })).toBeVisible();
+  await expect(page.getByText(/general guidance written by the CareerQuest team/)).toBeVisible();
   await accessible(page);
   await page.screenshot({ path: info.outputPath("my-plan.png"), fullPage: true });
 
@@ -160,6 +167,7 @@ test("quick start, destination, trail map, check-in, My plan, the chat, and comi
 
 test("remember me keeps the character with the plan", async ({ page }) => {
   await quickStart(page, "Maya");
+  await page.getByRole("button", { name: /Refine/ }).click();
   await page.getByRole("checkbox", { name: /Remember me on this device/ }).check();
   await toCheckin(page, "green");
   expect((await savedPlans(page)).profile).toMatchObject({ name: "Maya", approval_status: "approved" });

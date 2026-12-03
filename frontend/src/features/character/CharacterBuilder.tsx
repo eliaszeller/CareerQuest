@@ -1,18 +1,30 @@
 import { createContext, FormEvent, useContext, useEffect, useRef, useState } from "react";
 import type { CareerSuggestions } from "../careers/contract";
 import { approveProfile, extractResume, validateResumeFile } from "./api";
-import { approvalIssues, categories, Category, categoryInfo, CharacterEntry, CharacterProfile, mergeResume, stages } from "./model";
+import { approvalIssues, categories, Category, categoryInfo, CharacterEntry, CharacterProfile, stages } from "./model";
 import "./character.css";
 
 const steps = ["Your starting point", "Your story", "What sparks you", "Review & confirm"];
 export const NavigationLock = createContext<(locked: boolean) => void>(() => {});
 const stepCategories: Category[][] = [[], ["education", "experience", "classes", "projects"], ["interests", "hobbies", "skills", "certifications"], [...categories]];
 
+/** What a résumé import brought in, for the review that follows it. */
+export type ResumeImported = { added: number; omitted: number; warnings: string[]; suggestions: CareerSuggestions | null };
+
 type Props = {
-  profile: CharacterProfile; step: number; resumeFirst: boolean;
+  profile: CharacterProfile; step: number;
   onChange: (profile: CharacterProfile) => void; onStep: (step: number) => void;
   onBack: () => void; onApprove: (profile: CharacterProfile) => void; onReset: () => void;
+  /** Set when the student has just imported a résumé on the quick start: the review opens saying what came in. */
+  imported?: ResumeImported | null;
+  /** Goes back to the one place a résumé is uploaded. The link shows only when a résumé is already in. */
+  onReplaceResume?: () => void;
 };
+
+function importedNotice(imported: ResumeImported): string {
+  if (imported.added === 0) return "Your résumé was read, but nothing new came out of it. Add what matters by hand below.";
+  return `${imported.added} ${imported.added === 1 ? "suggestion" : "suggestions"} pulled from your résumé. Confirm what’s right, edit what isn’t, and remove the rest.${imported.omitted ? ` ${imported.omitted} more did not fit the 200-entry limit.` : ""}`;
+}
 
 export function ResumeImport({ onImport }: { onImport: (profile: CharacterProfile, warnings: string[], suggestions: CareerSuggestions | null) => void }) {
   const [file, setFile] = useState<File | null>(null);
@@ -124,11 +136,13 @@ function CareerSuggestionsPanel({ suggestions }: { suggestions: CareerSuggestion
   </section>;
 }
 
-export function CharacterBuilder({ profile, step, resumeFirst, onChange, onStep, onBack, onApprove, onReset }: Props) {
-  const [showImport, setShowImport] = useState(resumeFirst);
-  const [notice, setNotice] = useState("");
-  const [warnings, setWarnings] = useState<string[]>([]);
-  const [careerSuggestions, setCareerSuggestions] = useState<CareerSuggestions | null>(null);
+export function CharacterBuilder({ profile, step, onChange, onStep, onBack, onApprove, onReset, imported = null, onReplaceResume }: Props) {
+  const [notice, setNotice] = useState(() => (imported ? importedNotice(imported) : ""));
+  const [warnings, setWarnings] = useState<string[]>(() => imported?.warnings ?? []);
+  const [careerSuggestions, setCareerSuggestions] = useState<CareerSuggestions | null>(() => imported?.suggestions ?? null);
+  // A review reached straight from a résumé may still lack a name or a starting point: ask for them here, once.
+  const [askBasics] = useState(() => step === 3 && (!profile.name.trim() || !profile.life_stage));
+  const hasResume = profile.entries.some((entry) => entry.source === "resume");
   const [removed, setRemoved] = useState<CharacterEntry | null>(null);
   const [acknowledged, setAcknowledged] = useState(false);
   const [error, setError] = useState("");
@@ -139,7 +153,6 @@ export function CharacterBuilder({ profile, step, resumeFirst, onChange, onStep,
   useEffect(() => { lockNavigation(busy || editing.length > 0); return () => lockNavigation(false); }, [busy, editing.length, lockNavigation]);
   const heading = useRef<HTMLHeadingElement>(null);
   const request = useRef<AbortController | null>(null);
-  const latest = useRef(profile); latest.current = profile;
   useEffect(() => () => request.current?.abort(), []);
   useEffect(() => { heading.current?.focus(); setError(""); }, [step]);
   useEffect(() => { setAcknowledged(false); }, [profile]);
@@ -176,7 +189,7 @@ export function CharacterBuilder({ profile, step, resumeFirst, onChange, onStep,
       </aside>
       <div className="cq-workspace">
         <div className="cq-heading"><p className="kicker">Step {step + 1} of 4 <span>· {step === 0 ? "Start anywhere" : step === 3 ? "You’re in control" : "All sections optional"}</span></p><h1 ref={heading} tabIndex={-1}>{["Meet your next chapter.", "More than a resume.", "Follow your curiosity.", "Make it yours."][step]}</h1><p>{[
-          "Choose a name and your starting point. Add a resume if you have one, or build your story as you go.",
+          "Choose a name and your starting point, then build your story as you go.",
           "School, work, helping others, and things you’ve made. Every kind of experience has a place here.",
           "What do you enjoy? What have you practiced? You can be curious about something without being good at it yet.",
           "Check your details and review every imported suggestion. Nothing becomes your character until you confirm it.",
@@ -185,18 +198,17 @@ export function CharacterBuilder({ profile, step, resumeFirst, onChange, onStep,
         {removed && <div className="cq-notice" role="status">Removed “{removed.title}”. <button type="button" disabled={profile.entries.length >= 200 || busy} onClick={() => { save(removed); setRemoved(null); }}>Undo</button></div>}
         {error && <div className="cq-error" role="alert">{error}</div>}
         <fieldset className="cq-fields" disabled={busy}>
-        {step === 0 && <>
-          <section className="cq-section cq-basics"><label htmlFor="cq-name">What should we call your character? <span>Required</span></label><input id="cq-name" autoComplete="nickname" maxLength={80} value={profile.name} placeholder="A first name or nickname is enough" onChange={(event) => change({ ...profile, name: event.target.value })} />
-            <fieldset><legend>Where are you right now? <span>Required</span></legend><div className="cq-stage-grid">{Object.entries(stages).map(([value, label]) => <label key={value}><input type="radio" name="life-stage" value={value} checked={profile.life_stage === value} onChange={() => change({ ...profile, life_stage: value as CharacterProfile["life_stage"] })} /><span>{label}</span></label>)}</div></fieldset>
-            <label htmlFor="cq-goal">What would you like to figure out? <span>Optional</span></label><textarea id="cq-goal" rows={3} maxLength={500} value={profile.goal} placeholder="e.g. I want to explore careers where I can help people and be creative." onChange={(event) => change({ ...profile, goal: event.target.value })} /><small className="cq-counter">{profile.goal.length}/500</small>
-          </section>
-          <section className="cq-section cq-import-section"><button type="button" className="cq-import-toggle" aria-expanded={showImport} aria-controls="cq-import-panel" onClick={() => setShowImport(!showImport)}><span><strong>Have a resume? Get a head start.</strong><small>Optional · adds suggestions without replacing your entries</small></span><b aria-hidden="true">{showImport ? "−" : "+"}</b></button>
-            {showImport && <div id="cq-import-panel"><ResumeImport onImport={(imported, messages, suggestions) => { const merged = mergeResume(latest.current, imported); change(merged.profile); setWarnings(messages); setCareerSuggestions(suggestions); setNotice(`${merged.added} new suggestions added. Review them in Your story and What sparks you.${merged.omitted ? ` ${merged.omitted} items did not fit the 200-entry limit.` : ""}`); }} />{warnings.length > 0 && <ul className="cq-import-warnings">{warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>}{careerSuggestions && <CareerSuggestionsPanel suggestions={careerSuggestions} />}</div>}
-          </section>
-        </>}
+        {(step === 0 || (step === 3 && askBasics)) && <section className="cq-section cq-basics"><label htmlFor="cq-name">What should we call your character? <span>Required</span></label><input id="cq-name" autoComplete="nickname" maxLength={80} value={profile.name} placeholder="A first name or nickname is enough" onChange={(event) => change({ ...profile, name: event.target.value })} />
+          <fieldset><legend>Where are you right now? <span>Required</span></legend><div className="cq-stage-grid">{Object.entries(stages).map(([value, label]) => <label key={value}><input type="radio" name="life-stage" value={value} checked={profile.life_stage === value} onChange={() => change({ ...profile, life_stage: value as CharacterProfile["life_stage"] })} /><span>{label}</span></label>)}</div></fieldset>
+          {step === 0 && <><label htmlFor="cq-goal">What would you like to figure out? <span>Optional</span></label><textarea id="cq-goal" rows={3} maxLength={500} value={profile.goal} placeholder="e.g. I want to explore careers where I can help people and be creative." onChange={(event) => change({ ...profile, goal: event.target.value })} /><small className="cq-counter">{profile.goal.length}/500</small></>}
+        </section>}
+        {/* A résumé is uploaded in one place only, the quick start. Here it can only be swapped for another. */}
+        {(step === 0 || step === 3) && hasResume && onReplaceResume && <p className="cq-resume-in">Your résumé is already in. <button type="button" className="pw-link" disabled={!!editing.length} onClick={onReplaceResume}>Replace résumé</button></p>}
         {step === 3 && <>
-          <section className="cq-review-identity"><div><span className="cq-badge confirmed">Your starting point</span><h2>{profile.name || "Add your name"}</h2><p>{profile.life_stage ? stages[profile.life_stage] : "Choose your life stage"}</p>{profile.goal && <p className="cq-goal">{profile.goal}</p>}</div><button type="button" className="cq-add" disabled={!!editing.length} onClick={() => go(0)}>Edit basics</button></section>
+          {warnings.length > 0 && <ul className="cq-import-warnings">{warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>}
+          {!askBasics && <section className="cq-review-identity"><div><span className="cq-badge confirmed">Your starting point</span><h2>{profile.name || "Add your name"}</h2><p>{profile.life_stage ? stages[profile.life_stage] : "Choose your life stage"}</p>{profile.goal && <p className="cq-goal">{profile.goal}</p>}</div><button type="button" className="cq-add" disabled={!!editing.length} onClick={() => go(0)}>Edit basics</button></section>}
           {pending > 0 ? <div className="cq-review-callout"><strong>{pending} {pending === 1 ? "suggestion needs" : "suggestions need"} your review</strong><p>Confirm what’s accurate, edit what needs work, and remove anything that doesn’t belong.</p><button type="button" className="text-button" disabled={!!editing.length} onClick={() => change({ ...profile, entries: profile.entries.map((entry) => ({ ...entry, status: "confirmed" })) })}>I’ve checked all remaining suggestions — confirm them</button></div> : <p className="cq-notice">{profile.entries.length ? "All entries are confirmed. You can still edit or add anything." : "A name and starting point are enough. You can add your story later."}</p>}
+          {careerSuggestions && <CareerSuggestionsPanel suggestions={careerSuggestions} />}
         </>}
         {stepCategories[step].map((category) => <EntrySection key={`${step}-${category}`} category={category} entries={profile.entries.filter((entry) => entry.category === category)} onSave={save} onRemove={remove} limitReached={profile.entries.length >= 200} onEditing={(key, value) => setEditing((current) => value ? [...current.filter((item) => item !== key), key] : current.filter((item) => item !== key))} />)}
         {profile.entries.length >= 200 && <p className="cq-notice">You’ve reached 200 entries. Edit or remove an entry before adding more.</p>}
@@ -204,7 +216,7 @@ export function CharacterBuilder({ profile, step, resumeFirst, onChange, onStep,
         </fieldset>
         <div className="cq-navigation"><button className="text-button" type="button" disabled={busy || !!editing.length} onClick={() => step === 0 ? onBack() : go(step - 1)}>{step === 0 ? "← Back" : "← Previous step"}</button>{step < 3 ? <button className="primary-button" type="button" disabled={busy || !!editing.length} onClick={() => go(step + 1)}>{step === 2 ? "Review my character" : "Continue"} <span aria-hidden="true">→</span></button> : <button className="primary-button" type="button" disabled={busy || !!editing.length || !acknowledged || pending > 0} onClick={approve}>{busy ? "Confirming…" : "Confirm my character →"}</button>}</div>
         {busy && <p role="status">Validating your confirmed profile…</p>}
-        <div className="cq-reset"><button type="button" disabled={busy || !!editing.length} onClick={() => setResetting(!resetting)}>Clear this draft</button>{resetting && <div role="group" aria-label="Confirm clearing draft"><p>This removes all entries and resume suggestions from this page. It cannot be undone.</p><button type="button" className="text-button" onClick={() => setResetting(false)}>Keep my draft</button><button type="button" className="cq-danger" onClick={() => { setResetting(false); setRemoved(null); setNotice(""); setWarnings([]); onReset(); }}>Yes, clear everything</button></div>}</div>
+        <div className="cq-reset"><button type="button" disabled={busy || !!editing.length} onClick={() => setResetting(!resetting)}>Clear this draft</button>{resetting && <div role="group" aria-label="Confirm clearing draft"><p>This removes all entries and resume suggestions from this page. It cannot be undone.</p><button type="button" className="text-button" onClick={() => setResetting(false)}>Keep my draft</button><button type="button" className="cq-danger" onClick={() => { setResetting(false); setRemoved(null); setNotice(""); setWarnings([]); setCareerSuggestions(null); onReset(); }}>Yes, clear everything</button></div>}</div>
       </div>
     </div>
   </main>;

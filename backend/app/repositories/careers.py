@@ -27,6 +27,10 @@ from app.schemas.career import (
     SoftwareSkill,
 )
 
+# A base occupation: an O*NET-SOC code ending ".00". Codes ending ".01" and up are O*NET's
+# detailed sub-occupations, which BLS does not publish figures for.
+BASE_SOC = "o.soc LIKE '%.00'"
+
 POSTING_COLUMNS = (
     "job_id, soc, title, company, location, experience_level, work_type, salary_annual, "
     "listed_date, url, snippet"
@@ -442,13 +446,18 @@ class CareerRepository:
         }
 
     def field_socs(self, field: str, limit: int = 60) -> list[str]:
-        """A browse field's occupations, biggest median pay x openings first.
+        """A browse field's base occupations, biggest median pay x openings first.
+
+        Only base occupations (codes ending ".00") are listed. O*NET's detailed
+        sub-occupations (41-4011.07, Solar Sales Representatives) carry their parent's BLS
+        pay and openings, so ranked by those figures they would sit beside, or above, the
+        mainstream job they are a small part of. They stay reachable by search.
 
         Without BLS data there is nothing to rank by, so the order falls back to job zone
         and title, as in ``explore``.
         """
         prefixes = FIELD_SOC_PREFIXES[field]
-        clause = " OR ".join("o.soc LIKE ?" for _ in prefixes)
+        clause = "(" + " OR ".join("o.soc LIKE ?" for _ in prefixes) + f") AND {BASE_SOC}"
         params = [f"{prefix}%" for prefix in prefixes] + [limit]
         with self._connect() as db:
             if self._has_table(db, "occupation_outlook"):
@@ -465,10 +474,12 @@ class CareerRepository:
         return [r[0] for r in rows]
 
     def general_socs(self, limit: int = 200) -> list[str]:
-        """Occupations paying above the all-occupation median, most openings first.
+        """Base occupations paying above the all-occupation median, most openings first.
 
-        Uses BLS's own all-occupations median when the CSV has it, otherwise the middle
-        of the occupation medians we hold. Empty when BLS data is not loaded.
+        Sub-occupations are left out for the same reason as in ``field_socs``: their
+        figures are their parent's. Uses BLS's own all-occupations median when the CSV has
+        it, otherwise the middle of the base occupations' medians we hold. Empty when BLS
+        data is not loaded.
         """
         with self._connect() as db:
             if not self._has_table(db, "occupation_outlook"):
@@ -477,15 +488,16 @@ class CareerRepository:
             if floor is not None:
                 threshold = float(floor[0])
             else:
+                # Base occupations only, so a parent's pay is not counted once per child.
                 medians = [r[0] for r in db.execute(
                     "SELECT median FROM occupation_outlook WHERE median IS NOT NULL "
-                    "ORDER BY median")]
+                    "AND soc LIKE '%.00' ORDER BY median")]
                 if not medians:
                     return []
                 threshold = float(medians[len(medians) // 2])
             rows = db.execute(
                 "SELECT k.soc FROM occupation_outlook k JOIN occupations o ON o.soc = k.soc "
-                "WHERE k.median > ? AND k.annual_openings IS NOT NULL "
+                f"WHERE k.median > ? AND k.annual_openings IS NOT NULL AND {BASE_SOC} "
                 "ORDER BY k.annual_openings DESC, o.title LIMIT ?", (threshold, limit)
             ).fetchall()
         return [r[0] for r in rows]
@@ -523,13 +535,17 @@ class CareerRepository:
         return [r[0] for r in rows]
 
     def related_with_pay(self, soc: str, min_median: int, limit: int = 3) -> list[str]:
-        """Related occupations whose BLS median pay is at least ``min_median``."""
+        """Related base occupations whose BLS median pay is at least ``min_median``.
+
+        A sub-occupation's median is its parent's, so it cannot be offered as "pays more".
+        """
         with self._connect() as db:
             if not self._has_table(db, "occupation_outlook"):
                 return []
             rows = db.execute(
                 "SELECT r.related_soc FROM related r "
                 "JOIN occupation_outlook k ON k.soc = r.related_soc "
-                "WHERE r.soc = ? AND k.median >= ? ORDER BY r.rank LIMIT ?",
+                "WHERE r.soc = ? AND k.median >= ? AND r.related_soc LIKE '%.00' "
+                "ORDER BY r.rank LIMIT ?",
                 (soc, min_median, limit)).fetchall()
         return [r[0] for r in rows]

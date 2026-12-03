@@ -137,12 +137,9 @@ export function DestinationScreen(props: Props) {
               onClick={() => set({ field: field === item ? null : item })}>{item}</button>)}
           </div>
         </fieldset>
-        <div className="pw-block pw-survey-prompt">
-          <p>{survey ? "Your survey answers are shaping this list." : "No idea yet? The short survey turns what you enjoy into fields to explore."}</p>
-          <button type="button" className="text-button" onClick={onOpenSurvey}>{survey ? "Review my survey" : "Take the career survey →"}</button>
-        </div>
-        {/* Open from the start when either is already in use, so a filter is never applied out of sight. */}
-        <Fold id="pw-narrow" level="h3" title="Narrow the list" hint="A pay goal, the most schooling you’d do" defaultOpen={prefs.salary.trim() !== "" || maxEducation !== null}>
+        <p className="pw-survey-link">{survey ? "Your survey answers are shaping this list." : "Not sure yet?"} <button type="button" className="pw-link" onClick={onOpenSurvey}>{survey ? "Review my survey" : "Take the short career survey"}</button></p>
+        {/* Everything optional is in one place, closed until asked for. It opens by itself when a filter is in use, so one is never applied out of sight. */}
+        <Fold id="pw-narrow" level="h3" title="Refine" hint="A pay goal, the most schooling you’d do, more about you" defaultOpen={prefs.salary.trim() !== "" || maxEducation !== null}>
           <div className="pw-block">
             <label htmlFor="pw-salary">Pay I’m aiming for <span>Optional</span></label>
             <div className="pw-money-input"><span aria-hidden="true">$</span>
@@ -159,12 +156,12 @@ export function DestinationScreen(props: Props) {
                 onClick={() => set({ maxEducation: item.level })}>{item.label}</button>)}
             </div>
           </fieldset>
+          {profile.approval_status === "approved" && <div className="pw-about-you">
+            <p><strong>{profile.name}</strong>{stage ? ` · ${stage}` : ""}. The list is ranked from what you’ve told us so far.</p>
+            <button type="button" className="pw-link" onClick={props.onAddMore}>Add more about me</button>
+            <RememberMe checked={remember} onChange={onRemember} />
+          </div>}
         </Fold>
-        {profile.approval_status === "approved" && <div className="pw-about-you">
-          <p><strong>{profile.name}</strong>{stage ? ` · ${stage}` : ""}. The list is ranked from what you’ve told us so far.</p>
-          <button type="button" className="pw-link" onClick={props.onAddMore}>Add more about me</button>
-          <RememberMe checked={remember} onChange={onRemember} />
-        </div>}
       </aside>
 
       <section className="pw-results" aria-labelledby="pw-results-title" aria-busy={load.status === "loading"}>

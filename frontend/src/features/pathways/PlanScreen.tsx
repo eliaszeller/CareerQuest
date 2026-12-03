@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { RaceLine } from "../guide/RaceLine";
 import { flushSync } from "react-dom";
 import { GUIDANCE_NOTE } from "../careers/Sources";
-import type { Ask, LifeStage, Rating, StudyOption, Trail, TrailsResponse } from "./contract";
+import type { Ask, LifeStage, StudyOption, Trail, TrailsResponse } from "./contract";
 import { MilestoneList } from "./MilestoneList";
 import { PrintablePlan } from "./PrintablePlan";
 import { StepCards } from "./StepCards";
@@ -36,14 +36,12 @@ type Props = {
   onTrailMap: () => void;
   onAddMore: () => void;
   onHome: () => void;
-  /** For the climb: credits finished and life stage, when known, and the way to the résumé screen. */
+  /** For the climb: credits finished and life stage, when known. */
   credits?: number | null;
   lifeStage?: LifeStage | null;
-  onResume?: () => void;
   /** Milestones marked "doesn’t apply to me": passed, like ticked ones, when working out what is next. */
   skipped?: readonly string[];
   onSkip?: (id: string) => void;
-  onSwitchTrail?: (id: Rating) => void;
 };
 
 /** How long after a check-in its three things count as "last time". */
@@ -66,7 +64,7 @@ function uniqueAsks(items: Ask[]): Ask[] {
 }
 
 /** What to do next, on one page: three things, every milestone, this term, the trail and its price, and who to ask. */
-export function PlanScreen({ data, trail, studentName, study, pricedFor, done, onToggle, checkins, asks, saved, onCheckIn, onDoubts, onTrailMap, onAddMore, onHome, credits = null, lifeStage = null, onResume, skipped = [], onSkip, onSwitchTrail }: Props) {
+export function PlanScreen({ data, trail, studentName, study, pricedFor, done, onToggle, checkins, asks, saved, onCheckIn, onDoubts, onTrailMap, onAddMore, onHome, credits = null, lifeStage = null, skipped = [], onSkip }: Props) {
   const milestones = trail.milestones;
   const passed = skipped.length ? [...done, ...skipped] : done;
   const next = nextMilestones(milestones, passed);
@@ -115,8 +113,8 @@ export function PlanScreen({ data, trail, studentName, study, pricedFor, done, o
     </div>
     {!saved && <p className="pw-error pw-no-print" role="status">This browser isn’t keeping your plan (a private window does this). Print it before you close the tab.</p>}
 
-    <TheClimb trail={trail} career={data.occupation.title} done={done} onToggle={onToggle} checkins={checkins} credits={credits} lifeStage={lifeStage} onCheckIn={onCheckIn} onResume={onResume}
-      skipped={skipped} onSkip={onSkip} trails={data.trails} study={study} onSwitchTrail={onSwitchTrail} />
+    <TheClimb trail={trail} career={data.occupation.title} done={done} onToggle={onToggle} checkins={checkins} credits={credits} lifeStage={lifeStage} onCheckIn={onCheckIn}
+      skipped={skipped} onSkip={onSkip} />
 
     <section className="pw-panel pw-next" aria-labelledby="pw-next-three">
       <h2 id="pw-next-three" tabIndex={-1}>Before your next check-in{next.length === 0 ? "" : `: ${next.length === 1 ? "one thing" : next.length === 2 ? "two things" : "three things"}`}</h2>

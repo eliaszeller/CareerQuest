@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { approveProfile } from "./api";
 import { ResumeImport } from "./CharacterBuilder";
+import type { CareerSuggestions } from "../careers/contract";
 import type { Grade } from "../pathways/contract";
 import type { CharacterProfile } from "./model";
 import { COLLEGE_YEARS, GRADES, quickStartIssues, quickStartProfile, quickStartProgress, STAGE_CHOICES, type QuickDraft } from "./quickStartModel";
@@ -13,12 +14,15 @@ type Props = {
   draft: QuickDraft;
   onDraft: (draft: QuickDraft) => void;
   onDone: (result: QuickStartResult) => void;
-  onResumeImport: (profile: CharacterProfile) => void;
+  /** A résumé was read: the student goes straight to reviewing what was pulled out of it. */
+  onResumeImport: (profile: CharacterProfile, warnings: string[], suggestions: CareerSuggestions | null) => void;
+  /** A résumé has been imported before, so this upload replaces it. */
+  hasResume?: boolean;
   onBack: () => void;
 };
 
 /** The front door: three questions, then straight to the destination screen. */
-export function QuickStart({ profile, draft, onDraft, onDone, onResumeImport, onBack }: Props) {
+export function QuickStart({ profile, draft, onDraft, onDone, onResumeImport, hasResume = false, onBack }: Props) {
   const [busy, setBusy] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
   const request = useRef<AbortController | null>(null);
@@ -54,10 +58,10 @@ export function QuickStart({ profile, draft, onDraft, onDone, onResumeImport, on
     </div>
     <section className="pw-panel pw-resume-upload" aria-labelledby="resume-upload-title">
       <div className="pw-resume-upload-heading">
-        <div><p className="kicker">Optional shortcut</p><h2 id="resume-upload-title">Upload your resume.</h2></div>
-        <p>We’ll turn it into suggestions for you to review.</p>
+        <div><p className="kicker">Optional shortcut</p><h2 id="resume-upload-title">{hasResume ? "Replace your resume." : "Upload your resume."}</h2></div>
+        <p>{hasResume ? "A new file replaces the suggestions you haven’t confirmed yet." : "We’ll turn it into suggestions for you to review. You won’t be asked for it again."}</p>
       </div>
-      <ResumeImport onImport={(imported) => onResumeImport(imported)} />
+      <ResumeImport onImport={onResumeImport} />
     </section>
     <div className="pw-or" aria-hidden="true"><span>or answer three questions</span></div>
     <form className="pw-panel pw-quick-form" onSubmit={(event) => { void submit(event); }} noValidate>

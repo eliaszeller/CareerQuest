@@ -89,6 +89,11 @@ describe("DestinationScreen", () => {
     const onAddMore = vi.fn();
     render(<Harness onContinue={vi.fn()} onAddMore={onAddMore} />);
     await screen.findByRole("heading", { name: "Registered Nurses" });
+    // Everything optional waits under one closed "Refine": the default view is search, fields and results.
+    expect(screen.getByRole("button", { name: /Refine/ })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByLabelText(/Pay I’m aiming for/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add more about me" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Refine/ }));
     expect(screen.getByText(/The list is ranked from what you’ve told us so far/)).toHaveTextContent("Maya · College.");
     fireEvent.click(screen.getByRole("button", { name: "Add more about me" }));
     expect(onAddMore).toHaveBeenCalledTimes(1);
@@ -108,7 +113,7 @@ describe("DestinationScreen", () => {
     // It can still be chosen: the limit is the student's to change.
     expect(within(card).getByRole("button", { name: "Choose Lawyers" })).toBeEnabled();
     // A filter that is in use is never applied out of sight.
-    expect(screen.getByRole("button", { name: /Narrow the list/ })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: /Refine/ })).toHaveAttribute("aria-expanded", "true");
   });
 
   it("shows top-coded pay as a floor and says when pay is missing", async () => {
@@ -123,6 +128,7 @@ describe("DestinationScreen", () => {
     render(<Harness onContinue={vi.fn()} who={emptyProfile()} />);
     expect(await screen.findByText("This is a general list until you add a profile or take the survey.")).toBeInTheDocument();
     expect(requests()[0]).not.toHaveProperty("profile_text");
+    fireEvent.click(screen.getByRole("button", { name: /Refine/ }));
     expect(screen.queryByRole("checkbox", { name: /Remember me/ })).not.toBeInTheDocument();
   });
 
@@ -133,8 +139,8 @@ describe("DestinationScreen", () => {
     fireEvent.change(screen.getByLabelText("Search for a job"), { target: { value: "nur" } });
     fireEvent.change(screen.getByLabelText("Search for a job"), { target: { value: "nurse" } });
     fireEvent.click(screen.getByRole("button", { name: "Healthcare" }));
-    expect(screen.getByRole("button", { name: /Narrow the list/ })).toHaveAttribute("aria-expanded", "false");
-    fireEvent.click(screen.getByRole("button", { name: /Narrow the list/ }));
+    expect(screen.getByRole("button", { name: /Refine/ })).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(screen.getByRole("button", { name: /Refine/ }));
     fireEvent.change(screen.getByLabelText(/Pay I’m aiming for/), { target: { value: "80k" } });
     fireEvent.click(screen.getByRole("button", { name: /Bachelor’s/ }));
     await waitFor(() => expect(requests().at(-1)).toMatchObject({ query: "nurse", field: "Healthcare", target_salary: 80000, max_education: "bachelors" }));
@@ -235,7 +241,7 @@ describe("DestinationScreen", () => {
     vi.stubGlobal("fetch", vi.fn(fakeFetch({ "/destinations": destinationsResponse })));
     render(<Harness onContinue={vi.fn()} />);
     await screen.findByRole("heading", { name: "Registered Nurses" });
-    fireEvent.click(screen.getByRole("button", { name: /Narrow the list/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Refine/ }));
     const pay = screen.getByLabelText(/Pay I’m aiming for/);
     for (const [typed, reason] of [["0", /above zero/], ["-5", /can’t be negative/], ["lots", /numbers only/], ["3000000", /up to \$2,000,000 a year/]] as const) {
       fireEvent.change(pay, { target: { value: typed } });

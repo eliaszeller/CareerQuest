@@ -113,20 +113,28 @@ describe("landing page and quick start", () => {
 
   it("keeps the full builder as an optional extra that never blocks the plan", async () => {
     await quickStart();
+    fireEvent.click(screen.getByRole("button", { name: /Refine/ }));
     fireEvent.click(screen.getByRole("button", { name: "Add more about me" }));
     expect(screen.getByRole("heading", { name: /meet your next chapter/i })).toBeInTheDocument();
+    // The builder never asks for a resume: the quick start is the one place to upload one.
+    expect(screen.queryByLabelText(/choose a resume/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/have a resume/i)).not.toBeInTheDocument();
     expect(screen.getByLabelText(/what should we call/i)).toHaveValue("Jordan Lee");
     // Editing there does not un-confirm the character already in use.
     fireEvent.change(screen.getByLabelText(/what would you like to figure out/i), { target: { value: "Help people." } });
     fireEvent.click(screen.getAllByRole("button", { name: "← Back" })[0]);
     expect(screen.getByRole("heading", { name: /choose your destination/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Refine/ }));
     fireEvent.click(screen.getByRole("button", { name: "Add more about me" }));
     expect(screen.getByLabelText(/what would you like to figure out/i)).toHaveValue("Help people.");
     fireEvent.click(screen.getByRole("button", { name: /04 Review/ }));
     fireEvent.click(screen.getByRole("checkbox", { name: /reviewed my character/ }));
     fireEvent.click(screen.getByRole("button", { name: /confirm my character/i }));
-    await screen.findByRole("heading", { name: /choose your pathfinder/i });
-    fireEvent.click(screen.getByRole("button", { name: /use this character/i }));
+    // A plain confirmation: the name, the summary, one way on. Nothing to "choose".
+    await screen.findByRole("heading", { name: "You’re all set, Jordan Lee." });
+    expect(screen.queryByText(/pathfinder/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /choose a destination/i }));
     expect(screen.getByRole("heading", { name: /choose your destination/i })).toBeInTheDocument();
   });
 

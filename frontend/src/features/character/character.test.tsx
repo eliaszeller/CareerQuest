@@ -11,6 +11,25 @@ function start(resume = false) {
   window.history.replaceState(null, "", resume ? "#/resume" : "#/build");
   render(<App />);
 }
+/** A resume is uploaded in one place: the panel on the quick start. */
+function upload(text = "SKILLS\nPython") {
+  fireEvent.change(screen.getByLabelText(/choose a resume/i), { target: { files: [new File([text], "resume.txt")] } });
+  fireEvent.click(screen.getByRole("checkbox", { name: /process this file/i }));
+  fireEvent.click(screen.getByRole("button", { name: "Extract suggestions" }));
+}
+/** Answers the extraction with `body`, and confirms whatever character is sent for approval. */
+function stubResume(body: unknown) {
+  const fetcher = vi.fn(async (url: string | URL | Request, options?: RequestInit) => String(url).includes("/approve")
+    ? { ok: true, json: async () => ({ ...JSON.parse(String(options?.body)), approval_status: "approved" }) }
+    : { ok: true, json: async () => body });
+  vi.stubGlobal("fetch", fetcher);
+  return fetcher;
+}
+const noUploadPrompt = () => {
+  expect(screen.queryByLabelText(/choose a resume/i)).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Extract suggestions" })).not.toBeInTheDocument();
+  expect(screen.queryByText(/have a resume|upload your resume/i)).not.toBeInTheDocument();
+};
 function basics() {
   fireEvent.change(screen.getByLabelText(/what should we call/i), { target: { value: "Sam" } });
   fireEvent.click(screen.getByRole("radio", { name: "High school" }));
@@ -73,51 +92,99 @@ describe("character editor", () => {
     fireEvent.click(screen.getByRole("button", { name: /confirm my character/i }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/draft is still here/i);
     fireEvent.click(screen.getByRole("button", { name: /confirm my character/i }));
-    expect(await screen.findByRole("heading", { name: /choose your pathfinder/i })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "You’re all set, Sam." })).toBeInTheDocument();
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
-  it("imports suggestions, requires review, and preserves corrected entries", async () => {
+  it("never offers an upload in the builder", () => {
+    start(); noUploadPrompt();
+    basics();
+    for (const step of [/02 Your story/, /03 What sparks you/, /04 Review/]) { fireEvent.click(screen.getByRole("button", { name: step })); noUploadPrompt(); }
+    // With no resume in, there is nothing to replace either.
+    expect(screen.queryByRole("button", { name: "Replace résumé" })).not.toBeInTheDocument();
+  });
+
+  it("sends the old resume address to the quick start, the one place a resume is uploaded", async () => {
+    start(true);
+    expect(await screen.findByRole("heading", { name: "Three quick questions." })).toBeInTheDocument();
+    expect(screen.getByLabelText(/choose a resume/i)).toBeInTheDocument();
+  });
+
+  it("goes from the upload straight to review, never asks for the resume again, and keeps corrected entries", async () => {
     const imported = { ...emptyProfile(), name: "Imported Name", entries: [suggestion("Python"), suggestion("Excel")] };
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ profile: imported, warnings: [] }) })));
-    start(true); basics();
-    fireEvent.change(screen.getByLabelText(/choose a resume/i), { target: { files: [new File(["SKILLS\nPython"], "resume.txt")] } });
-    fireEvent.click(screen.getByRole("checkbox", { name: /process this file/i }));
-    fireEvent.click(screen.getByRole("button", { name: "Extract suggestions" }));
-    await screen.findByText(/2 new suggestions added/i);
-    expect(screen.getByLabelText(/what should we call/i)).toHaveValue("Sam");
-    fireEvent.click(screen.getByRole("button", { name: /04 Review/ }));
+    stubResume({ profile: imported, warnings: ["One section could not be read."] });
+    start(true);
+    await screen.findByRole("heading", { name: "Three quick questions." });
+    fireEvent.change(screen.getByLabelText(/what should we call/i), { target: { value: "Sam" } });
+    fireEvent.click(screen.getByRole("radio", { name: /^High school/ }));
+    upload();
+    // Straight to the review of what was pulled out, with what the student already typed kept.
+    await screen.findByText(/2 suggestions pulled from your résumé/i);
+    expect(screen.getByRole("heading", { name: "Make it yours." })).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { name: "Sam" }).length).toBeGreaterThan(0);
+    expect(screen.getByText("One section could not be read.")).toBeInTheDocument();
+    noUploadPrompt();
+    expect(screen.getByRole("button", { name: "Replace résumé" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /confirm my character/i })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Edit Python" }));
     fireEvent.change(screen.getByLabelText("Skill name"), { target: { value: "Python basics" } });
     fireEvent.click(screen.getByRole("button", { name: "Save & confirm" }));
     fireEvent.click(screen.getByRole("button", { name: "Remove Excel" }));
     expect(screen.getByText(/all entries are confirmed/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("checkbox", { name: /reviewed my character/ }));
-    expect(screen.getByRole("button", { name: /confirm my character/i })).toBeEnabled();
     const section = screen.getByRole("region", { name: "Skills" });
     expect(within(section).getByRole("heading", { name: "Python basics" })).toBeInTheDocument();
+    // Every step of the builder, and the confirmation after it, stay free of upload prompts.
+    for (const step of [/01 Your starting point/, /02 Your story/, /03 What sparks you/, /04 Review/]) { fireEvent.click(screen.getByRole("button", { name: step })); noUploadPrompt(); }
+    fireEvent.click(screen.getByRole("checkbox", { name: /reviewed my character/ }));
+    fireEvent.click(screen.getByRole("button", { name: /confirm my character/i }));
+    expect(await screen.findByRole("heading", { name: "You’re all set, Sam." })).toBeInTheDocument();
+    noUploadPrompt();
+    expect(screen.queryByText(/pathfinder/i)).not.toBeInTheDocument();
   });
 
-  it("rejects unsupported files before making a request", () => {
+  it("asks for a name and a starting point on the review when the quick start had not got to them", async () => {
+    stubResume({ profile: { ...emptyProfile(), name: "Imported Name", entries: [suggestion("Python")] }, warnings: [] });
+    start(true);
+    await screen.findByRole("heading", { name: "Three quick questions." });
+    upload();
+    await screen.findByText(/1 suggestion pulled from your résumé/i);
+    expect(screen.getByLabelText(/what should we call/i)).toHaveValue("Imported Name");
+    fireEvent.click(screen.getByRole("radio", { name: "College" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm Python" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /reviewed my character/ }));
+    fireEvent.click(screen.getByRole("button", { name: /confirm my character/i }));
+    expect(await screen.findByRole("heading", { name: "You’re all set, Imported Name." })).toBeInTheDocument();
+  });
+
+  it("offers only a replacement once a resume is in, back on the quick start", async () => {
+    stubResume({ profile: { ...emptyProfile(), entries: [suggestion("Python")] }, warnings: [] });
+    start(true);
+    await screen.findByRole("heading", { name: "Three quick questions." });
+    upload();
+    await screen.findByText(/1 suggestion pulled from your résumé/i);
+    fireEvent.click(screen.getByRole("button", { name: "Replace résumé" }));
+    expect(await screen.findByRole("heading", { name: "Replace your resume." })).toBeInTheDocument();
+  });
+
+  it("rejects unsupported files before making a request", async () => {
     const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher); start(true);
+    await screen.findByRole("heading", { name: "Three quick questions." });
     fireEvent.change(screen.getByLabelText(/choose a resume/i), { target: { files: [new File(["image"], "image.png")] } });
     expect(screen.getByRole("alert")).toHaveTextContent(/PDF, DOCX, or TXT/);
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it("shows optional career suggestions from the resume", async () => {
+  it("shows optional career suggestions from the resume on the review", async () => {
     const career_suggestions = {
       categories: [{ category: "HEALTHCARE", label: "Healthcare", confidence: 0.81, model_version: "v1" }, { category: "FITNESS", label: "Fitness", confidence: 0.1, model_version: "v1" }],
       occupations: [{ soc: "29-1141.00", title: "Registered Nurses", score: 0.4, reason: "similar_wording" }],
       note: "Starting points to explore, not a judgment of your fit or ability.",
       source: { name: "O*NET 31.0 Database", version: "31.0", license: "CC BY 4.0", license_url: "https://creativecommons.org/licenses/by/4.0/", attribution: "Includes information from the O*NET 31.0 Database." },
     };
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ profile: emptyProfile(), warnings: [], career_suggestions }) })));
-    start(true); basics();
-    fireEvent.change(screen.getByLabelText(/choose a resume/i), { target: { files: [new File(["Nurse"], "resume.txt")] } });
-    fireEvent.click(screen.getByRole("checkbox", { name: /process this file/i }));
-    fireEvent.click(screen.getByRole("button", { name: "Extract suggestions" }));
+    stubResume({ profile: emptyProfile(), warnings: [], career_suggestions });
+    start(true);
+    await screen.findByRole("heading", { name: "Three quick questions." });
+    upload("Nurse");
     const panel = await screen.findByRole("region", { name: /where your resume points/i });
     expect(within(panel).getByText("Healthcare")).toBeInTheDocument();
     expect(within(panel).getByText(/81% match; also Fitness/)).toBeInTheDocument();
@@ -128,14 +195,14 @@ describe("character editor", () => {
   it("ignores an extraction that finishes after the user cancels", async () => {
     let resolve!: (value: unknown) => void;
     vi.stubGlobal("fetch", vi.fn(() => new Promise((done) => { resolve = done; })));
-    start(true); basics();
-    fireEvent.change(screen.getByLabelText(/choose a resume/i), { target: { files: [new File(["SKILLS"], "resume.txt")] } });
-    fireEvent.click(screen.getByRole("checkbox", { name: /process this file/i }));
-    fireEvent.click(screen.getByRole("button", { name: "Extract suggestions" }));
+    start(true);
+    await screen.findByRole("heading", { name: "Three quick questions." });
+    upload("SKILLS");
     fireEvent.click(screen.getByRole("button", { name: "Cancel", exact: true }));
     resolve({ ok: true, json: async () => ({ profile: { ...emptyProfile(), entries: [suggestion("Stale")] }, warnings: [] }) });
     await waitFor(() => expect(screen.getByRole("button", { name: "Extract suggestions" })).toBeEnabled());
-    expect(screen.queryByText(/new suggestions added/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Three quick questions." })).toBeInTheDocument();
+    expect(screen.queryByText(/pulled from your résumé/i)).not.toBeInTheDocument();
   });
 });
 

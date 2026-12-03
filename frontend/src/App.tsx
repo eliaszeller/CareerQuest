@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Survey, JohnBusiness } from "./features/survey/Survey";
 import { Sources } from "./features/careers/Sources";
-import { CharacterBuilder, NavigationLock, ProfileSummary } from "./features/character/CharacterBuilder";
-import { CharacterProfile, emptyProfile, mergeResume, toJourneyProfile } from "./features/character/model";
+import type { CareerSuggestions } from "./features/careers/contract";
+import { CharacterBuilder, NavigationLock, ProfileSummary, type ResumeImported } from "./features/character/CharacterBuilder";
+import { CharacterProfile, emptyProfile, mergeResume } from "./features/character/model";
 import { QuickStart, type QuickStartResult } from "./features/character/QuickStart";
-import { RetroLandscape, JohnToken } from "./features/character/RetroLandscape";
 import { JohnGuide } from "./features/guide/JohnGuide";
 import { ModeSelect } from "./features/guide/ModeSelect";
 import { RaceLine } from "./features/guide/RaceLine";
@@ -15,7 +15,7 @@ import { DestinationScreen } from "./features/pathways/DestinationScreen";
 import { emptySession } from "./features/pathways/drafts";
 import { usePlans, type Plans } from "./features/pathways/hooks";
 import { buildProfileText, defaultYearsCompleted, FIELDS, formatSavedDate, loadUnitFor, parseSalary, pricedFor, profileSkills, SHORTLIST_MAX, toggleMilestone } from "./features/pathways/model";
-import { RatingBadge, RememberMe } from "./features/pathways/parts";
+import { RatingBadge } from "./features/pathways/parts";
 import { PlanGate } from "./features/pathways/PlanGate";
 import { PlanScreen } from "./features/pathways/PlanScreen";
 import { listPlans, patchPlan, planFor, putCheckin, putPlan, removePlan, setActive, setProfile, type PlanFields, type PlanStore, type SavedCheckin, type SavedPlan } from "./features/pathways/storage";
@@ -37,7 +37,7 @@ const STATUS_TEXT: Record<StageStatus, string> = { cleared: "Cleared", current: 
 
 /** What each screen is called in the browser tab and when a screen reader announces a move. */
 const TITLES: Record<RoutePath, string> = {
-  "/": "Home", "/start": "Quick start", "/build": "About me", "/resume": "About me, from a resume", "/character": "Your character",
+  "/": "Home", "/start": "Quick start", "/build": "About me", "/resume": "Quick start", "/character": "You’re all set",
   "/destination": "Choose your destination", "/trails": "Trail map", "/checkin": "Check-in", "/plan": "My plan",
   "/sources": "Data sources and credits", "/survey": "Career survey",
 };
@@ -57,16 +57,20 @@ function Brand({ onClick, disabled }: { onClick: () => void; disabled?: boolean 
   );
 }
 
-/** Where the full character builder ends: the confirmed character, and the way back to the plan. */
-function CharacterComplete({ profile, remember, onRemember, onEdit, onUseCharacter }: { profile: CharacterProfile; remember: boolean; onRemember: (remember: boolean) => void; onEdit: () => void; onUseCharacter: () => void }) {
-  const name = toJourneyProfile(profile).draft.name || "Your character";
-  return <main id="main" className="character-select-page">
-    <div className="character-select-heading"><div><p className="kicker">About me · Confirmed</p><h1>Choose your pathfinder.</h1></div></div>
-    <section className="character-selector-shell john-selector">
-      <section className="active-character"><div className="john-stage"><RetroLandscape /><JohnToken large /></div><p className="character-name">{name}</p><h2>John Business</h2><p>Your guide on every trail. What you’ve told us shapes the careers you see first—not the suit.</p><button className="primary-button" onClick={onUseCharacter}>Use this character →</button><RememberMe checked={remember} onChange={onRemember} /></section>
-      <ProfileSummary profile={profile} />
-    </section>
-    <div className="character-select-footer"><button className="text-button" onClick={onEdit}>← Edit my character</button><span>One familiar face. Every career remains open.</span></div>
+/** Where the full character builder ends: a plain confirmation, the summary, and the way on. */
+function CharacterComplete({ profile, continueLabel, onEdit, onContinue }: { profile: CharacterProfile; continueLabel: string; onEdit: () => void; onContinue: () => void }) {
+  const name = profile.name.trim();
+  return <main id="main" className="character-select-page cq-all-set">
+    <div className="cq-all-set-heading">
+      <p className="kicker">About me · Confirmed</p>
+      <h1>{name ? `You’re all set, ${name}.` : "You’re all set."}</h1>
+      <p>This is what we’ll use to rank careers for you. You can change it at any time.</p>
+    </div>
+    <ProfileSummary profile={profile} />
+    <div className="cq-all-set-actions">
+      <button className="primary-button" type="button" onClick={onContinue}>{continueLabel} <span aria-hidden="true">→</span></button>
+      <button className="pw-link" type="button" onClick={onEdit}>Edit</button>
+    </div>
   </main>;
 }
 
@@ -163,6 +167,8 @@ export function App() {
   const [notice, setNotice] = useState<{ path: RoutePath; text: string } | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
   const [startLine, setStartLine] = useState<Trail | null>(null);
+  // What the last résumé import brought in, for the review that follows it. It lasts until that review ends.
+  const [imported, setImported] = useState<ResumeImported | null>(null);
   useEffect(() => { writeSession(state); }, [state]);
   useEffect(() => {
     if (!returning) return;
@@ -189,7 +195,8 @@ export function App() {
   const priced = pricedFor({ study: activeStudy, living, lifeStage, grade, years: yearsCompleted, credits, customTuition });
 
   // ---- which screen: the one in the address bar, or the earliest step still to do
-  const startPath: RoutePath = returning && path === "/" && !lost ? "/plan" : path;
+  // A résumé is uploaded in one place, the quick start: the old résumé address leads there.
+  const startPath: RoutePath = returning && path === "/" && !lost ? "/plan" : path === "/resume" ? "/start" : path;
   const target = resolveRoute(startPath, { character: approved, destination: destination !== null, trail: trailId !== null, saved: activePlan !== null });
   const view = lost ? "/" : target.path;
   const reason = lost ? "That page doesn’t exist, so we’ve brought you to the start." : target.reason;
@@ -249,7 +256,17 @@ export function App() {
     useProfile(result.profile);
     go("/destination");
   };
+  // A résumé read on the quick start goes straight to review: the last step of the builder, with what was pulled out.
+  const importResume = (resume: CharacterProfile, warnings: string[], suggestions: CareerSuggestions | null) => {
+    const base = state.builderDraft ?? profile;
+    const known: CharacterProfile = { ...base, name: base.name.trim() ? base.name : state.quick.name.trim().slice(0, 80), life_stage: base.life_stage ?? state.quick.stage };
+    const merged = mergeResume(known, resume);
+    setImported({ added: merged.added, omitted: merged.omitted, warnings, suggestions });
+    patch({ builderDraft: merged.profile, builderStep: 3 });
+    go("/build");
+  };
   const confirmCharacter = (confirmed: CharacterProfile) => {
+    setImported(null);
     patch({ profile: confirmed, builderDraft: null });
     useProfile(confirmed);
     go("/character");
@@ -452,15 +469,17 @@ export function App() {
     }
     if (view === "/start") {
       return <QuickStart profile={profile} draft={state.quick} onDraft={(quick) => patch({ quick })} onDone={finishQuickStart}
-        onResumeImport={(imported) => { patch({ builderDraft: mergeResume(state.builderDraft ?? profile, imported).profile, builderStep: 0 }); go("/build"); }}
+        onResumeImport={importResume} hasResume={(state.builderDraft ?? profile).entries.some((entry) => entry.source === "resume")}
         onBack={() => go("/")} />;
     }
     if (view === "/character" && approved) {
-      return <CharacterComplete profile={profile} remember={remember} onRemember={changeRemember} onEdit={() => { patch({ builderStep: 3 }); go("/build"); }} onUseCharacter={() => go(state.builderReturn)} />;
+      return <CharacterComplete profile={profile} continueLabel={state.builderReturn === "/plan" && hasPlan ? "Back to my plan" : "Choose a destination"}
+        onEdit={() => { patch({ builderStep: 3 }); go("/build"); }} onContinue={() => go(state.builderReturn)} />;
     }
-    if (view === "/build" || view === "/resume") {
-      return <CharacterBuilder profile={state.builderDraft ?? profile} step={state.builderStep} resumeFirst={view === "/resume"} onChange={(next) => patch({ builderDraft: next })}
-        onStep={(step) => patch({ builderStep: step })} onBack={() => go(approved || hasPlan ? state.builderReturn : "/start")} onApprove={confirmCharacter} onReset={clearDraft} />;
+    if (view === "/build") {
+      return <CharacterBuilder profile={state.builderDraft ?? profile} step={state.builderStep} imported={imported} onChange={(next) => patch({ builderDraft: next })}
+        onStep={(step) => patch({ builderStep: step })} onBack={() => { setImported(null); go(approved || hasPlan ? state.builderReturn : "/start"); }} onApprove={confirmCharacter}
+        onReset={() => { setImported(null); clearDraft(); }} onReplaceResume={() => go("/start")} />;
     }
     if (view === "/destination") {
       const back = hasPlan ? { label: "← Back to my plan", open: openMyPlan } : { label: "← Back home", open: () => go("/") };
@@ -495,8 +514,7 @@ export function App() {
           checkins={plan ? plan.checkins : []} asks={checkin.advice ? checkin.advice.ask : []} saved={plan !== null}
           onCheckIn={() => go("/checkin")} onDoubts={() => { patch({ doubts: true }); setNotice(null); navigate("/destination"); }} onTrailMap={() => go("/trails")}
           onAddMore={() => openBuilder("/plan")} onHome={() => go("/")} credits={credits} lifeStage={lifeStage}
-          skipped={milestonesSkipped} onSkip={skipMilestone} onSwitchTrail={(rating) => { selectTrail(rating); savePlan(rating); }}
-          onResume={() => { patch({ builderReturn: "/plan", builderStep: 0 }); go("/resume"); }} />;
+          skipped={milestonesSkipped} onSkip={skipMilestone} />;
       }}</PlanGate>;
   };
 
@@ -525,7 +543,8 @@ export function App() {
       {screen()}
       {startLine && destination && <RaceLine kind="start" career={destination.title} trail={startLine.name}
         onCross={() => { setStartLine(null); go("/checkin"); }} onHome={() => { setStartLine(null); go("/"); }} onClose={() => setStartLine(null)} />}
-      {view !== "/" && view !== "/survey" && <JohnGuide path={view} context={{ name: profile.name.trim(), destination: destination?.title ?? null }} />}
+      {/* John has nothing to say on the home page or the survey, where he is part of the page; reaching home starts his lines afresh. */}
+      <JohnGuide path={view} context={{ name: profile.name.trim(), destination: destination?.title ?? null }} />
 
       <footer>
         <span>CareerQuest</span>

@@ -47,6 +47,10 @@ type Props = {
   /** Called when the reader hides John. Shows the hide button when given. */
   onHide?: () => void;
   floating?: boolean;
+  /** What a screen reader calls the box. John's usual box names itself. */
+  label?: string;
+  /** One more button beside "Next", such as "Another tip". */
+  more?: { label: string; onClick: () => void };
 };
 
 /**
@@ -54,7 +58,7 @@ type Props = {
  * Clicking the box, or Enter or Space on its button, finishes the line, then moves to the next.
  * Screen readers get each whole line at once.
  */
-export function DialogueBox({ lines, onDone, onHide, floating = false }: Props) {
+export function DialogueBox({ lines, onDone, onHide, floating = false, label = "John Business, your guide", more }: Props) {
   const [index, setIndex] = useState(0);
   const [shown, setShown] = useState(() => (prefersReducedMotion() ? Number.MAX_SAFE_INTEGER : 0));
   const line = lines[Math.min(index, lines.length - 1)] ?? "";
@@ -97,7 +101,7 @@ export function DialogueBox({ lines, onDone, onHide, floating = false }: Props) 
 
   const nextLabel = typing ? "Skip" : !last ? "Next" : onDone ? "Got it" : lines.length > 1 ? "Talk again" : null;
 
-  return <section className={floating ? "jb-box floating" : "jb-box"} aria-label="John Business, your guide">
+  return <section className={floating ? "jb-box floating" : "jb-box"} aria-label={label}>
     <div className="jb-frame" onClick={(event) => { if ((event.target as HTMLElement).closest("button, a")) return; advance(); }}>
       <TalkingHead mouth={typing ? mouthAfter(line, shown) : 0} decorative={floating} />
       <div className="jb-words">
@@ -108,6 +112,7 @@ export function DialogueBox({ lines, onDone, onHide, floating = false }: Props) 
           {nextLabel && <button type="button" className="jb-next" onClick={advance}>
             {nextLabel}{!typing && <span className="jb-caret" aria-hidden="true">▼</span>}
           </button>}
+          {more && <button type="button" className="jb-next" onClick={more.onClick}>{more.label}</button>}
           {onHide && <button type="button" className="jb-hide" onClick={onHide}>Hide John</button>}
         </div>
       </div>

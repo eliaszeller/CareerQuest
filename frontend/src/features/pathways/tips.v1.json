@@ -116,8 +116,7 @@
   {
    "id": "experience-1",
    "kind": "experience",
-   "text": "Update your résumé after each new role or project, while the details are still fresh.",
-   "action": "resume"
+   "text": "After each new role or project, add it to your own résumé while the details are still fresh."
   },
   {
    "id": "experience-2",
@@ -132,8 +131,7 @@
   {
    "id": "experience-4",
    "kind": "experience",
-   "text": "Keep a running list of what you accomplished, however small. It makes résumés and interviews much easier.",
-   "action": "resume"
+   "text": "Keep a running list of what you accomplished, however small. It makes résumés and interviews much easier."
   },
   {
    "id": "experience-5",
@@ -208,8 +206,7 @@
   {
    "id": "work-1",
    "kind": "work",
-   "text": "Keep your résumé current even when you are not looking. Opportunities come up without warning.",
-   "action": "resume"
+   "text": "Keep your own résumé current even when you are not looking. Opportunities come up without warning."
   },
   {
    "id": "work-2",
