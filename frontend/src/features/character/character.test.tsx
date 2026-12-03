@@ -95,6 +95,10 @@ describe("character editor", () => {
     expect(screen.getByLabelText(/what should we call/i)).toHaveValue("Sam");
     fireEvent.click(screen.getByRole("button", { name: /04 Review/ }));
     expect(screen.getByRole("button", { name: /confirm my character/i })).toBeDisabled();
+    // Skills starts collapsed; its heading shows how many suggestions still need review.
+    const skillsToggle = screen.getByRole("button", { name: /Skills/, expanded: false });
+    expect(skillsToggle).toHaveTextContent("2 to review");
+    fireEvent.click(skillsToggle);
     fireEvent.click(screen.getByRole("button", { name: "Edit Python" }));
     fireEvent.change(screen.getByLabelText("Skill name"), { target: { value: "Python basics" } });
     fireEvent.click(screen.getByRole("button", { name: "Save & confirm" }));

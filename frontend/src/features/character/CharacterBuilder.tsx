@@ -8,7 +8,7 @@ const steps = ["Your starting point", "Your story", "What sparks you", "Review &
 export const NavigationLock = createContext<(locked: boolean) => void>(() => {});
 const stepCategories: Category[][] = [[], ["education", "experience", "classes", "projects"], ["interests", "hobbies", "skills", "certifications"], [...categories]];
 // These sections start collapsed; the heading button opens them, and adding or editing opens them too.
-const collapsedByDefault: ReadonlySet<Category> = new Set(["education", "experience", "classes", "projects"]);
+const collapsedByDefault: ReadonlySet<Category> = new Set(["education", "experience", "classes", "projects", "skills", "certifications"]);
 
 type Props = {
   profile: CharacterProfile; step: number; resumeFirst: boolean;
@@ -98,11 +98,11 @@ export function EntrySection({ category, entries, onSave, onRemove, limitReached
   return <section className={collapsible && !open ? "cq-section cq-collapsed" : "cq-section"} aria-labelledby={`section-${category}`}>
     <div className="cq-section-heading">
       {collapsible
-        ? <h2 id={`section-${category}`} className="cq-section-title">
+        ? <h2 className="cq-section-title">
             <button type="button" className="cq-section-toggle" aria-expanded={open} aria-controls={bodyId} disabled={!!editing} onClick={() => setOpen(!open)}>
               <span className="cq-toggle-mark" aria-hidden="true">{open ? "−" : "+"}</span>
               <span className="cq-section-index" aria-hidden="true">{info.icon}</span>
-              <span className="cq-toggle-text">{info.label}</span>
+              <span id={`section-${category}`} className="cq-toggle-text">{info.label}</span>
               <span className="cq-count" aria-label={`${entries.length} ${entries.length === 1 ? "entry" : "entries"}`}>{entries.length}</span>
               {!open && pending > 0 && <span className="cq-badge suggested">{pending} to review</span>}
             </button>
