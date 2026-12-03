@@ -130,7 +130,8 @@ def build_character_draft(text: str) -> tuple[CharacterProfile, list[str]]:
             first_parts = re.split(r"\s{3,}|\t+", first.strip())
             title = first_parts[0][:160]
             first_metadata = " | ".join(part.strip() for part in first_parts[1:] if part.strip())
-            details = "\n".join(part for part in (first_metadata, rest) if part) if len(first) <= 160 else value
+            joined = "\n".join(part for part in (first_metadata, rest) if part)
+            details = joined if len(first) <= 160 else value
             entries.append(
                 CharacterEntry(
                     category=category,

@@ -208,10 +208,11 @@ def test_pdf_overlapping_revision_layers_keep_visible_text():
         response = extract(pdf.tobytes(), "resume.pdf")
 
     assert response.status_code == 200
-    skills = [entry["title"] for entry in response.json()["profile"]["entries"] if entry["category"] == "skills"]
+    entries = response.json()["profile"]["entries"]
+    skills = [entry["title"] for entry in entries if entry["category"] == "skills"]
     assert "Python" in skills and "SQL" in skills
     assert "Legacy Tool" not in skills and "Old Skill" not in skills
-    experience = [entry for entry in response.json()["profile"]["entries"] if entry["category"] == "experience"]
+    experience = [entry for entry in entries if entry["category"] == "experience"]
     assert experience[0]["title"] == "Example Company"
     assert "Boulder, CO" in experience[0]["details"]
 

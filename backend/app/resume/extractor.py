@@ -117,7 +117,10 @@ def _pdf_page_text(page: fitz.Page) -> str:
         if not conflicts:
             kept.append(candidate)
             continue
-        darkest = min([candidate, *conflicts], key=lambda item: (item["luminance"], -len(item["text"])))
+        darkest = min(
+            [candidate, *conflicts],
+            key=lambda item: (item["luminance"], -len(item["text"])),
+        )
         for conflict in conflicts:
             kept.remove(conflict)
             if conflict is not darkest:
@@ -134,7 +137,10 @@ def _pdf_page_text(page: fitz.Page) -> str:
         if not any(
             abs(item["luminance"] - old["luminance"]) < 1
             and old["bbox"][1] < item["bbox"][1] <= old["bbox"][3] + 12
-            and max(0.0, min(item["bbox"][2], old["bbox"][2]) - max(item["bbox"][0], old["bbox"][0]))
+            and max(
+                0.0,
+                min(item["bbox"][2], old["bbox"][2]) - max(item["bbox"][0], old["bbox"][0]),
+            )
             / max(min(item["bbox"][2] - item["bbox"][0], old["bbox"][2] - old["bbox"][0]), 1.0)
             >= 0.35
             for old in rejected
