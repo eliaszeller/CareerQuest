@@ -25,6 +25,7 @@ def no_career_db(tmp_path_factory, monkeypatch):
     missing = tmp_path_factory.mktemp("no-data")
     monkeypatch.setenv("RESUME_MODEL_PATH", str(missing / "missing.joblib"))
     monkeypatch.setenv("TEXT_MODEL_URL", "")  # explanations use the template in tests
+    monkeypatch.setenv("TEXT_MODEL_ENABLED", "false")  # an empty URL stays off in tests
     monkeypatch.setenv("TEXT_MODEL_API_KEY", "")  # never send a developer's real key
     _use_db(monkeypatch, missing / "missing.db")
     yield

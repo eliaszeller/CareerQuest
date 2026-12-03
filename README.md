@@ -4,9 +4,9 @@
 
 CareerQuest is a gamified career exploration app for people in high school, college, graduate or professional school, and the workforce. It aims to give you what a good school advisor would: which jobs suit you, the realistic routes to one of them with time and cost, and what to take next semester. You build a character from a resume or by hand, pick a destination, compare the trails that lead to it, bring your class options each term, and leave with a plan to take to your advisor.
 
-Numbers come from data: O\*NET, the Bureau of Labor Statistics and published college prices. Every sentence of advice is assembled by the backend from that data. A language model, when one is connected, only chooses among those sentences, gives each course a verdict and reads course lists: it never supplies a number, a degree requirement, a school rule or wording of its own. With no model every feature still works, using built-in rules.
+Numbers come from data: O\*NET, the Bureau of Labor Statistics and published college prices. Every sentence of advice is assembled by the backend from that data. A language model, when one is connected, only chooses among those sentences, gives each course a verdict and reads course lists: it never supplies a number, a degree requirement, a school rule or wording of its own. If the model cannot be reached, every feature still works, using built-in rules.
 
-> **For grading: turn on the AI in one line.** After `cp .env.example .env` (step 2), paste the class key into `.env` as `TEXT_MODEL_API_KEY=<key from the class endpoints sheet>` and restart the backend. With only that key set, the app uses the class model (`cyankiwi/Qwen3.6-35B-A3B-AWQ-4bit` at `http://dobolyi.com:9001`) for the advisor's take, course advice, the plan chat and reading screenshots of course lists. `python scripts/check_models.py` (from `backend`) confirms the connection. Never put the key anywhere but `.env`.
+> **For grading:** the app always uses the class model (`cyankiwi/Qwen3.6-35B-A3B-AWQ-4bit` at `http://dobolyi.com:9001`). Add your class key to `TEXT_MODEL_API_KEY` in `.env` (step 2) and restart the backend.
 
 ## Current status (`main` branch)
 
@@ -26,7 +26,7 @@ What works today:
 Data and model setup:
 
 - **Pay and outlook:** the BLS CSV is included. Run `python scripts/setup_data.py` to load it alongside O*NET into the local database. The December 1 local setup loaded 1,016 occupations and 982 pay/outlook records.
-- **A model.** It is on as soon as the class key is in `.env` (see the grading note above). Without a key everything works except reading screenshots, which asks you to paste the list instead. Step 6 has the details.
+- **The model.** Always the class model; it needs the class key in `.env` (see the grading note above). If a call fails, everything still works except reading screenshots, which asks you to paste the list instead. Step 6 has the details.
 
 Optional extras, not needed for the core app: LinkedIn job postings (the "Real-world check" panel), the resume classifier and the fine-tuned embedder.
 
@@ -63,7 +63,7 @@ cd CareerQuest
 cp .env.example .env
 ```
 
-`.env` works as copied, with the model off. To turn the model on, paste the class key into `TEXT_MODEL_API_KEY` (step 6).
+Then add the class key to `TEXT_MODEL_API_KEY` in `.env` (step 6).
 
 ### 3. Install the backend
 
@@ -150,11 +150,11 @@ node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort
 
 Open http://127.0.0.1:5173/. These commands avoid activation-policy changes. If `py` is unavailable, use an installed Python 3.12 executable for the environment-creation command. Copy `.env.example` only on first setup; preserve an existing `.env` containing your configuration.
 
-### 6. Connect a model and check the connection (optional)
+### 6. Add the class key and check the connection
 
-The model is **off until a key is set**: with no key the app uses its built-in rules and says so. A model on any server that accepts OpenAI-style `/v1/chat/completions` requests can choose the advisor's reasons, judge how relevant each course is and read course lists and screenshots. It never writes a sentence you are shown: it picks from sentences the backend built.
+The app **always uses the class model**. If a call fails (no key, a wrong key, the server is down) that feature uses its built-in rules and says so. A model on any server that accepts OpenAI-style `/v1/chat/completions` requests can choose the advisor's reasons, judge how relevant each course is and read course lists and screenshots. It never writes a sentence you are shown: it picks from sentences the backend built.
 
-To use the class endpoint, set the key in `.env` in the repo root. The key is on the class endpoints sheet. Keep it in `.env` only, which is git-ignored; never commit it or paste it into chat. With the key set and `TEXT_MODEL_URL` left unset, the backend uses the class server and model; set `TEXT_MODEL_URL` and `TEXT_MODEL_NAME` only to use a different server.
+Set the key in `.env` in the repo root. The key is on the class endpoints sheet. Keep it in `.env` only, which is git-ignored; never commit it or paste it into chat. Set `TEXT_MODEL_URL` and `TEXT_MODEL_NAME` only to use a different server; empty lines mean the class server.
 
 ```
 TEXT_MODEL_API_KEY=<key from the class endpoints sheet>
@@ -167,11 +167,11 @@ cd backend
 python scripts/check_models.py
 ```
 
-With the model on, it makes one text call and one image call and prints `PASS` or `FAIL` with the reason for each. With the model off it prints that the model is off and stops, which is not an error. The December 1 local validation passed both checks against the class server. Run them again before any demo. See [Privacy and data](#privacy-and-data) for what is sent to that server.
+It makes one text call and one image call and prints `PASS` or `FAIL` with the reason for each. The December 1 local validation passed both checks against the class server. Run them again before any demo. See [Privacy and data](#privacy-and-data) for what is sent to that server.
 
-**Turn on the class model (one line).** In `.env`: set `TEXT_MODEL_API_KEY` as above; run `python scripts/check_models.py`; restart the backend. `python scripts/eval_prompts.py` then measures every prompt against it.
+**In short:** in `.env`, set `TEXT_MODEL_API_KEY` as above; run `python scripts/check_models.py`; restart the backend. `python scripts/eval_prompts.py` then measures every prompt against it.
 
-To run a model on your own computer instead, install [Ollama](https://ollama.com), run `ollama pull qwen3:8b`, and set `TEXT_MODEL_URL=http://127.0.0.1:11434` and `TEXT_MODEL_NAME=qwen3:8b` with the key left empty. A text-only model handles the advisor's take and course advice; reading screenshots needs a model that accepts images. To switch the model off again, set `TEXT_MODEL_URL=` (empty).
+To run a model on your own computer instead, install [Ollama](https://ollama.com), run `ollama pull qwen3:8b`, and set `TEXT_MODEL_URL=http://127.0.0.1:11434` and `TEXT_MODEL_NAME=qwen3:8b` with the key left empty. A text-only model handles the advisor's take and course advice; reading screenshots needs a model that accepts images. Remove those two lines to go back to the class model.
 
 ### Optional extras
 
@@ -245,7 +245,7 @@ Your plan is saved in your browser, so the landing page offers to start the next
 | --- | --- |
 | Career database (step 4) | Destinations, trails and course advice say the career data isn't built yet. |
 | BLS file (step 4) | Trails still work, using O\*NET job zones for entry education. Cards show no pay or outlook, there is no pay ladder or salary check, and the general list says pay isn't built. |
-| Model (step 6; off until the class key is set) | The advisor's take and course advice are chosen by the built-in rules and are labelled as such. Pasted course lists are read by pattern only. Screenshot reading asks you to paste text instead. |
+| Model call fails (step 6: no key, wrong key or server down) | The advisor's take and course advice are chosen by the built-in rules and are labelled as such. Pasted course lists are read by pattern only. Screenshot reading asks you to paste text instead. |
 | Job postings (step 7) | The Real-world check shows skills but "Not built" for postings and "Not enough data" for pay. |
 | Resume classifier (step 8) | No resume categories in "Where your resume points". Occupation matches still appear. |
 | Embedder (step 9) | Occupation matches use TF-IDF instead, so they are less accurate but still work. |
@@ -288,7 +288,7 @@ npm run test:e2e                                     # clicks through the app in
 ## Privacy and data
 
 - Resume files are parsed on the computer running the backend and temporary files are deleted. The reviewed profile stays in your browser; you can download a JSON copy. Your saved plan lives in your browser's local storage and you can clear it from the landing page.
-- **What is sent to the model server.** Nothing, unless you connect a model (step 6): it is off by default. With one connected, the backend sends it: for the advisor's take, the trail facts (destination, pay, trails, costs, your stage and completed college years, your preference and any priorities you chose) and your skills list; for "Why this could fit", the facts for that card with your skills, goal and priorities; for course advice, the destination and the code and title of each course you did not tick as required (not credits, not your completed courses, not your skills); a pasted course list only when the built-in reader finds fewer than two courses in it; and any course screenshot you upload. With the class endpoint that means a server outside your computer, over plain HTTP. Resume files themselves are not sent. Leave `TEXT_MODEL_URL` empty, or point it at a model on your own computer, to keep everything local. Course lists and screenshots are never written to disk or logs by the backend.
+- **What is sent to the model server.** The backend sends the class model server: for the advisor's take, the trail facts (destination, pay, trails, costs, your stage and completed college years, your preference and any priorities you chose) and your skills list; for "Why this could fit", the facts for that card with your skills, goal and priorities; for course advice, the destination and the code and title of each course you did not tick as required (not credits, not your completed courses, not your skills); a pasted course list only when the built-in reader finds fewer than two courses in it; and any course screenshot you upload. With the class endpoint that means a server outside your computer, over plain HTTP. Resume files themselves are not sent. Point `TEXT_MODEL_URL` at a model on your own computer to keep everything local. Course lists and screenshots are never written to disk or logs by the backend.
 - The model API key belongs in `.env` only.
 - Raw downloads (`data/raw/`), built databases and indexes (`data/processed/`), trained models (`backend/models/`), `.venv`, `node_modules` and `.env` are git-ignored. Never commit them, secrets or real resumes.
 - Posting-derived files are CC BY-SA 4.0. O\*NET data is CC BY 4.0 and needs the attribution in [data/README.md](data/README.md). BLS data is public domain and is credited as the source. College prices are credited to the College Board.

@@ -4,8 +4,8 @@ Run from backend after setting TEXT_MODEL_URL, TEXT_MODEL_NAME and (if the serve
 TEXT_MODEL_API_KEY in .env:  python scripts/check_models.py
 The image is a small picture generated here; nothing personal is sent.
 
-With TEXT_MODEL_URL empty (the default) the model is off. That is a supported setup, not a
-failure, so the script says "model is off" and exits 0.
+The model is on by default (the class server). It is off only when the test suite's switch
+leaves TEXT_MODEL_URL empty; the script then says "model is off" and exits 0.
 """
 
 from __future__ import annotations
