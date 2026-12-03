@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { approveProfile } from "./api";
+import { ResumeImport } from "./CharacterBuilder";
 import type { Grade } from "../pathways/contract";
 import type { CharacterProfile } from "./model";
 import { COLLEGE_YEARS, GRADES, quickStartIssues, quickStartProfile, quickStartProgress, STAGE_CHOICES, type QuickDraft } from "./quickStartModel";
@@ -12,11 +13,12 @@ type Props = {
   draft: QuickDraft;
   onDraft: (draft: QuickDraft) => void;
   onDone: (result: QuickStartResult) => void;
+  onResumeImport: (profile: CharacterProfile) => void;
   onBack: () => void;
 };
 
 /** The front door: three questions, then straight to the destination screen. */
-export function QuickStart({ profile, draft, onDraft, onDone, onBack }: Props) {
+export function QuickStart({ profile, draft, onDraft, onDone, onResumeImport, onBack }: Props) {
   const [busy, setBusy] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
   const request = useRef<AbortController | null>(null);
@@ -48,8 +50,16 @@ export function QuickStart({ profile, draft, onDraft, onDone, onBack }: Props) {
   return <main id="main" className="quest-page pw-page pw-quick">
     <div className="quest-heading-row">
       <div><p className="kicker">Quick start · about a minute</p><h1 tabIndex={-1}>Three quick questions.</h1>
-        <p className="pw-lede">No résumé, no account. Your answers shape the careers you see first, and you can change them any time.</p></div>
+        <p className="pw-lede">No account needed. Answer three questions, or use a resume to bring in education, experience, and skills for you to review.</p></div>
     </div>
+    <section className="pw-panel pw-resume-upload" aria-labelledby="resume-upload-title">
+      <div className="pw-resume-upload-heading">
+        <div><p className="kicker">Optional shortcut</p><h2 id="resume-upload-title">Upload your resume.</h2></div>
+        <p>We’ll turn it into suggestions for you to review.</p>
+      </div>
+      <ResumeImport onImport={(imported) => onResumeImport(imported)} />
+    </section>
+    <div className="pw-or" aria-hidden="true"><span>or answer three questions</span></div>
     <form className="pw-panel pw-quick-form" onSubmit={(event) => { void submit(event); }} noValidate>
       <div className="pw-block">
         <label htmlFor="qs-name"><span className="pw-quick-number" aria-hidden="true">1</span> What should we call you?</label>

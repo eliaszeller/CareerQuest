@@ -67,7 +67,7 @@ test("manual student completes all categories, reviews, downloads, and edits", a
   expect(errors).toEqual([]);
 });
 
-test("real résumé extraction feeds the same reviewable character", async ({ page }, info) => {
+test("real resume extraction feeds the same reviewable character", async ({ page }, info) => {
   await start(page, true);
   await page.locator("#resume-file").setInputFiles({ name: "synthetic-resume.txt", mimeType: "text/plain", buffer: Buffer.from("Jordan Rivera\njordan@example.invalid\nEDUCATION\nCentral High School\nEXPERIENCE\nCommunity Garden Volunteer\nHelped organize a planting day.\nSKILLS\nExcel, Python\nPROJECTS\nRecycling tracker\n") });
   await expect(page.getByRole("button", { name: "Extract suggestions" })).toBeDisabled();

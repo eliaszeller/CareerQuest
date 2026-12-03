@@ -195,7 +195,7 @@
     },
     "stage:job-search": {
       "label": "{stage}",
-      "detail": "Ask people already in the job, and a career centre if you have one, when and where employers hire. Have your résumé reviewed first."
+      "detail": "Ask people already in the job, and a career centre if you have one, when and where employers hire. Have your resume reviewed first."
     }
   },
   "stage_timing": {

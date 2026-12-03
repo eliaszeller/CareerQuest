@@ -27,7 +27,7 @@ describe("character editor", () => {
     start(); fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(screen.getByRole("alert")).toHaveTextContent(/name and choose/i);
     basics(); fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(screen.getByRole("heading", { name: /more than a résumé/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /more than a resume/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     fireEvent.click(screen.getByRole("button", { name: /review my character/i }));
     expect(screen.getByText(/a name and starting point are enough/i)).toBeInTheDocument();
@@ -81,7 +81,7 @@ describe("character editor", () => {
     const imported = { ...emptyProfile(), name: "Imported Name", entries: [suggestion("Python"), suggestion("Excel")] };
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ profile: imported, warnings: [] }) })));
     start(true); basics();
-    fireEvent.change(screen.getByLabelText(/choose a résumé/i), { target: { files: [new File(["SKILLS\nPython"], "resume.txt")] } });
+    fireEvent.change(screen.getByLabelText(/choose a resume/i), { target: { files: [new File(["SKILLS\nPython"], "resume.txt")] } });
     fireEvent.click(screen.getByRole("checkbox", { name: /process this file/i }));
     fireEvent.click(screen.getByRole("button", { name: "Extract suggestions" }));
     await screen.findByText(/2 new suggestions added/i);
@@ -101,12 +101,12 @@ describe("character editor", () => {
 
   it("rejects unsupported files before making a request", () => {
     const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher); start(true);
-    fireEvent.change(screen.getByLabelText(/choose a résumé/i), { target: { files: [new File(["image"], "image.png")] } });
+    fireEvent.change(screen.getByLabelText(/choose a resume/i), { target: { files: [new File(["image"], "image.png")] } });
     expect(screen.getByRole("alert")).toHaveTextContent(/PDF, DOCX, or TXT/);
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it("shows optional career suggestions from the résumé", async () => {
+  it("shows optional career suggestions from the resume", async () => {
     const career_suggestions = {
       categories: [{ category: "HEALTHCARE", label: "Healthcare", confidence: 0.81, model_version: "v1" }, { category: "FITNESS", label: "Fitness", confidence: 0.1, model_version: "v1" }],
       occupations: [{ soc: "29-1141.00", title: "Registered Nurses", score: 0.4, reason: "similar_wording" }],
@@ -115,10 +115,10 @@ describe("character editor", () => {
     };
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ profile: emptyProfile(), warnings: [], career_suggestions }) })));
     start(true); basics();
-    fireEvent.change(screen.getByLabelText(/choose a résumé/i), { target: { files: [new File(["Nurse"], "resume.txt")] } });
+    fireEvent.change(screen.getByLabelText(/choose a resume/i), { target: { files: [new File(["Nurse"], "resume.txt")] } });
     fireEvent.click(screen.getByRole("checkbox", { name: /process this file/i }));
     fireEvent.click(screen.getByRole("button", { name: "Extract suggestions" }));
-    const panel = await screen.findByRole("region", { name: /where your résumé points/i });
+    const panel = await screen.findByRole("region", { name: /where your resume points/i });
     expect(within(panel).getByText("Healthcare")).toBeInTheDocument();
     expect(within(panel).getByText(/81% match; also Fitness/)).toBeInTheDocument();
     expect(within(panel).getByText("Registered Nurses")).toBeInTheDocument();
@@ -129,7 +129,7 @@ describe("character editor", () => {
     let resolve!: (value: unknown) => void;
     vi.stubGlobal("fetch", vi.fn(() => new Promise((done) => { resolve = done; })));
     start(true); basics();
-    fireEvent.change(screen.getByLabelText(/choose a résumé/i), { target: { files: [new File(["SKILLS"], "resume.txt")] } });
+    fireEvent.change(screen.getByLabelText(/choose a resume/i), { target: { files: [new File(["SKILLS"], "resume.txt")] } });
     fireEvent.click(screen.getByRole("checkbox", { name: /process this file/i }));
     fireEvent.click(screen.getByRole("button", { name: "Extract suggestions" }));
     fireEvent.click(screen.getByRole("button", { name: "Cancel", exact: true }));

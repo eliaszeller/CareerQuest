@@ -297,6 +297,6 @@ npm scripts; Vite proxy; docs linked. `export_pathways_contract.py --check` and 
 - Any real model: prompt-injection resistance, how often the bypasses above occur, vision reading, real latency.
 - Ranking and advice quality on real O*NET/BLS data; "doctor" finding nothing and Chemistry being "optional" for nurses may be
   fixture effects. BLS reader on real spreadsheets.
-- The "Real-world check" panel, résumé upload and character API (mocked), so "Skill match 40%" for an empty profile is a mock value.
+- The "Real-world check" panel, resume upload and character API (mocked), so "Skill match 40%" for an empty profile is a mock value.
 - pytest, vitest, `npm run build`, the Playwright specs, `setup_data.py` download, every README install command.
 - Real screen readers, Safari/Firefox, real touch devices, print output on paper, private-mode storage, a full localStorage quota.

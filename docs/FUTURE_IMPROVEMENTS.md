@@ -1,6 +1,6 @@
 # Future improvements
 
-Open items after the MVP (O*NET, LinkedIn postings, résumé screener, explanations and the
+Open items after the MVP (O*NET, LinkedIn postings, resume screener, explanations and the
 fine-tuned embedder). They are roughly in priority order.
 
 ## Setup still to do on a dev machine
@@ -34,7 +34,7 @@ fine-tuned embedder). They are roughly in priority order.
   category points to sensible occupations, especially for trades, healthcare and
   high-school users.
 - **Use the fine-tuned embedder in more places.** Today it only ranks occupations for
-  résumé suggestions. Role search on the Quest and Paths screens still uses title
+  resume suggestions. Role search on the Quest and Paths screens still uses title
   matching, and posting search still uses TF-IDF. Both could use the embedder.
 - **Show the posting date range** (2023 to 2024) next to pay figures, so users know the
   data is a snapshot.
@@ -50,25 +50,25 @@ fine-tuned embedder). They are roughly in priority order.
   real accuracy figure for the write-up.
 - **Evaluate the embedder on independent labels.** Its Recall@5 of 0.82 (versus 0.49 for
   the base model and 0.44 for TF-IDF) is measured against our own title mapping. A small
-  hand-labelled set of résumés or postings would show how well that holds up.
+  hand-labelled set of resumes or postings would show how well that holds up.
 - **LoRA skill extractor (optional stretch).** `notebooks/lora_skill_extractor.ipynb` is
   ready to run (about 15 minutes on an A100). Its labels come from our O*NET dictionary
   matcher, so for a meaningful score, hand-check about 200 postings first. It is not wired
   into the app.
 - **Confirm the Resume Dataset license.** It is used with credit for the class project
   only and is not redistributed. If the license forbids reuse, retrain the classifier on a
-  permissively licensed résumé set.
-- **Résumé classifier bias.** The 24 categories lean toward office and tech roles, so
+  permissively licensed resume set.
+- **Resume classifier bias.** The 24 categories lean toward office and tech roles, so
   suggestions stay optional and the user must confirm them.
 
 ## Engineering
 
 - **Run and extend the Playwright tests.** The new screens (Real-world check, Why this
   could fit, Sources, roadmap gaps) have unit tests but no browser test yet. Add one
-  end-to-end scenario: résumé, then quest, then paths with the market panel, then roadmap.
+  end-to-end scenario: resume, then quest, then paths with the market panel, then roadmap.
 - **CI.** `.github/workflows/ci.yml` runs the backend and frontend unit tests. Tests that
   need scikit-learn are skipped unless the `career` extra is installed, which CI does.
-- **First-run time with the embedder.** The first résumé upload after training a new
+- **First-run time with the embedder.** The first resume upload after training a new
   model takes about a minute on a laptop CPU while occupation vectors are cached in
   `backend/models/embedder/occupation_vectors.npz`. Later uploads are fast.
 - **Licensing of derived files.** Anything built from the LinkedIn postings (careers.db

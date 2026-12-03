@@ -15,7 +15,7 @@ export function guideLines(path: RoutePath, { name, destination }: GuideContext)
     ];
     case "/build": case "/resume": return [
       `This is your character sheet${hello}. Every skill you add helps me rank careers that fit you.`,
-      "Got a résumé? Upload it and I’ll pull out what I can. Nothing counts until you approve it.",
+      "Got a resume? Upload it and I’ll pull out what I can. Nothing counts until you approve it.",
     ];
     case "/character": return [
       `Looking sharp${hello}. Your character is confirmed.`,

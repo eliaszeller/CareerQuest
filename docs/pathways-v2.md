@@ -104,7 +104,7 @@ plan.
 
 **Quick start is the front door.** Three questions (name, stage and year, a few interests
 or subjects in their own words) and they are on the Destination screen. The full character
-builder and résumé upload stay, as "add more later". The free-text answer is appended to
+builder and resume upload stay, as "add more later". The free-text answer is appended to
 the profile text used for ranking. There is no separate intake step and no chips.
 
 **Trail map, restructured.** Top to bottom: a smaller hill with the legend as its caption;

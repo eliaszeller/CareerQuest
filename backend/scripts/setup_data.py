@@ -71,7 +71,7 @@ def main() -> int:
         print(BLS_STEPS.format(csv=args.bls))
     print()
     print("Core data is ready. Start the backend and open the app.")
-    print("Optional extras (see README): job postings, the résumé classifier, the embedder.")
+    print("Optional extras (see README): job postings, the resume classifier, the embedder.")
     print("To check the model connection: python scripts/check_models.py")
     return 0
 

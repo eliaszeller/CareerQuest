@@ -2,7 +2,7 @@
 
 **Build your character. Explore your future. Plan your next move.**
 
-CareerQuest is a gamified career exploration app for people in high school, college, graduate or professional school, and the workforce. It aims to give you what a good school advisor would: which jobs suit you, the realistic routes to one of them with time and cost, and what to take next semester. You build a character from a résumé or by hand, pick a destination, compare the trails that lead to it, bring your class options each term, and leave with a plan to take to your advisor.
+CareerQuest is a gamified career exploration app for people in high school, college, graduate or professional school, and the workforce. It aims to give you what a good school advisor would: which jobs suit you, the realistic routes to one of them with time and cost, and what to take next semester. You build a character from a resume or by hand, pick a destination, compare the trails that lead to it, bring your class options each term, and leave with a plan to take to your advisor.
 
 Numbers come from data: O\*NET, the Bureau of Labor Statistics and published college prices. Every sentence of advice is assembled by the backend from that data. A language model, when one is connected, only chooses among those sentences, gives each course a verdict and reads course lists: it never supplies a number, a degree requirement, a school rule or wording of its own. The model is off by default and every feature works without it.
 
@@ -10,7 +10,7 @@ Numbers come from data: O\*NET, the Bureau of Labor Statistics and published col
 
 What works today:
 
-- **Character builder:** manual entry or PDF/DOCX/TXT résumé upload. Every extracted item can be edited, removed and approved. Résumé text is never stored.
+- **Character builder:** manual entry or PDF/DOCX/TXT resume upload. Every extracted item can be edited, removed and approved. Resume text is never stored.
 - **Career survey:** 34 statements scored across 11 broad career fields (Technology, Engineering, Science and Arts were added), which feed the destination ranking. Answers that point nowhere get "we cannot tell yet", not a ranked list.
 - **Destination:** search for a job, browse 11 fields, or let your profile and survey rank careers. Search matches whole words in job titles and alternate titles ("RN" finds Registered Nurses, never Electricians). Each card shows entry education and the reasons it ranked, and pay and outlook once the BLS file is added (see the next list). A job you searched for that needs more schooling than the limit you set is still shown, marked. With nothing to go on, it shows a general list and says so.
 - **Trail map:** up to three trails to the chosen career (green, blue, black) with stages, years until the first paid work in the field (and until full pay where a residency or apprenticeship comes first), and tuition and living costs under four "where you study" options. A rating means pace and competitiveness only. The names, the "what is left" line, the workload and the comparisons between trails are computed from the numbers, so they stay true when you have college years behind you. 36 occupations have hand-written routes or licence steps (14 written out, such as nurses, electricians, teachers, lawyers and physicians; 18 specialties that share the physician or teacher route; 4 with licence steps added to the typical route). The rest are labelled as typical routes. The API also prices a trail for living at home and at your own school's tuition (`living`, `custom_tuition`).
@@ -26,7 +26,7 @@ Data and model setup:
 - **Pay and outlook:** the BLS CSV is included. Run `python scripts/setup_data.py` to load it alongside O*NET into the local database. The December 1 local setup loaded 1,016 occupations and 982 pay/outlook records.
 - **A model.** It is off by default (`TEXT_MODEL_URL` is empty). Everything works without one except reading screenshots, which asks you to paste the list instead. Step 6 turns it on.
 
-Optional extras, not needed for the core app: LinkedIn job postings (the "Real-world check" panel), the résumé classifier and the fine-tuned embedder.
+Optional extras, not needed for the core app: LinkedIn job postings (the "Real-world check" panel), the resume classifier and the fine-tuned embedder.
 
 Still illustrative: the simulation. Costs beyond a bachelor's degree are wide planning ranges, shown as estimates. See [Future improvements](#future-improvements). The plan for the next round of work is in [docs/pathways-v2.md](docs/pathways-v2.md), and the test report behind it in [docs/testing/stress-test-1.md](docs/testing/stress-test-1.md).
 
@@ -41,7 +41,7 @@ Do these in order. Steps 1 to 5 give you the working app. Step 6 connects a mode
 5. Start the backend and the frontend, and open the app.
 6. Optional: connect a model and check the connection.
 7. Optional: add the LinkedIn job postings.
-8. Optional: train the résumé classifier.
+8. Optional: train the resume classifier.
 9. Optional: download the fine-tuned embedder.
 
 **Where to run things.** Every code block below starts from the repo root (the `CareerQuest` folder you cloned) and begins with the `cd` it needs. Python commands need the backend's virtual environment active in that terminal: after `cd backend`, run `source .venv/Scripts/activate` (macOS/Linux: `source .venv/bin/activate`).
@@ -176,7 +176,7 @@ To run a model on your own computer instead, install [Ollama](https://ollama.com
 
 ### Optional extras
 
-These add posted pay and example postings to the "Real-world check" panel, and résumé suggestions. The core flow does not need them. **Rebuilding `careers.db` (step 4, including after adding the BLS file) removes the posting tables, so run step 7 again afterwards.**
+These add posted pay and example postings to the "Real-world check" panel, and resume suggestions. The core flow does not need them. **Rebuilding `careers.db` (step 4, including after adding the BLS file) removes the posting tables, so run step 7 again afterwards.**
 
 ### 7. LinkedIn job postings (optional)
 
@@ -189,7 +189,7 @@ python scripts/build_posting_index.py
 
 This maps about 85% of postings to O\*NET occupations and takes a few minutes.
 
-### 8. Résumé classifier (optional)
+### 8. Resume classifier (optional)
 
 Open the Kaggle notebook [Text-based Resume Filtering Tool](https://www.kaggle.com/code/hasanz9/text-based-resume-filtering-tool), download its "resume-dataset" input, and copy `Resume/Resume.csv` to `data/raw/resumes/Resume.csv` (in the repo root). Then:
 
@@ -216,7 +216,7 @@ python scripts/eval_retrieval.py --model models/embedder    # optional; needs st
 
 You can also download the zip from the repo's Releases page. Unzip it, rename the `careerquest-embedder` folder to `embedder`, and move it into `backend/models/`. Check that `backend/models/embedder/config.json` exists, since a common mistake is ending up with one folder too many.
 
-Restart the backend. The first résumé upload afterwards takes about a minute while occupation vectors are cached. Without the embedder, résumé suggestions fall back to TF-IDF.
+Restart the backend. The first resume upload afterwards takes about a minute while occupation vectors are cached. Without the embedder, resume suggestions fall back to TF-IDF.
 
 **License:** the model is fine-tuned from `BAAI/bge-small-en-v1.5` (MIT) on pairs derived from the LinkedIn Job Postings dataset (arshkon, CC BY-SA 4.0) and O\*NET 31.0 (CC BY 4.0). Share it only under CC BY-SA 4.0, with credit to those sources.
 
@@ -228,7 +228,7 @@ A 10-minute walkthrough once setup is done:
 
 1. **Start both servers** (step 5) and open http://127.0.0.1:5173.
 2. **Take the survey (optional).** Answer the 30 statements. Your top career fields feed the destination ranking.
-3. **Character.** Build your character by hand, or upload `backend/tests/fixtures/sample-resume.txt` (a made-up data-analytics student) or your own résumé. Review and edit each extracted item, then approve.
+3. **Character.** Build your character by hand, or upload `backend/tests/fixtures/sample-resume.txt` (a made-up data-analytics student) or your own resume. Review and edit each extracted item, then approve.
 4. **Destination.** Say whether you know the job, have a rough idea, or have no idea yet. That only changes what the screen leads with: the search box, the field chips, or a prompt to take the survey. Optionally add a target salary and the most schooling you are willing to do.
    - **Expect:** ranked career cards with entry education and the reasons each ranked, plus pay and outlook if the BLS file has been added. With no profile, survey, search or field, you get a general list that is labelled as one.
 5. **Trail map.** Pick a career to see its trails. Try "Registered Nurses", "Electricians" or "Lawyers" to see hand-written routes with exams, licences and application steps, and any other job to see a typical route.
@@ -249,9 +249,9 @@ Your plan is saved in your browser, so the landing page offers to start the next
 | BLS file (step 4) | Trails still work, using O\*NET job zones for entry education. Cards show no pay or outlook, there is no pay ladder or salary check, and the general list says pay isn't built. |
 | Model (step 6; off by default) | The advisor's take and course advice are chosen by the built-in rules and are labelled as such. Pasted course lists are read by pattern only. Screenshot reading asks you to paste text instead. |
 | Job postings (step 7) | The Real-world check shows skills but "Not built" for postings and "Not enough data" for pay. |
-| Résumé classifier (step 8) | No résumé categories in "Where your résumé points". Occupation matches still appear. |
+| Resume classifier (step 8) | No resume categories in "Where your resume points". Occupation matches still appear. |
 | Embedder (step 9) | Occupation matches use TF-IDF instead, so they are less accurate but still work. |
-| Backend not running | Résumé upload fails, and the data panels cannot load. Check that terminal 1 is still running. |
+| Backend not running | Resume upload fails, and the data panels cannot load. Check that terminal 1 is still running. |
 
 ## Test
 
@@ -289,10 +289,10 @@ npm run test:e2e                                     # clicks through the app in
 
 ## Privacy and data
 
-- Résumé files are parsed on the computer running the backend and temporary files are deleted. The reviewed profile stays in your browser; you can download a JSON copy. Your saved plan lives in your browser's local storage and you can clear it from the landing page.
-- **What is sent to the model server.** Nothing, unless you connect a model (step 6): it is off by default. With one connected, the backend sends it: for the advisor's take, the trail facts (destination, pay, trails, costs, your stage and completed college years, your preference and any priorities you chose) and your skills list; for "Why this could fit", the facts for that card with your skills, goal and priorities; for course advice, the destination and the code and title of each course you did not tick as required (not credits, not your completed courses, not your skills); a pasted course list only when the built-in reader finds fewer than two courses in it; and any course screenshot you upload. With the class endpoint that means a server outside your computer, over plain HTTP. Résumé files themselves are not sent. Leave `TEXT_MODEL_URL` empty, or point it at a model on your own computer, to keep everything local. Course lists and screenshots are never written to disk or logs by the backend.
+- Resume files are parsed on the computer running the backend and temporary files are deleted. The reviewed profile stays in your browser; you can download a JSON copy. Your saved plan lives in your browser's local storage and you can clear it from the landing page.
+- **What is sent to the model server.** Nothing, unless you connect a model (step 6): it is off by default. With one connected, the backend sends it: for the advisor's take, the trail facts (destination, pay, trails, costs, your stage and completed college years, your preference and any priorities you chose) and your skills list; for "Why this could fit", the facts for that card with your skills, goal and priorities; for course advice, the destination and the code and title of each course you did not tick as required (not credits, not your completed courses, not your skills); a pasted course list only when the built-in reader finds fewer than two courses in it; and any course screenshot you upload. With the class endpoint that means a server outside your computer, over plain HTTP. Resume files themselves are not sent. Leave `TEXT_MODEL_URL` empty, or point it at a model on your own computer, to keep everything local. Course lists and screenshots are never written to disk or logs by the backend.
 - The model API key belongs in `.env` only.
-- Raw downloads (`data/raw/`), built databases and indexes (`data/processed/`), trained models (`backend/models/`), `.venv`, `node_modules` and `.env` are git-ignored. Never commit them, secrets or real résumés.
+- Raw downloads (`data/raw/`), built databases and indexes (`data/processed/`), trained models (`backend/models/`), `.venv`, `node_modules` and `.env` are git-ignored. Never commit them, secrets or real resumes.
 - Posting-derived files are CC BY-SA 4.0. O\*NET data is CC BY 4.0 and needs the attribution in [data/README.md](data/README.md). BLS data is public domain and is credited as the source. College prices are credited to the College Board.
 
 More detail: [data/README.md](data/README.md) (sources, licenses, rebuild steps), [docs/career-data.md](docs/career-data.md) (routes and how the data is used), [docs/pathways-design.md](docs/pathways-design.md) (the destination, trail and check-in design and API contract), [docs/pathways-v2.md](docs/pathways-v2.md) (the v2 plan: Part 1, the fixes, is built in the backend; Part 2 is not), [docs/architecture.md](docs/architecture.md), [docs/career-survey-mvp.md](docs/career-survey-mvp.md) and [docs/character-builder-mvp.md](docs/character-builder-mvp.md).
@@ -307,10 +307,10 @@ The main open items are below. Details and the reasons for each are in [docs/FUT
 - **Refresh the data yearly:** rerun `scripts/build_bls.py` on each BLS release and update the College Board prices in `education_costs.v1.json`.
 - **Simulation:** still illustrative.
 - **Survey mapping review:** check that the 7 survey categories in `backend/app/careers/families.py` point to sensible O\*NET occupations.
-- **Wider use of the fine-tuned embedder:** it ranks résumé suggestions today. Use it for role search and posting search too.
+- **Wider use of the fine-tuned embedder:** it ranks resume suggestions today. Use it for role search and posting search too.
 - **Validation:** hand-label about 200 postings to measure title-mapping precision and to check the embedder against independent labels.
 - **Optional LoRA skill extractor:** `notebooks/lora_skill_extractor.ipynb` is ready to run but not wired into the app.
-- **Browser tests:** add a Playwright scenario covering résumé upload, then destination, trails, check-in and roadmap.
+- **Browser tests:** add a Playwright scenario covering resume upload, then destination, trails, check-in and roadmap.
 - **Licensing:** confirm the Resume Dataset license. Keep posting-derived files under CC BY-SA 4.0.
 
 ## Local validation and submission checklist

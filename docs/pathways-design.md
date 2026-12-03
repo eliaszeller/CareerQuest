@@ -79,7 +79,7 @@ knowledge, tools) and what the chosen trail implies about load.
 | Postings pay and tools | LinkedIn postings | unchanged and now optional |
 
 **One-command setup.** `python scripts/setup_data.py` downloads O\*NET, loads the committed
-BLS CSV and builds `careers.db`. Postings, the résumé classifier and the embedder become
+BLS CSV and builds `careers.db`. Postings, the resume classifier and the embedder become
 optional extras in the README. No Kaggle account is needed for the core app.
 
 BLS codes are six digits (`15-2051`); every API field named `soc` is the O\*NET form
@@ -204,7 +204,7 @@ POST /courses/advise
 profile text; the top survey categories otherwise. Score mixes profile similarity, survey
 score and query match. Within a field, order by median pay × openings, not alphabetically.
 Drop anything above `max_education`. With a target salary, demote "beyond" but keep it.
-Reasons are in words ("Matches your résumé", "Your survey leans Healthcare", "Median pay
+Reasons are in words ("Matches your resume", "Your survey leans Healthcare", "Median pay
 meets your $80K target"). With no signals at all: occupations needing a bachelor's or less,
 median pay above the all-occupation median, most openings first, `generic: true`, and a note
 that this is a general list until they add a profile or take the survey.

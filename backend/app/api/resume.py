@@ -25,5 +25,5 @@ async def extract_resume(
         filename=filename,
         character_count=len(text),
         draft=build_fallback_draft(text),
-        message="Your résumé was processed for this request and the temporary file was deleted.",
+        message="Your resume was processed for this request and the temporary file was deleted.",
     )

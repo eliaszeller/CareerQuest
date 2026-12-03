@@ -41,16 +41,16 @@ const SOURCES = [
     by: "Nivetha Thangaraj, Hasan Zafar and Arian Riyahivafa, on Kaggle",
     url: "https://www.kaggle.com/code/hasanz9/text-based-resume-filtering-tool",
     license: "Apache 2.0", licenseUrl: "https://www.apache.org/licenses/LICENSE-2.0",
-    use: "The TF-IDF résumé matching approach, adapted for the résumé category model and occupation matching.",
-    credit: "Résumé matching adapted from “Text-based Resume Filtering Tool” by Nivetha Thangaraj, Hasan Zafar and Arian Riyahivafa, under the Apache License 2.0.",
+    use: "The TF-IDF resume matching approach, adapted for the resume category model and occupation matching.",
+    credit: "Resume matching adapted from “Text-based Resume Filtering Tool” by Nivetha Thangaraj, Hasan Zafar and Arian Riyahivafa, under the Apache License 2.0.",
   },
   {
-    name: "Resume Dataset (2,484 résumés, 24 categories)",
+    name: "Resume Dataset (2,484 resumes, 24 categories)",
     by: "Public Kaggle dataset used by the notebook above",
     url: "https://www.kaggle.com/code/hasanz9/text-based-resume-filtering-tool",
     license: "License not stated", licenseUrl: "",
-    use: "Training the résumé category model for this class project. The data and trained model are not redistributed.",
-    credit: "Résumé categories learned from the public Kaggle Resume Dataset, credited to its Kaggle publisher.",
+    use: "Training the resume category model for this class project. The data and trained model are not redistributed.",
+    credit: "Resume categories learned from the public Kaggle Resume Dataset, credited to its Kaggle publisher.",
   },
 ];
 
@@ -58,7 +58,7 @@ export function Sources({ onBack }: { onBack: () => void }) {
   return <main id="main" className="cq-sources">
     <button className="back-button" type="button" onClick={onBack}>← Back</button>
     <h1>Data sources and credits</h1>
-    <p>CareerQuest grounds its career facts in the public data below. Explanations and answers are built from those facts only, either by a language model or by a standard template, and each one says which. Each point links to the facts it uses. When the class model server is used, the app tells you what is sent before the first request. Your résumé text is never stored.</p>
+    <p>CareerQuest grounds its career facts in the public data below. Explanations and answers are built from those facts only, either by a language model or by a standard template, and each one says which. Each point links to the facts it uses. When the class model server is used, the app tells you what is sent before the first request. Your resume text is never stored.</p>
     {SOURCES.map((source) => <section key={source.name} aria-labelledby={`src-${source.name}`}>
       <h2 id={`src-${source.name}`}><a href={source.url} target="_blank" rel="noreferrer">{source.name}</a></h2>
       <p className="cq-sources-meta">{source.by} · {source.licenseUrl ? <a href={source.licenseUrl} target="_blank" rel="noreferrer">{source.license}</a> : source.license}</p>

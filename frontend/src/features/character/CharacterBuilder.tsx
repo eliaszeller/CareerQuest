@@ -14,7 +14,7 @@ type Props = {
   onBack: () => void; onApprove: (profile: CharacterProfile) => void; onReset: () => void;
 };
 
-function ResumeImport({ onImport }: { onImport: (profile: CharacterProfile, warnings: string[], suggestions: CareerSuggestions | null) => void }) {
+export function ResumeImport({ onImport }: { onImport: (profile: CharacterProfile, warnings: string[], suggestions: CareerSuggestions | null) => void }) {
   const [file, setFile] = useState<File | null>(null);
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -42,10 +42,10 @@ function ResumeImport({ onImport }: { onImport: (profile: CharacterProfile, warn
     } finally { if (!request.signal.aborted) setBusy(false); }
   };
   return <div className="cq-import">
-    <p>A résumé is a shortcut, never a requirement. Imported details will be suggestions until you confirm them.</p>
+    <p>A resume is a shortcut, never a requirement. Imported details will be suggestions until you confirm them.</p>
     <div className="cq-drop" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); choose(event.dataTransfer.files[0]); }}>
       <span className="cq-upload-icon" aria-hidden="true">↥</span>
-      <label htmlFor="resume-file">{file ? file.name : "Choose a résumé or drop it here"}</label>
+      <label htmlFor="resume-file">{file ? file.name : "Choose a resume or drop it here"}</label>
       <input ref={input} id="resume-file" type="file" accept=".pdf,.docx,.txt" disabled={busy} onChange={(event) => choose(event.target.files?.[0])} aria-describedby="file-help" />
       <small id="file-help">PDF, DOCX, or TXT · up to 5 MB · text-based PDFs only</small>
     </div>
@@ -53,7 +53,7 @@ function ResumeImport({ onImport }: { onImport: (profile: CharacterProfile, warn
       <span>Process this file on the local CareerQuest server. No AI service receives it; the temporary file is deleted after processing.</span></label>
     {error && <p className="cq-error" role="alert">{error}</p>}
     <div className="cq-inline-actions">
-      <button className="primary-button" type="button" disabled={!file || !consent || busy} onClick={upload}>{busy ? "Reading your résumé…" : "Extract suggestions"}</button>
+      <button className="primary-button" type="button" disabled={!file || !consent || busy} onClick={upload}>{busy ? "Reading your resume…" : "Extract suggestions"}</button>
       {busy && <button className="text-button" type="button" onClick={() => { controller.current?.abort(); setBusy(false); }}>Cancel</button>}
     </div>
     {busy && <p role="status">Looking for recognizable sections. You can cancel and continue manually.</p>}
@@ -77,7 +77,7 @@ function EntryForm({ category, entry, onSave, onCancel }: { category: Category; 
     <label htmlFor={`${formId}-details`}>Details <span>(optional)</span></label>
     <textarea id={`${formId}-details`} maxLength={2000} rows={4} value={details} placeholder="What did you do or learn? What would you like to explore?" onChange={(event) => setDetails(event.target.value)} />
     <small className="cq-counter">{details.length}/2,000</small>
-    {entry?.evidence && <details className="cq-evidence"><summary>Original résumé excerpt</summary><p>{entry.evidence}</p></details>}
+    {entry?.evidence && <details className="cq-evidence"><summary>Original resume excerpt</summary><p>{entry.evidence}</p></details>}
     <div className="cq-inline-actions"><button type="submit" className="primary-button" disabled={!title.trim()}>{entry?.source === "resume" ? "Save & confirm" : "Save entry"}</button><button type="button" className="text-button" onClick={onCancel}>Cancel edit</button></div>
   </form>;
 }
@@ -98,7 +98,7 @@ export function EntrySection({ category, entries, onSave, onRemove, limitReached
       {editing === entry.id ? <EntryForm category={category} entry={entry} onSave={(updated) => { onSave(updated); edit(null); }} onCancel={() => edit(null)} /> : <>
         <div className="cq-entry-top"><h3>{entry.title}</h3><span className={`cq-badge ${entry.status}`}>{entry.status === "suggested" ? "Needs review" : entry.source === "resume" ? "Reviewed" : "Added by you"}</span></div>
         {entry.details && <p className="cq-entry-details">{entry.details}</p>}
-        {entry.evidence && <details className="cq-evidence"><summary>Résumé source</summary><p>{entry.evidence}</p></details>}
+        {entry.evidence && <details className="cq-evidence"><summary>Resume source</summary><p>{entry.evidence}</p></details>}
         <div className="cq-entry-actions">
           {entry.status === "suggested" && <button type="button" disabled={!!editing} onClick={() => onSave({ ...entry, status: "confirmed" })} aria-label={`Confirm ${entry.title}`}>✓ Confirm</button>}
           <button type="button" disabled={!!editing} onClick={() => edit(entry.id)} aria-label={`Edit ${entry.title}`}>Edit</button>
@@ -113,11 +113,11 @@ export function EntrySection({ category, entries, onSave, onRemove, limitReached
 function CareerSuggestionsPanel({ suggestions }: { suggestions: CareerSuggestions }) {
   const [top, ...others] = suggestions.categories;
   return <section className="cq-career-suggestions" aria-labelledby="cq-career-suggestions-title">
-    <h3 id="cq-career-suggestions-title">Where your résumé points</h3>
+    <h3 id="cq-career-suggestions-title">Where your resume points</h3>
     {top && <p className="cq-career-guess">Looks like: <strong>{top.label}</strong> <span>({Math.round(top.confidence * 100)}% match{others.length ? `; also ${others.map((item) => item.label).join(", ")}` : ""})</span></p>}
     {suggestions.occupations.length > 0 && <>
       <p className="cq-career-sub">Occupations to explore</p>
-      <ul>{suggestions.occupations.map((item) => <li key={item.soc}>{item.title} <small>{item.reason === "resume_category" ? "from your résumé category" : "similar wording"}</small></li>)}</ul>
+      <ul>{suggestions.occupations.map((item) => <li key={item.soc}>{item.title} <small>{item.reason === "resume_category" ? "from your resume category" : "similar wording"}</small></li>)}</ul>
     </>}
     <p className="cq-career-note">{suggestions.note}</p>
     {suggestions.source && <p className="cq-career-source">{suggestions.source.attribution}</p>}
@@ -169,14 +169,14 @@ export function CharacterBuilder({ profile, step, resumeFirst, onChange, onStep,
     <div className="cq-layout">
       <aside className="cq-sidebar">
         <p className="kicker">Character creation</p><h2>A little about you.<br /><em>A world to explore.</em></h2>
-        <p>You don’t need a perfect résumé—or a plan. Start with what makes you, you.</p>
+        <p>You don’t need a perfect resume—or a plan. Start with what makes you, you.</p>
         <ol className="cq-steps" aria-label="Character building steps">{steps.map((label, index) => <li key={label}><button type="button" disabled={busy || !!editing.length} aria-current={step === index ? "step" : undefined} className={step === index ? "active" : ""} onClick={() => go(index)}><span>{String(index + 1).padStart(2, "0")}</span><strong>{label}</strong>{index < step && <i aria-hidden="true">✓</i>}</button></li>)}</ol>
         <div className="cq-passport"><div className="cq-passport-top"><span>YOUR PATHFINDER</span><span aria-hidden="true">✦</span></div><div className="cq-monogram" aria-hidden="true">{profile.name.trim().slice(0, 1).toUpperCase() || "?"}</div><h3>{profile.name.trim() || "Your story starts here"}</h3><p>{profile.life_stage ? stages[profile.life_stage] : "Every starting point belongs"}</p><div className="cq-passport-stats"><span><b>{profile.entries.length}</b> story pieces</span><span><b>{touched}</b> areas explored</span></div><small>This is a snapshot, not a score.</small></div>
         <p className="cq-privacy-note">Your draft is kept in this browser tab, so a refresh won’t lose it. Closing the tab clears it. Nothing here replaces the character you’re already using until you confirm it.</p>
       </aside>
       <div className="cq-workspace">
-        <div className="cq-heading"><p className="kicker">Step {step + 1} of 4 <span>· {step === 0 ? "Start anywhere" : step === 3 ? "You’re in control" : "All sections optional"}</span></p><h1 ref={heading} tabIndex={-1}>{["Meet your next chapter.", "More than a résumé.", "Follow your curiosity.", "Make it yours."][step]}</h1><p>{[
-          "Choose a name and your starting point. Add a résumé if you have one, or build your story as you go.",
+        <div className="cq-heading"><p className="kicker">Step {step + 1} of 4 <span>· {step === 0 ? "Start anywhere" : step === 3 ? "You’re in control" : "All sections optional"}</span></p><h1 ref={heading} tabIndex={-1}>{["Meet your next chapter.", "More than a resume.", "Follow your curiosity.", "Make it yours."][step]}</h1><p>{[
+          "Choose a name and your starting point. Add a resume if you have one, or build your story as you go.",
           "School, work, helping others, and things you’ve made. Every kind of experience has a place here.",
           "What do you enjoy? What have you practiced? You can be curious about something without being good at it yet.",
           "Check your details and review every imported suggestion. Nothing becomes your character until you confirm it.",
@@ -190,7 +190,7 @@ export function CharacterBuilder({ profile, step, resumeFirst, onChange, onStep,
             <fieldset><legend>Where are you right now? <span>Required</span></legend><div className="cq-stage-grid">{Object.entries(stages).map(([value, label]) => <label key={value}><input type="radio" name="life-stage" value={value} checked={profile.life_stage === value} onChange={() => change({ ...profile, life_stage: value as CharacterProfile["life_stage"] })} /><span>{label}</span></label>)}</div></fieldset>
             <label htmlFor="cq-goal">What would you like to figure out? <span>Optional</span></label><textarea id="cq-goal" rows={3} maxLength={500} value={profile.goal} placeholder="e.g. I want to explore careers where I can help people and be creative." onChange={(event) => change({ ...profile, goal: event.target.value })} /><small className="cq-counter">{profile.goal.length}/500</small>
           </section>
-          <section className="cq-section cq-import-section"><button type="button" className="cq-import-toggle" aria-expanded={showImport} aria-controls="cq-import-panel" onClick={() => setShowImport(!showImport)}><span><strong>Have a résumé? Get a head start.</strong><small>Optional · adds suggestions without replacing your entries</small></span><b aria-hidden="true">{showImport ? "−" : "+"}</b></button>
+          <section className="cq-section cq-import-section"><button type="button" className="cq-import-toggle" aria-expanded={showImport} aria-controls="cq-import-panel" onClick={() => setShowImport(!showImport)}><span><strong>Have a resume? Get a head start.</strong><small>Optional · adds suggestions without replacing your entries</small></span><b aria-hidden="true">{showImport ? "−" : "+"}</b></button>
             {showImport && <div id="cq-import-panel"><ResumeImport onImport={(imported, messages, suggestions) => { const merged = mergeResume(latest.current, imported); change(merged.profile); setWarnings(messages); setCareerSuggestions(suggestions); setNotice(`${merged.added} new suggestions added. Review them in Your story and What sparks you.${merged.omitted ? ` ${merged.omitted} items did not fit the 200-entry limit.` : ""}`); }} />{warnings.length > 0 && <ul className="cq-import-warnings">{warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>}{careerSuggestions && <CareerSuggestionsPanel suggestions={careerSuggestions} />}</div>}
           </section>
         </>}
@@ -204,7 +204,7 @@ export function CharacterBuilder({ profile, step, resumeFirst, onChange, onStep,
         </fieldset>
         <div className="cq-navigation"><button className="text-button" type="button" disabled={busy || !!editing.length} onClick={() => step === 0 ? onBack() : go(step - 1)}>{step === 0 ? "← Back" : "← Previous step"}</button>{step < 3 ? <button className="primary-button" type="button" disabled={busy || !!editing.length} onClick={() => go(step + 1)}>{step === 2 ? "Review my character" : "Continue"} <span aria-hidden="true">→</span></button> : <button className="primary-button" type="button" disabled={busy || !!editing.length || !acknowledged || pending > 0} onClick={approve}>{busy ? "Confirming…" : "Confirm my character →"}</button>}</div>
         {busy && <p role="status">Validating your confirmed profile…</p>}
-        <div className="cq-reset"><button type="button" disabled={busy || !!editing.length} onClick={() => setResetting(!resetting)}>Clear this draft</button>{resetting && <div role="group" aria-label="Confirm clearing draft"><p>This removes all entries and résumé suggestions from this page. It cannot be undone.</p><button type="button" className="text-button" onClick={() => setResetting(false)}>Keep my draft</button><button type="button" className="cq-danger" onClick={() => { setResetting(false); setRemoved(null); setNotice(""); setWarnings([]); onReset(); }}>Yes, clear everything</button></div>}</div>
+        <div className="cq-reset"><button type="button" disabled={busy || !!editing.length} onClick={() => setResetting(!resetting)}>Clear this draft</button>{resetting && <div role="group" aria-label="Confirm clearing draft"><p>This removes all entries and resume suggestions from this page. It cannot be undone.</p><button type="button" className="text-button" onClick={() => setResetting(false)}>Keep my draft</button><button type="button" className="cq-danger" onClick={() => { setResetting(false); setRemoved(null); setNotice(""); setWarnings([]); onReset(); }}>Yes, clear everything</button></div>}</div>
       </div>
     </div>
   </main>;

@@ -1,2 +1,2 @@
-"""Secure résumé extraction utilities."""
+"""Secure resume extraction utilities."""
 

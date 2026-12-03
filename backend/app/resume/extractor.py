@@ -19,7 +19,7 @@ MAX_PDF_PAGES = 40
 
 
 class ResumeError(ValueError):
-    """A safe, user-displayable résumé processing error."""
+    """A safe, user-displayable resume processing error."""
 
 
 def _detect_type(data: bytes, extension: str) -> str:
@@ -52,14 +52,14 @@ def _extract_pdf(path: Path) -> str:
             if document.needs_pass:
                 raise ResumeError("Save an unencrypted PDF or enter details manually.")
             if len(document) > MAX_PDF_PAGES:
-                raise ResumeError("Use a résumé with 40 pages or fewer.")
+                raise ResumeError("Use a resume with 40 pages or fewer.")
             pages = []
             length = 0
             for page in document:
                 text = page.get_text("text", sort=True)
                 length += len(text)
                 if length > MAX_TEXT_CHARACTERS:
-                    raise ResumeError("This document contains too much text. Use a shorter résumé.")
+                    raise ResumeError("This document contains too much text. Use a shorter resume.")
                 pages.append(text)
             return "\n".join(pages)
     except ResumeError:
@@ -115,7 +115,7 @@ def extract_text(path: Path, file_type: str) -> str:
     if not normalized:
         raise ResumeError("No readable text was found. Try another file or enter details manually.")
     if len(normalized) > MAX_TEXT_CHARACTERS:
-        raise ResumeError("This document contains too much text. Use a shorter résumé.")
+        raise ResumeError("This document contains too much text. Use a shorter resume.")
     return normalized
 
 
@@ -123,7 +123,7 @@ async def process_upload(upload: UploadFile, max_bytes: int) -> tuple[str, str]:
     filename = Path(upload.filename or "").name
     extension = Path(filename).suffix.lower()
     if extension not in ALLOWED_EXTENSIONS:
-        raise ResumeError("Upload a PDF, DOCX, or TXT résumé.")
+        raise ResumeError("Upload a PDF, DOCX, or TXT resume.")
 
     data = await upload.read(max_bytes + 1)
     if len(data) > max_bytes:

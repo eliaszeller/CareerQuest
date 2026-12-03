@@ -42,7 +42,7 @@ export function approvalIssues(profile: CharacterProfile): string[] {
   return [
     ...(!profile.name.trim() ? ["Add a character name."] : []),
     ...(!profile.life_stage ? ["Choose your life stage."] : []),
-    ...(profile.entries.some((entry) => entry.status === "suggested") ? ["Confirm or remove the remaining résumé suggestions."] : []),
+    ...(profile.entries.some((entry) => entry.status === "suggested") ? ["Confirm or remove the remaining resume suggestions."] : []),
   ];
 }
 
@@ -64,7 +64,7 @@ export function isCharacterProfile(value: unknown): value is CharacterProfile {
 }
 
 // Transitional read-only adapter for the existing quest screens. The canonical state
-// remains CharacterProfile; no separate résumé-only profile is stored.
+// remains CharacterProfile; no separate resume-only profile is stored.
 export function toJourneyProfile(profile: CharacterProfile) {
   const values = (category: Category) => profile.entries
     .filter((entry) => entry.category === category && entry.status === "confirmed")

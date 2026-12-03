@@ -47,7 +47,7 @@ async def extract_character(
 
 @router.post("/approve", response_model=CharacterProfile)
 def approve_character(profile: CharacterProfile, response: Response) -> CharacterProfile:
-    """Validate and return the confirmed profile; never persist résumé data."""
+    """Validate and return the confirmed profile; never persist resume data."""
     response.headers["Cache-Control"] = "no-store"
     data = profile.model_dump()
     data["approval_status"] = "approved"

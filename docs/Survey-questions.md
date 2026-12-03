@@ -6,7 +6,7 @@ Original exploration questionnaire. Not the Myers-Briggs or O*NET assessment; no
 
 For every statement: Strongly disagree / Disagree / Neutral / Agree / Strongly agree / Not sure yet.
 
-Use examples from school, hobbies, projects, work, and everyday life. No résumé required.
+Use examples from school, hobbies, projects, work, and everyday life. No resume required.
 
 ## Interpersonal skills
 

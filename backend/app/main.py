@@ -35,7 +35,7 @@ app.include_router(pathways_router, prefix="/api/v1")
 
 @app.exception_handler(RequestValidationError)
 async def invalid_request(_request, exc: RequestValidationError):
-    # Pydantic's default errors include submitted values, which can contain résumé text.
+    # Pydantic's default errors include submitted values, which can contain resume text.
     return JSONResponse(
         status_code=422,
         headers={"Cache-Control": "no-store"},

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Survey, JohnBusiness } from "./features/survey/Survey";
 import { Sources } from "./features/careers/Sources";
 import { CharacterBuilder, NavigationLock, ProfileSummary } from "./features/character/CharacterBuilder";
-import { CharacterProfile, emptyProfile, toJourneyProfile } from "./features/character/model";
+import { CharacterProfile, emptyProfile, mergeResume, toJourneyProfile } from "./features/character/model";
 import { QuickStart, type QuickStartResult } from "./features/character/QuickStart";
 import { RetroLandscape, JohnToken } from "./features/character/RetroLandscape";
 import { JohnGuide } from "./features/guide/JohnGuide";
@@ -37,7 +37,7 @@ const STATUS_TEXT: Record<StageStatus, string> = { cleared: "Cleared", current: 
 
 /** What each screen is called in the browser tab and when a screen reader announces a move. */
 const TITLES: Record<RoutePath, string> = {
-  "/": "Home", "/start": "Quick start", "/build": "About me", "/resume": "About me, from a résumé", "/character": "Your character",
+  "/": "Home", "/start": "Quick start", "/build": "About me", "/resume": "About me, from a resume", "/character": "Your character",
   "/destination": "Choose your destination", "/trails": "Trail map", "/checkin": "Check-in", "/plan": "My plan",
   "/sources": "Data sources and credits", "/survey": "Career survey",
 };
@@ -359,7 +359,7 @@ export function App() {
               detail: "Rate what you enjoy and get career fields worth exploring, with example jobs.", onStart: openSurvey },
           ]} />
           <button className="text-button ms-how" type="button" onClick={scrollToHow}>See how it works <span aria-hidden="true">↓</span></button>
-          <p className="microcopy">No account · No résumé needed · Your plan is kept in this browser only</p>
+          <p className="microcopy">No account · No resume needed · Your plan is kept in this browser only</p>
           <StorageNotes plans={plans} />
           {activePlan && <WelcomeBack plan={activePlan} others={listPlans(store).filter((item) => item.soc !== activePlan.soc)} name={store.profile?.name ?? ""}
             onPlan={() => resumePlan(activePlan, "/plan")} onCheckIn={() => resumePlan(activePlan, "/checkin")}
@@ -437,7 +437,9 @@ export function App() {
       }} />;
     }
     if (view === "/start") {
-      return <QuickStart profile={profile} draft={state.quick} onDraft={(quick) => patch({ quick })} onDone={finishQuickStart} onBack={() => go("/")} />;
+      return <QuickStart profile={profile} draft={state.quick} onDraft={(quick) => patch({ quick })} onDone={finishQuickStart}
+        onResumeImport={(imported) => { patch({ builderDraft: mergeResume(state.builderDraft ?? profile, imported).profile, builderStep: 0 }); go("/build"); }}
+        onBack={() => go("/")} />;
     }
     if (view === "/character" && approved) {
       return <CharacterComplete profile={profile} remember={remember} onRemember={changeRemember} onEdit={() => { patch({ builderStep: 3 }); go("/build"); }} onUseCharacter={() => go(state.builderReturn)} />;

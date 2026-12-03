@@ -38,7 +38,7 @@ After changing `app/schemas/career.py`, run `python scripts/export_career_contra
 ## Resume screener (Phase 2)
 
 `POST /api/v1/characters/extract` now returns an optional `career_suggestions` block, and
-the import panel shows it as "Where your résumé points":
+the import panel shows it as "Where your resume points":
 
 - **Category:** top 3 of the Resume Dataset's 24 categories with probabilities, from a
   TF-IDF + logistic-regression model trained by `scripts/train_resume_classifier.py`.
@@ -100,7 +100,7 @@ and the required credit text.
 **Fine-tuning.** See data/README.md for building the pairs. `notebooks/finetune_embedder.ipynb`
 fine-tunes `BAAI/bge-small-en-v1.5` with in-batch negatives and reports Recall@5 on held-out
 postings before and after. Put the result in `backend/models/embedder/` and install
-`sentence-transformers`; résumé career suggestions then rank occupations with it instead of
+`sentence-transformers`; resume career suggestions then rank occupations with it instead of
 TF-IDF. `notebooks/lora_skill_extractor.ipynb` is a stretch experiment that LoRA-tunes
 Qwen2.5-0.5B-Instruct to list the tools a posting asks for.
 

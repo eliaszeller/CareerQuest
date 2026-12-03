@@ -110,7 +110,7 @@ def _sections(lines: list[str]) -> dict[str, list[str]]:
 
 
 def _name(lines: list[str]) -> str | None:
-    """Find a likely person name in the résumé header before the first section."""
+    """Find a likely person name in the resume header before the first section."""
     for line in lines[:10]:
         if _heading_for(line.rstrip(":")) is not None:
             break
@@ -237,7 +237,7 @@ def _rank_skills(skills: list[str], education_lines: list[str]) -> list[str]:
 
 
 def build_fallback_draft(text: str) -> ResumeDraft:
-    """Create a useful local draft without sending résumé text to a model."""
+    """Create a useful local draft without sending resume text to a model."""
     lines = _lines(text)
     sections = _sections(lines)
     return ResumeDraft(
