@@ -253,3 +253,98 @@ def test_one_per_line_skills_and_unlisted_certifications_are_kept():
     ]
     assert {"Excel", "Python", "Customer service", "SQL", "Power BI", "Tableau"} <= set(skills)
     assert {"CPR", "First Aid", "ServSafe Food Handler"} <= set(certifications)
+
+
+# Anonymized copy of a real resume layout: employer and dates on one line, the role
+# below it, one bullet with wrapped lines, and a mixed-case "Project Experience".
+MULTI_JOB = """Riley McAllister
+EDUCATION
+State University – School of Economics   May 2026
+Bachelor of Arts in Economics
+State University – School of BusinessMay 2027
+Master of Business Analytics
+EXPERIENCE
+Corner Deli, Boulder, CO   June 2024-Present
+Kitchen Staff
+- Shift lead for the line and register. Responsible for
+Two to five other employees every shift.
+Big Insurance Co, Lakewood, CO   Summer 2025
+College Financial Representative
+- Daily client calls.
+Created insurance plans for prospective clients.
+Data Analyst
+Globex | 03/2021 - 12/2022
+- Built dashboards
+Teaching Assistant
+Fall 2019 to Spring 2020
+Graded weekly problem sets
+Project Experience
+- Personal – Pricing tool in Python
+"""
+
+JOBS = [
+    "Corner Deli, Boulder, CO",
+    "Big Insurance Co, Lakewood, CO",
+    "Data Analyst",
+    "Teaching Assistant",
+]
+
+
+def _multi_job_docx() -> bytes:
+    document = Document()
+    for line in MULTI_JOB.splitlines():
+        if line.startswith("- "):
+            document.add_paragraph(line[2:], style="List Bullet")
+        else:
+            document.add_paragraph(line)
+    buffer = BytesIO()
+    document.save(buffer)
+    return buffer.getvalue()
+
+
+def _multi_job_pdf() -> bytes:
+    with fitz.open() as pdf:
+        page = pdf.new_page()
+        page.insert_text((50, 50), MULTI_JOB.replace("–", "-"), fontsize=9)
+        return pdf.tobytes()
+
+
+@pytest.mark.parametrize(
+    ("name", "build"),
+    [
+        ("resume.txt", lambda: MULTI_JOB.encode()),
+        ("resume.docx", _multi_job_docx),
+        ("resume.pdf", _multi_job_pdf),
+    ],
+)
+def test_each_job_becomes_its_own_entry(name, build):
+    response = extract(build(), name)
+    assert response.status_code == 200
+    profile = response.json()["profile"]
+    assert profile["name"] == "Riley McAllister"
+    jobs = [entry for entry in profile["entries"] if entry["category"] == "experience"]
+    assert [job["title"] for job in jobs] == JOBS
+    assert "June 2024-Present" in jobs[0]["details"]
+    assert "Two to five other employees" in jobs[0]["details"]
+    assert "Created insurance plans" in jobs[1]["details"]
+    assert "03/2021 - 12/2022" in jobs[2]["details"]
+    assert "Graded weekly problem sets" in jobs[3]["details"]
+    schools = [entry for entry in profile["entries"] if entry["category"] == "education"]
+    assert schools[1]["title"].endswith("School of Business")
+    assert "May 2027" in schools[1]["details"]
+    projects = [entry["title"] for entry in profile["entries"] if entry["category"] == "projects"]
+    assert projects and projects[0].startswith("Personal")
+    skills = [entry["title"] for entry in profile["entries"] if entry["category"] == "skills"]
+    assert "Project Experience" not in skills
+
+
+def test_description_lines_with_years_stay_with_their_job():
+    text = (
+        "Pat Doe\nEXPERIENCE\nSales Associate, Target   2021 - 2023\n"
+        "Increased holiday sales 20% in 2022\nBuilt the 2023 staff schedule\n"
+        "Cashier, Safeway   2019 - 2021\nHandled cash\n"
+    )
+    profile, _ = build_character_draft(text)
+    jobs = [entry for entry in profile.entries if entry.category == "experience"]
+    assert [job.title for job in jobs] == ["Sales Associate, Target", "Cashier, Safeway"]
+    assert "Increased holiday sales" in jobs[0].details

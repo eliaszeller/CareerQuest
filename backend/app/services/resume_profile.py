@@ -126,7 +126,10 @@ def _name(lines: list[str]) -> str | None:
         if 2 <= len(words) <= 4 and all(
             re.fullmatch(r"[A-Za-z][A-Za-z'.-]*", word) for word in words
         ):
-            return " ".join(word.capitalize() for word in words)
+            # Keep a name's own capitals ("McAllister"); fix only all-caps or all-lowercase.
+            if candidate.isupper() or candidate.islower():
+                return " ".join(word.capitalize() for word in words)
+            return " ".join(words)
     return None
 
 
